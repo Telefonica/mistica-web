@@ -1,0 +1,77 @@
+name: Screenshot Docker comparison
+
+on:
+    push:
+        branches: [alex/1726-screenshot-runtime-benchmark]
+
+permissions:
+    contents: read
+
+jobs:
+    compare:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 120
+        env:
+            CI: 'true'
+        steps:
+            - uses: actions/checkout@v6
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@v6
+              with:
+                  node-version: 24
+            - run: corepack enable
+            - run: yarn install --immutable --immutable-cache
+            - run: yarn storybook-static
+
+            - name: Prepare the Docker browser
+              run: |
+                  mkdir -p reports/screenshot-runtime-benchmark
+                  benchmark_started_ms=$(date +%s%3N)
+                  docker compose -f docker-compose.playwright.yml up -d --wait
+                  echo "$(( $(date +%s%3N) - benchmark_started_ms ))" > reports/screenshot-runtime-benchmark/prepare-docker-ms.txt
+
+            - name: Prepare the identical native executable and its dependencies
+              run: |
+                  benchmark_started_ms=$(date +%s%3N)
+                  container_id=$(docker compose -f docker-compose.playwright.yml ps -q playwright)
+                  docker cp "$container_id:/ms-playwright" reports/screenshot-runtime-benchmark/browsers
+                  yarn playwright install-deps chromium
+                  echo "$(( $(date +%s%3N) - benchmark_started_ms ))" > reports/screenshot-runtime-benchmark/prepare-native-ms.txt
+
+            - name: Capture screenshots with Docker
+              run: node scripts/screenshot-runtime-benchmark.cjs run docker
+
+            - name: Stop Docker before measuring native Chromium
+              if: ${{ !cancelled() }}
+              run: docker compose -f docker-compose.playwright.yml down
+
+            - name: Capture screenshots without Docker
+              if: ${{ !cancelled() }}
+              run: node scripts/screenshot-runtime-benchmark.cjs run native
+
+            - name: Compare every PNG and the measured times
+              if: ${{ !cancelled() }}
+              run: node scripts/screenshot-runtime-benchmark.cjs compare
+
+            - name: Check that tracked references were not changed
+              if: always()
+              run: git diff --exit-code -- ':(glob)src/**/__image_snapshots__/*.png'
+
+            - uses: actions/upload-artifact@v4
+              if: always()
+              with:
+                  name: screenshot-docker-comparison
+                  retention-days: 7
+                  if-no-files-found: error
+                  path: |
+                      reports/screenshot-runtime-benchmark/index.html
+                      reports/screenshot-runtime-benchmark/summary.json
+                      reports/screenshot-runtime-benchmark/prepare-*-ms.txt
+                      reports/screenshot-runtime-benchmark/diffs/
+                      reports/screenshot-runtime-benchmark/docker/pngs/
+                      reports/screenshot-runtime-benchmark/docker/tests.json
+                      reports/screenshot-runtime-benchmark/docker/metadata.json
+                      reports/screenshot-runtime-benchmark/native/pngs/
+                      reports/screenshot-runtime-benchmark/native/tests.json
+                      reports/screenshot-runtime-benchmark/native/metadata.json
