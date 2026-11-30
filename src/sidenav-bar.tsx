@@ -399,8 +399,12 @@ const SidenavBar = ({
         setPanelOpenForItemId(null);
     }
 
-    // Handle outside clicks before an external control updates the selection, so that the same click
-    // can open the newly selected child's panel. A later outside click closes it without changing selection.
+    // Only a press outside of the whole bar, or Escape, dismisses the second column: a press inside the
+    // bar that lands on no item keeps it open, and a press on an item closes it through
+    // `selectItemAndClosePanel`. A press that also carries a new selection does not race the close:
+    // capture handles the outside press before the control updates the selection, and the adjustment
+    // above reopens the column for that selection in the same batch of updates.
+    // A later outside press closes the column without changing the selected item.
     React.useEffect(() => {
         if (!doublePanel || !panelOpenForItemId) {
             return;
@@ -410,6 +414,11 @@ const SidenavBar = ({
             const container = containerRef.current;
             if (!container) return;
 
+            // The browser builds this path when it dispatches the press, so the path still holds the node
+            // that the user pressed and all of its ancestors, even if React replaces them during the event.
+            // Checking `event.target` against the live DOM after that replacement can count an inside press
+            // as a press outside of the bar: the collapse action swaps its icon, and a parent item swaps
+            // its whole row. Keep the original event path to identify presses inside the bar.
             if (event.composedPath().includes(container)) return;
 
             setPanelOpenForItemId(null);
