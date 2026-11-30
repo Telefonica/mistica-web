@@ -348,8 +348,7 @@ export const ControlledSelection = ({variant, pageVariant, doublePanel, boxed}: 
                                             </ListItem>
                                             <ListItem>
                                                 With doublePanel on, select a child with the chips. The second
-                                                column opens on its parent, and it stays open when you press
-                                                the same chip again.
+                                                column opens on its parent.
                                             </ListItem>
                                             <ListItem>
                                                 With doublePanel on, select a child of another parent with the
@@ -362,8 +361,10 @@ export const ControlledSelection = ({variant, pageVariant, doublePanel, boxed}: 
                                             </ListItem>
                                             <ListItem>
                                                 With doublePanel on, the second column closes when you press
-                                                one of its children, when you press its parent again, and when
-                                                the selection moves to a first level item without children.
+                                                one of its children, when you press its parent again, when you
+                                                press outside the sidenav, and when the selection moves to a
+                                                first level item without children. Closing the panel keeps the
+                                                current selection.
                                             </ListItem>
                                         </UnorderedList>
                                     </Text2>
