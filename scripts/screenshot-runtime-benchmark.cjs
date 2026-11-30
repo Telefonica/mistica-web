@@ -28,7 +28,11 @@ const imageUrl = (file) => file.split(path.sep).map(encodeURIComponent).join('/'
 const capture = async (mode, filters) => {
     if (mode !== 'docker' && mode !== 'native') throw new Error('Expected docker or native');
 
-    const directory = path.join(output, mode);
+    const isValidation = process.env.BENCHMARK_VALIDATE === 'true';
+    const runLabel = process.env.BENCHMARK_RUN_LABEL || 'full';
+    if (!/^[a-z0-9-]+$/.test(runLabel)) throw new Error('Invalid benchmark run label');
+
+    const directory = path.join(output, isValidation ? `validation/${runLabel}` : mode);
     fs.rmSync(directory, {recursive: true, force: true});
     fs.mkdirSync(directory, {recursive: true});
 
@@ -52,8 +56,13 @@ const capture = async (mode, filters) => {
     await browser.close();
 
     if (mode === 'native') {
-        const dockerMetadata = JSON.parse(fs.readFileSync(path.join(output, 'docker/metadata.json'), 'utf8'));
-        if (dockerMetadata.browserVersion !== browserVersion) {
+        const baselineMetadata = JSON.parse(
+            fs.readFileSync(
+                path.join(output, isValidation ? 'approved/native/metadata.json' : 'docker/metadata.json'),
+                'utf8'
+            )
+        );
+        if (baselineMetadata.browserVersion !== browserVersion) {
             throw new Error('Chromium versions differ: refusing to measure two different browser builds');
         }
     }
@@ -90,7 +99,9 @@ const capture = async (mode, filters) => {
         filters,
         workers: 2,
         commit: execFileSync('git', ['rev-parse', 'HEAD'], {cwd: repo, encoding: 'utf8'}).trim(),
-        note: 'Capture-only run: temporary PNGs under reports/, not assertions against tracked references.',
+        note: isValidation
+            ? 'Normal assertions against the approved native images; snapshot updates disabled.'
+            : 'Capture-only run: temporary PNGs under reports/, not assertions against tracked references.',
     };
     writeJson(path.join(directory, 'metadata.json'), metadata);
     console.log(JSON.stringify(metadata, null, 2));

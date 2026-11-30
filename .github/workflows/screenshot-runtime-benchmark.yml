@@ -1,4 +1,4 @@
-name: Screenshot Docker comparison
+name: Native screenshot validation
 
 on:
     push:
@@ -6,13 +6,15 @@ on:
 
 permissions:
     contents: read
+    actions: read
 
 jobs:
-    compare:
+    validate:
         runs-on: ubuntu-24.04
-        timeout-minutes: 120
+        timeout-minutes: 90
         env:
             CI: 'true'
+            BENCHMARK_VALIDATE: 'true'
         steps:
             - uses: actions/checkout@v6
               with:
@@ -24,54 +26,53 @@ jobs:
             - run: yarn install --immutable --immutable-cache
             - run: yarn storybook-static
 
-            - name: Prepare the Docker browser
-              run: |
-                  mkdir -p reports/screenshot-runtime-benchmark
-                  benchmark_started_ms=$(date +%s%3N)
-                  docker compose -f docker-compose.playwright.yml up -d --wait
-                  echo "$(( $(date +%s%3N) - benchmark_started_ms ))" > reports/screenshot-runtime-benchmark/prepare-docker-ms.txt
+            - name: Download the native reference images approved from the comparison
+              uses: actions/download-artifact@v4
+              with:
+                  github-token: ${{ github.token }}
+                  run-id: 46442825290
+                  name: screenshot-docker-comparison
+                  path: reports/screenshot-runtime-benchmark/approved
 
-            - name: Prepare the identical native executable and its dependencies
+            - name: Record the approved reference hashes
               run: |
-                  benchmark_started_ms=$(date +%s%3N)
-                  container_id=$(docker compose -f docker-compose.playwright.yml ps -q playwright)
-                  docker cp "$container_id:/ms-playwright" reports/screenshot-runtime-benchmark/browsers
+                  find reports/screenshot-runtime-benchmark/approved/native/pngs -name '*.png' -type f -print0 | sort -z | xargs -0 sha256sum > reports/screenshot-runtime-benchmark/approved-sha256.txt
+
+            - name: Prepare the exact Chromium build used by the approved images
+              run: |
+                  # Extract the executable only. The tests run directly on the Linux host.
+                  docker create --name benchmark-browser mcr.microsoft.com/playwright:v1.64.1-noble
+                  docker cp benchmark-browser:/ms-playwright reports/screenshot-runtime-benchmark/browsers
+                  docker rm benchmark-browser
                   yarn playwright install-deps chromium
-                  echo "$(( $(date +%s%3N) - benchmark_started_ms ))" > reports/screenshot-runtime-benchmark/prepare-native-ms.txt
 
-            - name: Capture screenshots with Docker
-              run: node scripts/screenshot-runtime-benchmark.cjs run docker
-
-            - name: Stop Docker before measuring native Chromium
-              if: ${{ !cancelled() }}
-              run: docker compose -f docker-compose.playwright.yml down
-
-            - name: Capture screenshots without Docker
-              if: ${{ !cancelled() }}
+            - name: Run all normal browser tests against the approved native references
+              env:
+                  BENCHMARK_RUN_LABEL: full
               run: node scripts/screenshot-runtime-benchmark.cjs run native
 
-            - name: Compare every PNG and the measured times
+            - name: Repeat the six groups with differences three times
               if: ${{ !cancelled() }}
-              run: node scripts/screenshot-runtime-benchmark.cjs compare
+              env:
+                  BENCHMARK_RUN_LABEL: repeated
+              run: >-
+                  node scripts/screenshot-runtime-benchmark.cjs run native src/__screenshot_tests__/carousel-screenshot-test.tsx
+                  src/__screenshot_tests__/drawer-screenshot-test.tsx src/__screenshot_tests__/empty-state-screenshot-test.tsx
+                  src/__screenshot_tests__/navigation-bar-screenshot-test.tsx src/__screenshot_tests__/stacking-group-screenshot-test.tsx
+                  src/__screenshot_tests__/theme-variant-screenshot-test.tsx --repeat-each=3
 
-            - name: Check that tracked references were not changed
+            - name: Verify that neither approved nor tracked references changed
               if: always()
-              run: git diff --exit-code -- ':(glob)src/**/__image_snapshots__/*.png'
+              run: |
+                  sha256sum --check reports/screenshot-runtime-benchmark/approved-sha256.txt > /dev/null
+                  git diff --exit-code -- ':(glob)src/**/__image_snapshots__/*.png'
 
             - uses: actions/upload-artifact@v4
               if: always()
               with:
-                  name: screenshot-docker-comparison
+                  name: native-screenshot-validation
                   retention-days: 7
                   if-no-files-found: error
                   path: |
-                      reports/screenshot-runtime-benchmark/index.html
-                      reports/screenshot-runtime-benchmark/summary.json
-                      reports/screenshot-runtime-benchmark/prepare-*-ms.txt
-                      reports/screenshot-runtime-benchmark/diffs/
-                      reports/screenshot-runtime-benchmark/docker/pngs/
-                      reports/screenshot-runtime-benchmark/docker/tests.json
-                      reports/screenshot-runtime-benchmark/docker/metadata.json
-                      reports/screenshot-runtime-benchmark/native/pngs/
-                      reports/screenshot-runtime-benchmark/native/tests.json
-                      reports/screenshot-runtime-benchmark/native/metadata.json
+                      reports/screenshot-runtime-benchmark/validation/
+                      reports/screenshot-runtime-benchmark/approved-sha256.txt
