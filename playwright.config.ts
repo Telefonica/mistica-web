@@ -3,6 +3,10 @@ import {defineConfig} from '@playwright/test';
 const PLAYWRIGHT_WS_ENDPOINT = process.env.PLAYWRIGHT_WS_ENDPOINT;
 const useStaticStorybook = Boolean(process.env.CI || PLAYWRIGHT_WS_ENDPOINT);
 
+// Preserve jest-image-snapshot's 0.01 per-pixel color tolerance for minor rendering differences.
+// maxDiffPixelRatio separately controls the proportion of pixels allowed to differ.
+const PIXEL_COLOR_THRESHOLD = 0.01;
+
 export default defineConfig({
     testDir: './src',
     testMatch: [
@@ -23,12 +27,12 @@ export default defineConfig({
         timeout: 10000,
         toHaveScreenshot: {
             pathTemplate: '{testDir}/{testFileDir}/__image_snapshots__/{arg}{ext}',
-            threshold: 0.01,
+            threshold: PIXEL_COLOR_THRESHOLD,
             animations: 'allow',
             caret: 'initial',
             scale: 'device',
         },
-        toMatchSnapshot: {threshold: 0.01},
+        toMatchSnapshot: {threshold: PIXEL_COLOR_THRESHOLD},
     },
     use: {
         browserName: 'chromium',
