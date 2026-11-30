@@ -399,6 +399,8 @@ const SidenavBar = ({
         setPanelOpenForItemId(null);
     }
 
+    // An outside click keeps the selected child's panel open so the current selection stays visible.
+    // Clicking a child inside the bar closes its panel through `selectItemAndClosePanel`.
     React.useEffect(() => {
         if (!doublePanel || !panelOpenForItemId) {
             return;
@@ -407,11 +409,13 @@ const SidenavBar = ({
         const handlePressOutside = (event: MouseEvent) => {
             const container = containerRef.current;
             if (!container) return;
+
             const panelHoldsSelection =
                 entries &&
                 selectedItemId &&
                 findParentOfItem(entries, selectedItemId)?.id === panelOpenForItemId;
             if (event.composedPath().includes(container) || panelHoldsSelection) return;
+
             setPanelOpenForItemId(null);
         };
 
