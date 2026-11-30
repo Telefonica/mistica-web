@@ -8,6 +8,7 @@ export type {TouchableElement} from './touchable';
 export {default as Spinner} from './spinner';
 export {default as FadeIn} from './fade-in';
 export {default as FadeOut} from './fade-out';
+export {default as SlideSwap} from './slide-swap';
 
 export {AccordionItem, BoxedAccordionItem, Accordion, BoxedAccordion} from './accordion';
 export {ButtonPrimary, ButtonSecondary, ButtonDanger, ButtonLink, ButtonLinkDanger} from './button';
@@ -201,8 +202,9 @@ export {TrackingConfig, useTrackingConfig} from './utils/analytics';
 export {useDocumentVisibility} from './utils/document-visibility';
 
 export {ThemeVariant, useThemeVariant} from './theme-variant-context';
+export {DensityProvider, useDensity} from './density/density-provider';
 
-export type {Skin, KnownSkinName, SkinName} from './skins/types';
+export type {Skin, KnownSkinName, SkinName, Density} from './skins/types';
 export {
     VIVO_SKIN,
     VIVO_EVOLUTION_SKIN,

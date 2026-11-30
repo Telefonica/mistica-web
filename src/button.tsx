@@ -7,6 +7,7 @@ import {useForm} from './form-context';
 import {useTheme} from './hooks';
 import {VIVO_SKIN, VIVO_EVOLUTION_SKIN} from './skins/constants';
 import {flattenChildren} from './skins/utils';
+import SlideSwap from './slide-swap';
 import Spinner from './spinner';
 import {Text, Text3} from './text';
 import {useThemeVariant} from './theme-variant-context';
@@ -166,106 +167,92 @@ const renderButtonContent = ({
         defaultIconSize,
     });
 
-    const loadingButtonElement = renderButtonElement({
-        small,
-        content: loadingText,
-        defaultIconSize,
-    });
+    const textContent = (
+        <div className={styles.textContent}>
+            {StartIcon && (
+                <div
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        marginRight: styles.iconMargin,
+                    }}
+                    data-testid="startIcon"
+                >
+                    <StartIcon size={defaultIconSize} color="currentColor" />
+                </div>
+            )}
+            <div style={{display: 'flex', alignItems: 'baseline'}}>
+                {buttonElement}
+                {withChevron && (
+                    <div
+                        style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            marginLeft: styles.chevronMarginLeft,
+                        }}
+                    >
+                        <ButtonLinkChevron />
+                    </div>
+                )}
+            </div>
+            {EndIcon && !withChevron && (
+                <div
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        marginLeft: styles.iconMargin,
+                    }}
+                    data-testid="endIcon"
+                >
+                    <EndIcon size={defaultIconSize} color="currentColor" />
+                </div>
+            )}
+        </div>
+    );
+
+    const loadingContent = (
+        <div className={styles.loadingContent}>
+            {shouldRenderSpinner ? (
+                <Spinner
+                    aria-hidden={!!loadingText}
+                    aria-live={getPlatform(platformOverrides) === 'android' ? 'polite' : 'off'} // Android screen readers don't announce spinner presence unless aria-live is set to polite
+                    color="currentcolor"
+                    delay="0s"
+                    size={spinnerSizeRem}
+                />
+            ) : (
+                <div
+                    style={{
+                        display: 'inline-block',
+                        width: spinnerSizeRem,
+                        height: spinnerSizeRem,
+                    }}
+                />
+            )}
+            {loadingText ? (
+                <Box paddingLeft={8} dataAttributes={{testid: 'loadingText'}}>
+                    {renderButtonElement({small, content: loadingText, defaultIconSize})}
+                </Box>
+            ) : null}
+        </div>
+    );
 
     return (
-        <>
-            {/* text content */}
-            <div aria-hidden={showSpinner ? true : undefined} className={styles.textContent}>
-                {StartIcon && (
-                    <div
-                        style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            marginRight: styles.iconMargin,
-                        }}
-                        data-testid="startIcon"
-                    >
-                        <StartIcon size={defaultIconSize} color="currentColor" />
-                    </div>
-                )}
-                <div style={{display: 'flex', alignItems: 'baseline'}}>
-                    {buttonElement}
-                    {withChevron && (
-                        <div
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                marginLeft: styles.chevronMarginLeft,
-                            }}
-                        >
-                            <ButtonLinkChevron />
-                        </div>
-                    )}
-                </div>
-                {EndIcon && !withChevron && (
-                    <div
-                        style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            marginLeft: styles.iconMargin,
-                        }}
-                        data-testid="endIcon"
-                    >
-                        <EndIcon size={defaultIconSize} color="currentColor" />
-                    </div>
-                )}
-            </div>
-
-            {/* the following div won't be visible (see loadingFiller class), this is used to force the button width */}
-            <div
-                className={styles.loadingFiller}
-                aria-hidden
-                style={
-                    loadingText
-                        ? {
-                              paddingLeft: spinnerSizeRem,
-                              paddingRight: `calc(${styles.iconMargin} + ${small ? styles.buttonPaddingLeft.small : styles.buttonPaddingLeft.default} + ${small ? styles.buttonPaddingRight.small : styles.buttonPaddingRight.default})`,
-                          }
-                        : undefined
+        <SlideSwap
+            className={styles.slideSwap}
+            showSwappedContent={showSpinner}
+            announcements={{
+                swapped: loadingText,
+            }}
+            swappedContent={loadingContent}
+            onTransitionEnd={() => {
+                if (showSpinner !== shouldRenderSpinner) {
+                    setShouldRenderSpinner(showSpinner);
                 }
-            >
-                {loadingButtonElement}
-            </div>
-
-            {/* loading content */}
-            <div
-                aria-hidden={showSpinner ? undefined : true}
-                className={styles.loadingContent}
-                onTransitionEnd={() => {
-                    if (showSpinner !== shouldRenderSpinner) {
-                        setShouldRenderSpinner(showSpinner);
-                    }
-                }}
-            >
-                {shouldRenderSpinner ? (
-                    <Spinner
-                        aria-hidden={!!loadingText}
-                        aria-live={getPlatform(platformOverrides) === 'android' ? 'polite' : 'off'} // Android screen readers don't announce spinner presence unless aria-live is set to polite
-                        color="currentcolor"
-                        delay="0s"
-                        size={spinnerSizeRem}
-                    />
-                ) : (
-                    <div
-                        style={{
-                            display: 'inline-block',
-                            width: spinnerSizeRem,
-                            height: spinnerSizeRem,
-                        }}
-                    />
-                )}
-                {loadingText ? (
-                    <Box paddingLeft={8} dataAttributes={{testid: 'loadingText'}}>
-                        {loadingButtonElement}
-                    </Box>
-                ) : null}
-            </div>
-        </>
+            }}
+        >
+            {textContent}
+        </SlideSwap>
     );
 };
 
@@ -348,7 +335,8 @@ const BaseButton = React.forwardRef<
     const {loadingText} = props;
     const isSubmitButton = !!props.submit;
     const isFormSending = formStatus === 'sending';
-    const {isDarkMode, platformOverrides} = useTheme();
+    const {analytics, isDarkMode, platformOverrides} = useTheme();
+    const shouldTrackEvent = props.trackEvent ?? analytics.trackEventsByDefault;
     const [isOnPressPromiseResolving, setIsOnPressPromiseResolving] = React.useState(false);
 
     const showSpinner = props.showSpinner || (isFormSending && isSubmitButton) || isOnPressPromiseResolving;
@@ -455,8 +443,8 @@ const BaseButton = React.forwardRef<
             : undefined),
         ...(props.bleedY
             ? {
-                  marginTop: `calc(-1 * (${styles.borderSize} + ${props.small ? styles.buttonPaddingY.small : styles.buttonPaddingY.default}))`,
-                  marginBottom: `calc(-1 * (${styles.borderSize} + ${props.small ? styles.buttonPaddingY.small : styles.buttonPaddingY.default}))`,
+                  marginTop: `calc(-1 * (${styles.borderSize} + ${props.small ? styles.buttonPaddingTop.small : styles.buttonPaddingTop.default}))`,
+                  marginBottom: `calc(-1 * (${styles.borderSize} + ${props.small ? styles.buttonPaddingBottom.small : styles.buttonPaddingBottom.default}))`,
               }
             : undefined),
 
@@ -470,7 +458,7 @@ const BaseButton = React.forwardRef<
             ? classnames(styles.smallTouchableArea, stateClassNames)
             : classnames(buttonVariantClassName, props.className, stateClassNames),
         style: props.small ? {cursor: props.fake ? 'pointer' : undefined} : buttonStyle,
-        trackingEvent: props.trackingEvent ?? (props.trackEvent ? createDefaultTrackingEvent() : undefined),
+        trackingEvent: props.trackingEvent ?? (shouldTrackEvent ? createDefaultTrackingEvent() : undefined),
         dataAttributes: props.dataAttributes,
         'aria-label': props['aria-label'],
         'aria-labelledby': props['aria-labelledby'],
