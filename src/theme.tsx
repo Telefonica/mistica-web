@@ -81,7 +81,7 @@ const getNext12Link =
         </NextLink>
     );
 
-const getModernNextLink =
+const getNextLink =
     (NextLink: React.ComponentType<any>): LinkComponent =>
     ({to, innerRef, children, ...props}) => (
         <NextLink href={to} ref={innerRef} {...props}>
@@ -112,7 +112,7 @@ export const getMisticaLinkComponent = (Link?: ThemeConfig['Link']): LinkCompone
         case 'Next14':
         case 'Next16':
             // hello-world-web, global-checkout-webview
-            return getModernNextLink(Link.Component);
+            return getNextLink(Link.Component);
         default:
             const exhaustiveCheck: never = Link.type;
             throw new Error(`Invalid Link type: ${exhaustiveCheck}`);
