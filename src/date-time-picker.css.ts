@@ -53,11 +53,11 @@ globalStyle(`${reactDatePicker} .rdtPicker td.rdtToday:before`, {
 });
 
 globalStyle(`${reactDatePicker} .rdtPicker td.rdtActive, ${reactDatePicker} .rdtPicker td.rdtActive:hover`, {
-    backgroundColor: vars.colors.brand,
-    color: vars.colors.textPrimaryInverse,
+    backgroundColor: vars.colors.buttonPrimaryBackground,
+    color: vars.colors.textButtonPrimary,
 });
 globalStyle(`${reactDatePicker} .rdtPicker td.rdtActive.rdtToday:before`, {
-    borderBottomColor: vars.colors.textPrimaryInverse,
+    borderBottomColor: vars.colors.textButtonPrimary,
 });
 globalStyle(
     `${reactDatePicker} .rdtPicker td.rdtDisabled, ${reactDatePicker} .rdtPicker td.rdtDisabled:hover`,
