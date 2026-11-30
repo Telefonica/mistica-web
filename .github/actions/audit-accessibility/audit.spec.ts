@@ -46,6 +46,22 @@ for (const {story, skin} of getAuditCases()) {
     test(`${story} [${skin}]`, async ({page}) => {
         await openStory(page, story, skin);
 
+        // Temporary validation only: produce one real image-alt violation for the Azure report.
+        if (skin === 'Movistar') {
+            await page.locator('#storybook-root').evaluate(async (root) => {
+                const svg =
+                    '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="red"/></svg>';
+                const image = document.createElement('img');
+                image.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+                const validationRegion = document.createElement('section');
+                validationRegion.setAttribute('aria-label', 'Accessibility report validation');
+                validationRegion.appendChild(image);
+                root.appendChild(validationRegion);
+
+                await image.decode();
+            });
+        }
+
         const result = await runAxe(page, story, skin);
         await saveAxeResults(result, story, skin);
 

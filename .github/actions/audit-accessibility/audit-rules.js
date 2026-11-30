@@ -79,9 +79,13 @@ const getAuditCases = () => {
         throw new Error('Static storybook build not found. Execute `yarn storybook-static` first');
     }
     const {entries} = JSON.parse(fs.readFileSync(PATH_STORYBOOK_INDEX, 'utf8'));
-    return Object.keys(entries)
-        .filter((story) => !STORIES_BLACKLIST.has(story))
-        .flatMap((story) => SKINS.map((skin) => ({story, skin})));
+    return (
+        Object.keys(entries)
+            .filter((story) => !STORIES_BLACKLIST.has(story))
+            // Temporary validation only: audit Badge in all five skins, including the report's expected cases.
+            .filter((story) => story === 'components-badge--default')
+            .flatMap((story) => SKINS.map((skin) => ({story, skin})))
+    );
 };
 
 /**
