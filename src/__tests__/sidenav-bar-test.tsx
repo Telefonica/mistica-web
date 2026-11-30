@@ -1036,16 +1036,20 @@ test('SidenavBar double panel stays open when the user collapses the sidenav', a
     expect(getPanel('Projects')).toBeInTheDocument();
 });
 
-// A column that holds the current selection survives a press outside of the bar: the app selects a child
-// with a press of its own, and dismissing the column would hide the new selection.
-test('SidenavBar double panel stays open when the user presses outside of the bar and it holds the selection', async () => {
-    await renderDoublePanelSidenav({selectedItemId: 'active'});
+test('SidenavBar double panel closes on an outside press without changing the selected child', async () => {
+    const onSelectedItemIdChange = jest.fn();
+    await renderDoublePanelSidenav({selectedItemId: 'active', onSelectedItemIdChange});
 
     expect(getPanel('Projects')).toBeInTheDocument();
 
     fireEvent.click(document.body);
 
-    expect(getPanel('Projects')).toBeInTheDocument();
+    await waitForRemoval(() => getPanel('Projects'));
+    expect(onSelectedItemIdChange).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', {name: 'Projects'}));
+
+    expect(screen.getByRole('button', {name: 'Active'})).toHaveAttribute('aria-current', 'page');
 });
 
 test('SidenavBar double panel closes when the user presses a first-level item without children', async () => {

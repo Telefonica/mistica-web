@@ -142,6 +142,31 @@ test('SidenavBar opens a closed double panel for a child selected outside the ba
     await expect(selected).toBeVisible();
 });
 
+test('SidenavBar closes an externally selected double panel on a later outside click without clearing the selection', async () => {
+    await openStoryPage({
+        id: CONTROLLED_SELECTION_STORY_ID,
+        device: 'DESKTOP',
+        args: {doublePanel: true},
+    });
+
+    await (await screen.findByRole('button', {name: 'Monte Cassian'})).click();
+
+    const panel = await screen.findByRole('list', {name: 'Hiking Trails'});
+    const selected = await within(panel).findByRole('button', {name: 'Monte Cassian', current: 'page'});
+    await expect(selected).toBeVisible();
+
+    await (
+        await screen.findByRole('heading', {name: 'Alto Garda Activities - Controlled Selection'})
+    ).click();
+
+    await expect(panel).toHaveCount(0);
+    const parent = await screen.findByRole('button', {name: 'Hiking Trails', expanded: false});
+    await parent.click();
+
+    const reopenedPanel = await screen.findByRole('list', {name: 'Hiking Trails'});
+    await within(reopenedPanel).findByRole('button', {name: 'Monte Cassian', current: 'page'});
+});
+
 test('SidenavBar switches double panels for a child selected outside the bar', async () => {
     await openStoryPage({
         id: CONTROLLED_SELECTION_STORY_ID,
