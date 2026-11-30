@@ -16,6 +16,10 @@ import {makeTheme} from './test-utils';
 const renderWithTheme = (children: React.ReactNode) =>
     render(<ThemeContextProvider theme={makeTheme()}>{children}</ThemeContextProvider>);
 
+const getAncestors = (element: HTMLElement): Array<HTMLElement> =>
+    // eslint-disable-next-line testing-library/no-node-access
+    element.parentElement ? [element.parentElement, ...getAncestors(element.parentElement)] : [];
+
 const AdvancedSelectionCard = ({
     slot,
     buttonPrimary,
@@ -189,10 +193,10 @@ test('AdvancedDataCard radio controls in slots stay independent of the card surf
     const second = screen.getByRole('radio', {name: 'Second option'});
 
     // A negative stacking level on a slot ancestor can put the control behind the card surface.
-    // eslint-disable-next-line testing-library/no-node-access
-    for (let element: HTMLElement | null = first; element; element = element.parentElement) {
-        expect(getComputedStyle(element).zIndex).not.toMatch(/^-/);
-    }
+    const elementsBehindTheCard = [first, ...getAncestors(first)].filter((element) =>
+        getComputedStyle(element).zIndex.startsWith('-')
+    );
+    expect(elementsBehindTheCard).toEqual([]);
 
     await userEvent.click(screen.getByText('First card'));
     expect(first).toHaveAttribute('aria-checked', 'false');
