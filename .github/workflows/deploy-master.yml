@@ -19,6 +19,35 @@ jobs:
               with:
                   persist-credentials: false
 
+            - uses: actions/setup-node@v6
+              with:
+                  node-version: 24
+
+            - name: Enable Yarn
+              run: corepack enable
+
+            - name: Install dependencies
+              env:
+                  PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: 'true'
+              run: yarn install --immutable --immutable-cache
+
+            - name: Install Vercel CLI
+              run: npm install --global vercel@latest
+
+            - name: Pull Vercel production environment
+              run: vercel pull --yes --environment=production
+              env:
+                  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+                  VERCEL_ORG_ID: ${{ secrets.MISTICA_WEB_VERCEL_ORG_ID }}
+                  VERCEL_PROJECT_ID: ${{ secrets.MISTICA_WEB_VERCEL_PROJECT_ID }}
+
+            - name: Build Vercel artifacts
+              run: vercel build --prod
+              env:
+                  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+                  VERCEL_ORG_ID: ${{ secrets.MISTICA_WEB_VERCEL_ORG_ID }}
+                  VERCEL_PROJECT_ID: ${{ secrets.MISTICA_WEB_VERCEL_PROJECT_ID }}
+
             - uses: amondnet/vercel-action@v42.3.0
               with:
                   github-token: ${{ secrets.GITHUB_TOKEN }} # needed to allow comments on prs
@@ -26,5 +55,5 @@ jobs:
                   vercel-org-id: ${{ secrets.MISTICA_WEB_VERCEL_ORG_ID}} #Required
                   vercel-project-id: ${{ secrets.MISTICA_WEB_VERCEL_PROJECT_ID}} #Required
                   vercel-project-name: mistica-web # Not requried by the docs, but the action fails if not specified. See https://github.com/amondnet/vercel-action/issues/30#issuecomment-678608424
-                  vercel-args: '--prod'
+                  vercel-args: '--prebuilt --prod'
                   working-directory: ${{ github.workspace }}
