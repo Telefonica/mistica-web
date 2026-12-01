@@ -34,6 +34,7 @@ export default defineConfig({
     define: {
         'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development'),
         'process.env.SSR_TEST': JSON.stringify(''),
+        'process.env.VERCEL_PROD_BUILD': JSON.stringify(process.env.VERCEL_PROD_BUILD || ''),
     },
     plugins: [
         vanillaExtractPlugin(),
