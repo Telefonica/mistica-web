@@ -138,7 +138,7 @@ test.each([false, true])('Buttons - long text with big font size (small = %s)', 
     await openStoryPage({
         id: 'private-long-text-in-buttons--default',
         device: 'MOBILE_IOS',
-        args: {small},
+        args: {small, width: 240},
     });
 
     await setRootFontSize(32);

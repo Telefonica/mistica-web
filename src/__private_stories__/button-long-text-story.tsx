@@ -12,13 +12,14 @@ type Args = {
     loadingText: string;
     small: boolean;
     showSpinner: boolean;
+    width: number;
 };
 
-export const Default: StoryComponent<Args> = ({text, loadingText, small, showSpinner}) => {
+export const Default: StoryComponent<Args> = ({text, loadingText, small, showSpinner, width}) => {
     const href = 'https://example.com';
 
     return (
-        <div data-testid="content" style={{width: 160, border: `1px solid ${skinVars.colors.border}`}}>
+        <div data-testid="content" style={{width, border: `1px solid ${skinVars.colors.border}`}}>
             <Stack space={8}>
                 <Text2 as="p" regular>
                     ButtonPrimary
@@ -89,4 +90,8 @@ Default.args = {
     loadingText: 'Loading long text example',
     small: false,
     showSpinner: false,
+    width: 160,
+};
+Default.argTypes = {
+    width: {control: {type: 'number'}},
 };
