@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {ButtonDanger, ButtonLink, ButtonPrimary, ButtonSecondary, Stack, Text2, Title1, skinVars} from '..';
+import {ButtonDanger, ButtonLink, ButtonPrimary, ButtonSecondary, Stack, Text2, skinVars} from '..';
 
 export default {
     title: 'Private/Long text in buttons',
@@ -20,7 +20,9 @@ export const Default: StoryComponent<Args> = ({text, loadingText, small, showSpi
     return (
         <div data-testid="content" style={{width: 160, border: `1px solid ${skinVars.colors.border}`}}>
             <Stack space={8}>
-                <Title1>ButtonPrimary</Title1>
+                <Text2 as="p" regular>
+                    ButtonPrimary
+                </Text2>
                 <ButtonPrimary
                     onPress={handleOnPress}
                     small={small}
@@ -30,7 +32,9 @@ export const Default: StoryComponent<Args> = ({text, loadingText, small, showSpi
                     {text}
                 </ButtonPrimary>
 
-                <Title1>ButtonSecondary</Title1>
+                <Text2 as="p" regular>
+                    ButtonSecondary
+                </Text2>
 
                 <ButtonSecondary
                     onPress={handleOnPress}
@@ -41,7 +45,9 @@ export const Default: StoryComponent<Args> = ({text, loadingText, small, showSpi
                     {text}
                 </ButtonSecondary>
 
-                <Title1>ButtonDanger</Title1>
+                <Text2 as="p" regular>
+                    ButtonDanger
+                </Text2>
 
                 <ButtonDanger
                     onPress={handleOnPress}
@@ -52,7 +58,9 @@ export const Default: StoryComponent<Args> = ({text, loadingText, small, showSpi
                     {text}
                 </ButtonDanger>
 
-                <Title1>ButtonLink</Title1>
+                <Text2 as="p" regular>
+                    ButtonLink
+                </Text2>
                 <Text2 as="p" regular>
                     Button (onPress):
                 </Text2>
