@@ -414,9 +414,6 @@ export default {
     component: SidenavBar,
     parameters: {
         fullScreen: true,
-        docs: {
-            source: {state: 'open'},
-        },
         controls: {
             expanded: true,
         },
