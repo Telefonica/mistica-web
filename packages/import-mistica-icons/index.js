@@ -8,6 +8,7 @@ const prettier = require('prettier');
 const {camelCase, kebabCase, upperFirst, uniq} = require('lodash');
 const {yellow, green} = require('colors/safe');
 const glob = require('glob');
+const {createSvgVariants, deduplicateWeights} = require('./deduplicate-icons');
 
 const pascalCase = (s) => upperFirst(camelCase(s));
 
@@ -176,20 +177,9 @@ const createIconComponentSource = async (name, componentName, svgIconsInfo) => {
         green(componentName)
     );
 
-    const hasVariants = availableIcons.length > 1;
-
-    const getVariants = () => {
-        if (!hasVariants) {
-            return `return ${getIconJsx(availableIcons[0][1])}`;
-        }
-        const specificIcons = availableIcons.slice(0, -1);
-        const [, fallbackFilename] = availableIcons[availableIcons.length - 1];
-        const earlyReturns = specificIcons.map(
-            // using a match because we want "vivo" to match with "Vivo" and "Vivo-evolution"
-            ([skin, filename]) => `if (skinName.match(/^${skin}/i)) {return ${getIconJsx(filename)}}`
-        );
-        return [...earlyReturns, `return ${getIconJsx(fallbackFilename)}`].join('\n\n');
-    };
+    const {hasVariants, source: variantsSource} = createSvgVariants(
+        availableIcons.map(([skin, filename]) => ({skin, jsx: getIconJsx(filename)}))
+    );
 
     const source = `"use client"
     /*
@@ -217,7 +207,7 @@ const createIconComponentSource = async (name, componentName, svgIconsInfo) => {
         ${hasVariants ? 'const {skinName} = useTheme();' : ''}
 
         const getSvgContent = () => {
-            ${getVariants()}
+            ${variantsSource}
         };
 
         const svgContent = getSvgContent();
@@ -290,13 +280,18 @@ const main = async () => {
     /** @type Array<[string, string]> */
     const components = [];
 
+    const generatedIcons = [];
+
     for (const name of allIconNames) {
         const componentName = pascalCase(name);
         const importName = kebabCase(componentName);
         const source = await createIconComponentSource(name, componentName, svgIconsInfo);
-        const filename = `${importName}.tsx`;
         components.push([componentName, importName]);
-        fs.writeFileSync(join(PATH_OUTPUT, filename), source);
+        generatedIcons.push({name: importName, componentName, source});
+    }
+
+    for (const {name, source} of deduplicateWeights(generatedIcons)) {
+        fs.writeFileSync(join(PATH_OUTPUT, `${name}.tsx`), source);
     }
 
     const indexHeader = `/*
