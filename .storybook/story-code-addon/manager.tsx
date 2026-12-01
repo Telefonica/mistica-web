@@ -72,7 +72,11 @@ const StoryCode = () => {
                 </Button>
                 {copyStatus === 'error' && <span role="alert">Could not copy. Please try again.</span>}
             </div>
-            <div style={{flex: 1, minHeight: 0, overflow: 'auto', padding: '0 16px 16px'}}>
+            <div
+                role="region"
+                aria-label="Story source"
+                style={{flex: 1, minHeight: 0, overflow: 'auto', padding: '0 16px 16px'}}
+            >
                 <p>Original story source. Changes made in Controls are not reflected here.</p>
                 {source.code === null ? (
                     <p>No source code available for this story.</p>
