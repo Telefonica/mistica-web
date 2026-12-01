@@ -31,41 +31,13 @@ import type {Theme} from './theme';
 
 type TextAlign = 'left' | 'center';
 
-const ButtonTextRenderer = ({
-    element,
-    small,
-    textAlign,
-}: {
-    element: React.ReactNode;
-    small?: boolean;
-    textAlign: TextAlign;
-}) => {
-    const {textPresets} = useTheme();
-    return small ? (
-        <Text
-            size={14}
-            lineHeight={20}
-            weight={textPresets.button.weight}
-            textAlign={textAlign}
-            color="inherit"
-            as="div"
-        >
-            {element}
-        </Text>
-    ) : (
-        <Text3 weight={textPresets.button.weight} textAlign={textAlign} color="inherit" as="div">
-            {element}
-        </Text3>
-    );
-};
-
 const ButtonLinkChevron = () => {
     const {skinName} = useTheme();
 
     // vivo skin has a different chevron
     if (skinName === VIVO_SKIN || skinName === VIVO_EVOLUTION_SKIN) {
         return (
-            <svg width={styles.chevronSize} height={styles.chevronSize} viewBox="0 0 8 8" fill="none">
+            <svg width="0.5em" height="0.5em" viewBox="0 0 8 8" fill="none">
                 <path
                     d="M5.11111 3.68886L2.73534 1.30383C2.63671 1.21526 2.51339 1.1909 2.4052 1.20285C2.29952 1.21452 2.19613 1.26162 2.12144 1.33458C2.04957 1.40271 2.00869 1.50793 2.00126 1.60783C1.9934 1.71334 2.02104 1.83978 2.12131 1.93639L4.33333 4.07775L2.11406 6.20689L2.11057 6.21056L2.10821 6.21315L2.10381 6.21806C2.01525 6.31669 1.99089 6.44001 2.00284 6.5482C2.01451 6.65388 2.06161 6.75727 2.13456 6.83196C2.20269 6.90383 2.30792 6.94471 2.40782 6.95215C2.51332 6.96 2.63976 6.93237 2.73638 6.83209L5.11111 4.46664C5.32589 4.25186 5.32589 3.90364 5.11111 3.68886Z"
                     fill="currentColor"
@@ -75,7 +47,7 @@ const ButtonLinkChevron = () => {
     }
 
     return (
-        <svg width={styles.chevronSize} height={styles.chevronSize} viewBox="0 0 8 8">
+        <svg width="0.5em" height="0.5em" viewBox="0 0 8 8">
             <path
                 d="M6.32595 3.46071L3.03801 0.158595L3.03292 0.153747L3.032 0.152903L3.02931 0.150463L3.02848 0.149738L3.02248 0.144353C2.88533 0.021206 2.71386 -0.0126731 2.56343 0.00394249C2.41648 0.0201739 2.27272 0.0856702 2.16886 0.18711C2.06893 0.281844 2.01209 0.42816 2.00175 0.567065C1.99083 0.71377 2.02925 0.889583 2.16869 1.02392L5.24446 4.00145L2.15859 6.96199L2.15375 6.96708L2.1529 6.968L2.15046 6.97069L2.14974 6.97152L2.14435 6.97752C2.02121 7.11467 1.98733 7.28614 2.00394 7.43657C2.02017 7.58352 2.08567 7.72728 2.18711 7.83114C2.28184 7.93107 2.42816 7.98791 2.56706 7.99825C2.71377 8.00917 2.88958 7.97075 3.02392 7.83132L6.32595 4.5422V4.5422C6.6246 4.24355 6.6246 3.75935 6.32595 3.46071V3.46071Z"
                 fill="currentColor"
@@ -84,11 +56,40 @@ const ButtonLinkChevron = () => {
     );
 };
 
-const InlineButtonLinkChevron = () => (
-    <span className={styles.inlineChevron}>
-        <ButtonLinkChevron />
-    </span>
-);
+const ButtonTextRenderer = ({
+    element,
+    small,
+    textAlign,
+    withChevron,
+}: {
+    element: React.ReactNode;
+    small?: boolean;
+    textAlign: TextAlign;
+    withChevron?: boolean;
+}) => {
+    const {textPresets} = useTheme();
+    return (
+        <div
+            className={classnames(styles.text, {[styles.textWithInlineChevron]: withChevron})}
+            style={{textAlign}}
+        >
+            {small ? (
+                <Text size={14} lineHeight={20} weight={textPresets.button.weight} color="inherit" as="span">
+                    {element}
+                </Text>
+            ) : (
+                <Text3 weight={textPresets.button.weight} color="inherit" as="span">
+                    {element}
+                </Text3>
+            )}
+            {withChevron && (
+                <span className={styles.inlineChevron}>
+                    <ButtonLinkChevron />
+                </span>
+            )}
+        </div>
+    );
+};
 
 const renderButtonElement = ({
     small,
@@ -110,22 +111,12 @@ const renderButtonElement = ({
     const flushAccText = (withInlineChevron?: boolean) => {
         resultChildrenArr.push(
             <React.Fragment key={resultChildrenArr.length}>
-                {withInlineChevron ? (
-                    <div className={styles.textWithInlineChevron}>
-                        <ButtonTextRenderer
-                            element={
-                                <>
-                                    {accText}
-                                    <InlineButtonLinkChevron />
-                                </>
-                            }
-                            small={small}
-                            textAlign={textAlign}
-                        />
-                    </div>
-                ) : (
-                    <ButtonTextRenderer element={accText} small={small} textAlign={textAlign} />
-                )}
+                <ButtonTextRenderer
+                    element={accText}
+                    small={small}
+                    textAlign={textAlign}
+                    withChevron={withInlineChevron}
+                />
             </React.Fragment>
         );
         accText = [];

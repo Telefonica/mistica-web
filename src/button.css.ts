@@ -24,7 +24,6 @@ export const linkMinWidth = {
 export const borderSize = '1.5px';
 export const iconMargin = '8px';
 export const chevronMarginLeft = '2px';
-export const chevronSize = pxToRem(8);
 
 export const iconSize = {
     default: pxToRem(24),
@@ -180,7 +179,14 @@ globalStyle(`${textContent} svg`, {
     display: 'block',
 });
 
-const inlineChevronAdvance = `calc(${chevronMarginLeft} + ${chevronSize})`;
+export const text = style({
+    display: '-webkit-box',
+    WebkitBoxOrient: 'vertical',
+    overflow: 'hidden',
+    lineHeight: 0,
+});
+
+const inlineChevronAdvance = `calc(${chevronMarginLeft} + 0.5em)`;
 
 export const textWithInlineChevron = style({
     paddingRight: inlineChevronAdvance,
