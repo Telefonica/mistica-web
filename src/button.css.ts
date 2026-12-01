@@ -24,6 +24,7 @@ export const linkMinWidth = {
 export const borderSize = '1.5px';
 export const iconMargin = '8px';
 export const chevronMarginLeft = '2px';
+export const chevronSize = pxToRem(8);
 
 export const iconSize = {
     default: pxToRem(24),
@@ -56,6 +57,8 @@ export const buttonPaddingBottom = {
 };
 
 const smallButtonHeight = `calc(${pxToRem(20)} + ${buttonPaddingTop.small} + ${buttonPaddingBottom.small} + ${borderSize} + ${borderSize})`;
+const minTouchableAreaHeight = '48px';
+const smallTouchableAreaExtraSpace = `max(0px, calc((${minTouchableAreaHeight} - ${smallButtonHeight}) / 2))`;
 
 const disabledStyle = {opacity: 0.5};
 
@@ -65,7 +68,7 @@ export const smallTouchableContainer = style({
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    height: smallButtonHeight,
+    minHeight: smallButtonHeight,
     overflow: 'visible',
     verticalAlign: 'bottom',
 });
@@ -85,7 +88,14 @@ export const smallTouchableArea = style([
         width: '100%',
         '@media': {
             [mq.touchableOnly]: {
-                minHeight: 48,
+                selectors: {
+                    [`${smallTouchableContainer} > &`]: {
+                        paddingTop: smallTouchableAreaExtraSpace,
+                        paddingBottom: smallTouchableAreaExtraSpace,
+                        marginTop: `calc(-1 * ${smallTouchableAreaExtraSpace})`,
+                        marginBottom: `calc(-1 * ${smallTouchableAreaExtraSpace})`,
+                    },
+                },
             },
         },
     },
@@ -168,6 +178,18 @@ export const textContent = style([
 
 globalStyle(`${textContent} svg`, {
     display: 'block',
+});
+
+const inlineChevronAdvance = `calc(${chevronMarginLeft} + ${chevronSize})`;
+
+export const textWithInlineChevron = style({
+    paddingRight: inlineChevronAdvance,
+});
+
+export const inlineChevron = style({
+    display: 'inline-block',
+    marginLeft: chevronMarginLeft,
+    marginRight: `calc(-1 * ${inlineChevronAdvance})`,
 });
 
 const interactiveStyles = ({active, hover = active}: {active: StyleRule; hover?: StyleRule}): StyleRule => ({

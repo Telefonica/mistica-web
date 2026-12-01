@@ -2,7 +2,7 @@ import * as React from 'react';
 import {ButtonDanger, ButtonLink, ButtonPrimary, ButtonSecondary, Stack, Text2, Title1, skinVars} from '..';
 
 export default {
-    title: 'Private/Ellipsis in buttons',
+    title: 'Private/Long text in buttons',
 };
 
 const handleOnPress = () => window.alert('pressed!');
@@ -75,10 +75,10 @@ export const Default: StoryComponent<Args> = ({text, loadingText, small, showSpi
     );
 };
 
-Default.storyName = 'Ellipsis in buttons';
+Default.storyName = 'Long text in buttons';
 Default.args = {
-    text: 'Ellipsis text example example',
-    loadingText: 'Loading ellipsis text example',
+    text: 'Long text example example',
+    loadingText: 'Loading long text example',
     small: false,
     showSpinner: false,
 };
