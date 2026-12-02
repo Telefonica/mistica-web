@@ -348,11 +348,18 @@ export const ControlledSelection = ({variant, pageVariant, doublePanel, boxed}: 
                                             </ListItem>
                                             <ListItem>
                                                 With doublePanel on, select a child with the chips. The second
-                                                column opens on its parent.
+                                                column opens on its parent when the sidenav is expanded. If
+                                                the sidenav is collapsed and the second column is closed, it
+                                                stays closed. Open its parent to see the selected child.
                                             </ListItem>
                                             <ListItem>
-                                                With doublePanel on, select a child of another parent with the
-                                                chips. The second column moves to that parent.
+                                                With doublePanel on and the sidenav expanded, select a child
+                                                of another parent with the chips. The second column moves to
+                                                that parent.
+                                            </ListItem>
+                                            <ListItem>
+                                                Collapsing the sidenav keeps an already open second column
+                                                open.
                                             </ListItem>
                                             <ListItem>
                                                 Turn on the boxed control. The sidenav floats as a box, with
