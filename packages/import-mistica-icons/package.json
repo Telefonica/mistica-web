@@ -6,8 +6,7 @@
     "license": "UNLICENSED",
     "private": true,
     "scripts": {
-        "start": "yarn && node index.js",
-        "test": "node --test deduplicate-icons.test.js"
+        "start": "yarn && node index.js"
     },
     "dependencies": {
         "@svgr/core": "^5.4.0",

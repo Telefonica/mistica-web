@@ -20,11 +20,16 @@ content is emitted once per component. Skin selection still uses the original or
 matches and fallback; `useTheme` is omitted only when every skin shares the same content.
 
 Within one icon concept, weight variants with exactly the same generated component source (apart from the
-component name) reexport the first implementation in alphabetical filename order. Every public icon module
-remains available. Different concepts and visually similar but nonidentical artwork stay separate.
+component name) share an implementation with an explicit preference for `regular`, then `light`, then
+`filled`. Every public icon module remains available. Different concepts and visually similar but nonidentical
+artwork stay separate.
 
-Run the generator tests from this directory with:
+The generator warns about unknown skin folders, repeats the warnings next to the final `Done!` message, and
+continues with a deterministic fallback order. Known skins have explicit priorities, including
+`vivo-evolution` before `vivo`.
+
+Run the generator tests from the repository root with:
 
 ```sh
-yarn test
+yarn test packages/import-mistica-icons/__tests__/deduplicate-icons-test.tsx
 ```

@@ -31,7 +31,7 @@
         "icon-runtime/package.json"
     ],
     "scripts": {
-        "test": "node --test packages/import-mistica-icons/deduplicate-icons.test.js && jest --config jest.unit.config.js",
+        "test": "jest --config jest.unit.config.js",
         "test-acceptance": "test-acceptance",
         "test-ssr": "node scripts/link-self.js && test-acceptance --config jest.ssr.config.js",
         "prettier-check": "prettier --check \"**/*.js\" \"**/*.tsx\" \"**/*.ts\" \"**/*.json\" \"**/*.css\" \"**/*.html\"",

@@ -52,10 +52,9 @@ export default defineConfig({
         emptyOutDir: true,
         lib: {
             // Every module is an entry so Rollup retains reexport-only weight variants too.
-            // scripts/build-icons.js removes the repository's barrel from the output.
             entry: fs
                 .readdirSync(GENERATED)
-                .filter((filename) => filename.endsWith('.tsx'))
+                .filter((filename) => filename.endsWith('.tsx') && filename !== 'index.tsx')
                 .map((filename) => path.join(GENERATED, filename)),
             formats: ['es'],
             fileName: (_, entryName) => `${entryName}.js`,
