@@ -419,9 +419,9 @@ const SidenavBar = ({
 
             // The browser builds this path when it dispatches the press, so the path still holds the node
             // that the user pressed and all of its ancestors, even if React replaces them during the event.
-            // Checking `event.target` against the live DOM after that replacement can count an inside press
-            // as a press outside of the bar: the collapse action swaps its icon, and a parent item swaps
-            // its whole row. Keep the original event path to identify presses inside the bar.
+            // Reading `event.target` instead counts a press on a control that swaps its own
+            // node as a press outside of the bar: the collapse action swaps its icon, and a parent item
+            // swaps its whole row, so both of them closed the column that they should have left alone.
             if (event.composedPath().includes(container)) return;
 
             setPanelOpenForItemId(null);
