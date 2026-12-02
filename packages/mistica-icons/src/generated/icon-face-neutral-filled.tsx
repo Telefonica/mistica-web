@@ -24,13 +24,15 @@ const IconFaceNeutralFilled = ({color, size = 24, ...rest}: IconProps): JSX.Elem
     const {skinName} = useTheme();
 
     const getSvgContent = () => {
-        const variant = skinName.match(/^blau/i)
-            ? 0
-            : skinName.match(/^o2/i)
-              ? 1
-              : skinName.match(/^vivo/i)
-                ? 0
-                : 2;
+        let variant = 2;
+
+        if (skinName.match(/^blau/i)) {
+            variant = 0;
+        } else if (skinName.match(/^o2/i)) {
+            variant = 1;
+        } else if (skinName.match(/^vivo/i)) {
+            variant = 0;
+        }
 
         if (variant === 0) {
             return (

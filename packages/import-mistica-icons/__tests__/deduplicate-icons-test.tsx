@@ -130,3 +130,28 @@ test('unknown skin warnings can be collected for the final generation summary', 
         'Unknown icon skin "new-brand". Add it to SKIN_SPECIFICITY to define its priority.',
     ]);
 });
+
+describe.each([{duplicateContent: false}, {duplicateContent: true}])(
+    'literal skin matching with duplicateContent=$duplicateContent',
+    ({duplicateContent}) => {
+        test.each([
+            {skin: 'brand+', unrelatedSkin: 'branddd'},
+            {skin: 'brand(test)', unrelatedSkin: 'brandtest'},
+            {skin: 'brand.test', unrelatedSkin: 'brandXtest'},
+            {skin: 'brand[ab]', unrelatedSkin: 'branda'},
+            {skin: 'brand/test', unrelatedSkin: 'brand-test'},
+            {skin: 'brand\\test', unrelatedSkin: 'brandtest'},
+            {skin: 'brand\nnew', unrelatedSkin: 'brandnew'},
+        ])('$skin is matched as a literal prefix', ({skin, unrelatedSkin}) => {
+            const icons = [
+                {skin, jsx: svg('brand')},
+                {skin: 'another-brand', jsx: svg(duplicateContent ? 'brand' : 'different')},
+                {skin: 'telefonica', jsx: svg('fallback')},
+            ];
+
+            expect(selectSvg(icons, skin.toUpperCase())).toBe('<svg><path d="brand" /></svg>');
+            expect(selectSvg(icons, `${skin}-future`)).toBe('<svg><path d="brand" /></svg>');
+            expect(selectSvg(icons, unrelatedSkin)).toBe('<svg><path d="fallback" /></svg>');
+        });
+    }
+);

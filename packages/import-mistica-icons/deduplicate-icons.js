@@ -1,4 +1,17 @@
+const {escapeRegExp} = require('lodash');
 const ICON_HEADER = require('./icon-header');
+
+/** @param {string} skin */
+const getSkinCondition = (skin) => {
+    const pattern = escapeRegExp(skin)
+        .replace(/\//g, '\\/')
+        .replace(/\n/g, '\\n')
+        .replace(/\r/g, '\\r')
+        .replace(/\u2028/g, '\\u2028')
+        .replace(/\u2029/g, '\\u2029');
+
+    return `skinName.match(/^${pattern}/i)`;
+};
 
 /**
  * @param {Array<{skin: string, jsx: string}>} icons Icons in skin matching order, fallback last.
@@ -16,15 +29,18 @@ const createSvgVariants = (icons) => {
 
     if (contents.length === icons.length) {
         const earlyReturns = specificIcons.map(
-            ({skin, jsx}) => `if (skinName.match(/^${skin}/i)) {return ${jsx}}`
+            ({skin, jsx}) => `if (${getSkinCondition(skin)}) {return ${jsx}}`
         );
         return {hasVariants, source: [...earlyReturns, `return ${fallback.jsx}`].join('\n\n')};
     }
 
     const fallbackIndex = contents.indexOf(fallback.jsx);
     const selection = specificIcons
-        .map(({skin, jsx}) => `skinName.match(/^${skin}/i) ? ${contents.indexOf(jsx)} : `)
-        .join('');
+        .map(
+            ({skin, jsx}, index) =>
+                `${index === 0 ? '' : 'else '}if (${getSkinCondition(skin)}) {variant = ${contents.indexOf(jsx)};}`
+        )
+        .join('\n');
     const earlyReturns = contents.flatMap((jsx, index) =>
         index === fallbackIndex ? [] : [`if (variant === ${index}) {return ${jsx}}`]
     );
@@ -32,7 +48,8 @@ const createSvgVariants = (icons) => {
     return {
         hasVariants,
         source: [
-            `const variant = ${selection}${fallbackIndex};`,
+            `let variant = ${fallbackIndex};`,
+            selection,
             ...earlyReturns,
             `return ${fallback.jsx}`,
         ].join('\n\n'),

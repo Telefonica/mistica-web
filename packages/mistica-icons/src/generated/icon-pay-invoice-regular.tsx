@@ -24,15 +24,17 @@ const IconPayInvoiceRegular = ({color, size = 24, ...rest}: IconProps): JSX.Elem
     const {skinName} = useTheme();
 
     const getSvgContent = () => {
-        const variant = skinName.match(/^vivo-evolution/i)
-            ? 0
-            : skinName.match(/^blau/i)
-              ? 1
-              : skinName.match(/^o2/i)
-                ? 1
-                : skinName.match(/^vivo/i)
-                  ? 2
-                  : 3;
+        let variant = 3;
+
+        if (skinName.match(/^vivo-evolution/i)) {
+            variant = 0;
+        } else if (skinName.match(/^blau/i)) {
+            variant = 1;
+        } else if (skinName.match(/^o2/i)) {
+            variant = 1;
+        } else if (skinName.match(/^vivo/i)) {
+            variant = 2;
+        }
 
         if (variant === 0) {
             return (
