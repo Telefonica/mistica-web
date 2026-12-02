@@ -167,6 +167,28 @@ test('SidenavBar closes an externally selected double panel on a later outside c
     await within(reopenedPanel).findByRole('button', {name: 'Monte Cassian', current: 'page'});
 });
 
+test('SidenavBar keeps a closed double panel closed when a child is selected outside the collapsed bar', async () => {
+    await openStoryPage({
+        id: CONTROLLED_SELECTION_STORY_ID,
+        device: 'DESKTOP',
+        args: {doublePanel: true},
+    });
+
+    await (await screen.findByRole('button', {name: COLLAPSE_LABEL})).click();
+    await screen.findByRole('button', {name: EXPAND_LABEL});
+    const parent = await screen.findByRole('button', {name: 'Hiking Trails'});
+
+    await (await screen.findByRole('button', {name: 'Monte Cassian'})).click();
+    await screen.findByText('trail-monte-cassian');
+
+    await expect(parent).toHaveAttribute('aria-expanded', 'false');
+
+    await parent.click();
+
+    const panel = await screen.findByRole('list', {name: 'Hiking Trails'});
+    await within(panel).findByRole('button', {name: 'Monte Cassian', current: 'page'});
+});
+
 test('SidenavBar switches double panels for a child selected outside the bar', async () => {
     await openStoryPage({
         id: CONTROLLED_SELECTION_STORY_ID,

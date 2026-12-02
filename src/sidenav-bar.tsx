@@ -357,7 +357,8 @@ const SidenavBar = ({
 
     // The second column follows the selection, which can also move from outside of the sidenav (a
     // breadcrumb, a card, a button of the app):
-    //   - a second-level item opens the column on its parent, so that the new selection stays visible;
+    //   - a second-level item opens the column on its parent, unless the rail is collapsed and the column
+    //     is closed, so an external selection does not reopen a panel that the user has left closed;
     //   - a first-level item without children closes the column, because it has nothing to show there;
     //   - a press inside the sidenav closes the column through `selectItemAndClosePanel`, and that press
     //     wins over the selection it carries.
@@ -372,7 +373,9 @@ const SidenavBar = ({
         if (doublePanel && entries && selectedItemId && dismissedSelection !== selectedItemId) {
             const parent = findParentOfItem(entries, selectedItemId);
             if (parent) {
-                setPanelOpenForItemId(parent.id);
+                if (!collapsed || panelOpenForItemId) {
+                    setPanelOpenForItemId(parent.id);
+                }
             } else {
                 const firstLevelItem = findFirstLevelItem(entries, selectedItemId);
                 if (firstLevelItem && !firstLevelItem.children?.length) {
@@ -403,7 +406,7 @@ const SidenavBar = ({
     // bar that lands on no item keeps it open, and a press on an item closes it through
     // `selectItemAndClosePanel`. A press that also carries a new selection does not race the close:
     // capture handles the outside press before the control updates the selection, and the adjustment
-    // above reopens the column for that selection in the same batch of updates.
+    // above can reopen the column for that selection in the same batch of updates when the rail is expanded.
     // A later outside press closes the column without changing the selected item.
     React.useEffect(() => {
         if (!doublePanel || !panelOpenForItemId) {

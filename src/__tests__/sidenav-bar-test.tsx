@@ -1107,6 +1107,36 @@ test('SidenavBar double panel closes when the selection moves to a first-level i
     await waitForRemoval(() => getPanel('Projects'));
 });
 
+test('SidenavBar keeps a closed double panel closed when the selection changes while collapsed', async () => {
+    const renderWithSelection = (selectedItemId: string) => (
+        <ThemeContextProvider theme={makeTheme()}>
+            <SidenavBar
+                {...({
+                    'aria-label': 'Main navigation',
+                    entries: doublePanelEntries,
+                    doublePanel: true,
+                    collapsed: true,
+                    onCollapse: () => {},
+                    selectedItemId,
+                } as any)}
+            />
+        </ThemeContextProvider>
+    );
+
+    const {rerender} = render(renderWithSelection('home'));
+    await React.act(async () => {});
+
+    expect(getPanel('Documents')).not.toBeInTheDocument();
+
+    rerender(renderWithSelection('shared'));
+
+    expect(getPanel('Documents')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', {name: 'Documents'}));
+
+    expect(screen.getByRole('button', {name: 'Shared'})).toHaveAttribute('aria-current', 'page');
+});
+
 // A press inside the second column moves the selection and closes the column at the same time. The
 // selection of that press must not reopen the column, so the press wins over the selection.
 test('SidenavBar double panel closes when the user presses one of its children, with a controlled selection', async () => {
