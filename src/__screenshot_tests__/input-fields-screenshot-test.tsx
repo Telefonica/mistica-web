@@ -347,18 +347,20 @@ for (const testCase of ['top', 'bottom']) {
     });
 }
 
-test.each(['top', 'bottom'])('Autocomplete menu renders on %s in dark mode', async (verticalPosition) => {
-    await openStoryPage({
-        id: 'components-input-fields-autocomplete--controlled',
-        device: 'MOBILE_IOS',
-        args: {verticalPosition},
-        isDarkMode: true,
+['top', 'bottom'].forEach((verticalPosition) => {
+    test(`Autocomplete menu renders on ${verticalPosition} in dark mode`, async () => {
+        const page = await openStoryPage({
+            id: 'components-input-fields-autocomplete--controlled',
+            device: 'MOBILE_IOS',
+            args: {verticalPosition},
+            isDarkMode: true,
+        });
+
+        const field = await screen.findByRole('combobox', {name: 'Label'});
+        await field.focus();
+
+        await expectScreenshot(page, {fullPage: true});
     });
-
-    const field = await screen.findByRole('combobox', {name: 'Label'});
-    await field.focus();
-
-    expect(await page.screenshot({fullPage: true})).toMatchImageSnapshot();
 });
 
 test('Autocomplete scrolls to active option on keyboard navigation', async () => {

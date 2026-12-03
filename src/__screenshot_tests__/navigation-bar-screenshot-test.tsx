@@ -302,9 +302,8 @@ test('MainNavigationBar large with expanded right slot', async () => {
     await expectScreenshot(page);
 });
 
-test.each([true, false])(
-    'MainNavigationBar desktop menu open in dark mode. large menu = %s',
-    async (large) => {
+[true, false].forEach((large) => {
+    test(`MainNavigationBar desktop menu open in dark mode. large menu = ${large}`, async () => {
         const page = await openStoryPage({
             id: 'components-navigation-bars-mainnavigationbar--default',
             device: 'DESKTOP',
@@ -312,8 +311,8 @@ test.each([true, false])(
             isDarkMode: true,
         });
 
-        await page.click(await screen.findByRole('button', {name: 'Start'}));
+        await (await screen.findByRole('button', {name: 'Start'})).click();
         // Tolerate 1 pixel of difference between local and CI rendering
-        expect(await page.screenshot()).toMatchImageSnapshot({failureThreshold: 0.0002});
-    }
-);
+        await expectScreenshot(page, {maxDiffPixelRatio: 0.0002});
+    });
+});
