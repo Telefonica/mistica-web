@@ -141,16 +141,17 @@ test('with dismiss button and long action and message', async () => {
     await expectScreenshot(snackbar);
 });
 
-test.each(['INFORMATIVE', 'CRITICAL'])('%s in dark mode', async (type) => {
-    await openStoryPage({
-        id: 'components-snackbar--default',
-        device: 'MOBILE_ANDROID',
-        args: {type},
-        isDarkMode: true,
-    });
+['INFORMATIVE', 'CRITICAL'].forEach((type) => {
+    test(`${type} in dark mode`, async () => {
+        await openStoryPage({
+            id: 'components-snackbar--default',
+            device: 'MOBILE_ANDROID',
+            args: {type},
+            isDarkMode: true,
+        });
 
-    await (await screen.findByRole('button', {name: 'Open Snackbar'})).click();
-    const snackbar = await screen.findByRole('alert');
-    const image = await snackbar.screenshot();
-    expect(image).toMatchImageSnapshot();
+        await (await screen.findByRole('button', {name: 'Open Snackbar'})).click();
+        const snackbar = await screen.findByRole('alert');
+        await expectScreenshot(snackbar);
+    });
 });
