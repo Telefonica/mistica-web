@@ -26,18 +26,21 @@ type TableHeaderCellContentProps = {
     heading: TableHeading;
     textAlign: 'left' | 'right' | 'center';
     verticalAlign: 'top' | 'middle';
+    /** Sorting and filtering controls, rendered at the end of the cell */
+    controls?: React.ReactNode;
 };
 
 export const TableHeaderCellContent = ({
     heading,
     textAlign,
     verticalAlign,
+    controls,
 }: TableHeaderCellContentProps): JSX.Element => {
     const title = getHeadingTitle(heading);
     const slot = getHeadingSlot(heading);
 
     // Keep the markup of plain headings untouched
-    if (!slot) {
+    if (!slot && !controls) {
         return <>{title}</>;
     }
 
@@ -49,8 +52,17 @@ export const TableHeaderCellContent = ({
                 styles.headerCellContentVerticalAlign[verticalAlign]
             )}
         >
-            <div>{title}</div>
-            <div className={styles.headerSlot}>{slot}</div>
+            <div
+                className={classNames(
+                    styles.headerCellContent,
+                    styles.headerCellContentVerticalAlign[verticalAlign],
+                    {[styles.headerCellTitle]: textAlign === 'left' && !!controls}
+                )}
+            >
+                <div>{title}</div>
+                {slot && <div className={styles.headerSlot}>{slot}</div>}
+            </div>
+            {controls && <div className={styles.headerControls}>{controls}</div>}
         </div>
     );
 };

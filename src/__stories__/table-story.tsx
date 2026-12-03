@@ -1,9 +1,10 @@
 import * as React from 'react';
-import {ResponsiveLayout, Box, Table, Tag, Tooltip, Touchable} from '..';
+import {ResponsiveLayout, Box, Table, Tag, Tooltip, Touchable, Checkbox, Stack, Chip, Inline} from '..';
 import IconLightningRegular from '@telefonica/mistica-icons/icon-lightning-regular';
 import IconInformationRegular from '@telefonica/mistica-icons/icon-information-regular';
 
 import type {Variant} from '../theme-variant-context';
+import type {TableFiltering, TableFilterValues} from '..';
 
 export default {
     title: 'Components/Table',
@@ -54,7 +55,38 @@ type Args = {
     rowHeader: boolean;
     rowHeaderIndex: number;
     headerSlot: boolean;
+    filtering: 'none' | 'internal' | 'external';
 };
+
+const RARITY_COLUMN = 4;
+const rarityOptions = ['Common', 'Rare'];
+
+const getRarity = (row: ReadonlyArray<React.ReactNode>): string =>
+    React.isValidElement<{children: string}>(row[RARITY_COLUMN]) ? row[RARITY_COLUMN].props.children : '';
+
+type RarityFilterPanelProps = {
+    value: ReadonlyArray<string>;
+    onChange: (value: ReadonlyArray<string>) => void;
+};
+
+const RarityFilterPanel = ({value, onChange}: RarityFilterPanelProps) => (
+    <Box padding={16}>
+        <Stack space={16}>
+            {rarityOptions.map((option) => (
+                <Checkbox
+                    key={option}
+                    name={`rarity-${option}`}
+                    checked={value.includes(option)}
+                    onChange={(checked) =>
+                        onChange(checked ? [...value, option] : value.filter((item) => item !== option))
+                    }
+                >
+                    {option}
+                </Checkbox>
+            ))}
+        </Stack>
+    </Box>
+);
 
 const caloriesHeaderSlot = (
     <Tooltip
@@ -84,10 +116,60 @@ export const Default: StoryComponent<Args> = ({
     rowHeader,
     rowHeaderIndex,
     headerSlot,
+    filtering,
 }) => {
+    const [externalFilters, setExternalFilters] = React.useState<TableFilterValues>({});
+    const externalRarityFilter = (externalFilters[RARITY_COLUMN] as ReadonlyArray<string> | undefined) ?? [];
+
+    const items = foodList.slice(0, numItems);
+
+    const filterColumns: TableFiltering['columns'] = {
+        [RARITY_COLUMN]: {
+            renderPanel: ({value = [], onChange}) => <RarityFilterPanel value={value} onChange={onChange} />,
+            match: ({value, rowIndex}) => value.includes(getRarity(items[rowIndex])),
+        },
+    };
+
+    const getFilteringProp = (): TableFiltering | undefined => {
+        if (filtering === 'internal') {
+            return {mode: 'internal', columns: filterColumns};
+        }
+        if (filtering === 'external') {
+            return {
+                mode: 'external',
+                value: externalFilters,
+                onChange: setExternalFilters,
+                columns: filterColumns,
+            };
+        }
+        return undefined;
+    };
+
     return (
         <ResponsiveLayout variant={variantOutside}>
             <Box paddingY={24}>
+                {filtering === 'external' && (
+                    <Box paddingBottom={16}>
+                        <Inline space={8} alignItems="center">
+                            {rarityOptions.map((option) => (
+                                <Chip
+                                    key={option}
+                                    active={externalRarityFilter.includes(option)}
+                                    onPress={() =>
+                                        setExternalFilters({
+                                            ...externalFilters,
+                                            [RARITY_COLUMN]: externalRarityFilter.includes(option)
+                                                ? externalRarityFilter.filter((item) => item !== option)
+                                                : [...externalRarityFilter, option],
+                                        })
+                                    }
+                                >
+                                    {option}
+                                </Chip>
+                            ))}
+                        </Inline>
+                    </Box>
+                )}
                 <Table
                     fullWidth={fullWidth}
                     maxHeight={maxHeight}
@@ -105,7 +187,8 @@ export const Default: StoryComponent<Args> = ({
                     columnWidth={columnWidth}
                     rowVerticalAlign={rowVerticalAlign}
                     rowHeaderIndex={rowHeader ? rowHeaderIndex : undefined}
-                    content={foodList.slice(0, numItems).map((row, index) => {
+                    filtering={getFilteringProp()}
+                    content={items.map((row, index) => {
                         const actionsCount = actions ? (index + 1) % 3 : 0;
                         return actionsCount === 0
                             ? row
@@ -149,8 +232,13 @@ Default.args = {
     rowHeader: false,
     rowHeaderIndex: 0,
     headerSlot: false,
+    filtering: 'none',
 };
 Default.argTypes = {
+    filtering: {
+        options: ['none', 'internal', 'external'],
+        control: {type: 'select'},
+    },
     variantOutside: {
         options: ['default', 'brand', 'negative', 'alternative'],
         control: {type: 'select'},

@@ -84,6 +84,12 @@ export {default as Hero} from './hero';
 export {default as CoverHero} from './cover-hero';
 export {Table} from './table';
 export type {TableHeading, TableHeadingCell} from './table-header-cell';
+export type {
+    TableFiltering,
+    TableFilterValues,
+    TableFilterPanelRenderProps,
+    TableFilterColumn,
+} from './table-filter';
 export {default as Divider} from './divider';
 export {Menu, MenuItem, MenuSection} from './menu';
 export {default as EmptyState} from './empty-state';

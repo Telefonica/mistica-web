@@ -196,6 +196,20 @@ export const mobileCellHeadingWithSlot = style({
     gap: HEADER_CELL_CONTENT_SPACE,
 });
 
+// Pushes the controls to the end of the cell in left aligned columns
+export const headerCellTitle = style({
+    flexGrow: 1,
+});
+
+export const headerControls = style({
+    display: 'flex',
+    alignItems: 'center',
+    flexShrink: 0,
+    gap: HEADER_CELL_CONTENT_SPACE,
+    // the header row text is uppercased, but controls may render text (e.g. accessible labels)
+    textTransform: 'none',
+});
+
 export const headerSlot = style({
     display: 'flex',
     flexShrink: 0,
@@ -210,6 +224,22 @@ export const headerSlot = style({
 globalStyle(`${hiddenHeadersInDesktop} thead ${headerSlot}`, {
     '@media': {
         [mq.desktopOrBigger]: {
+            display: 'none',
+        },
+    },
+});
+
+globalStyle(`${hiddenHeadersInDesktop} thead ${headerControls}`, {
+    '@media': {
+        [mq.desktopOrBigger]: {
+            display: 'none',
+        },
+    },
+});
+
+globalStyle(`${hiddenHeadersInMobile} thead ${headerControls}`, {
+    '@media': {
+        [mq.tabletOrSmaller]: {
             display: 'none',
         },
     },

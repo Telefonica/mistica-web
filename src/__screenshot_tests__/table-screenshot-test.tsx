@@ -1,4 +1,4 @@
-import {openStoryPage} from '../test-utils';
+import {openStoryPage, screen} from '../test-utils';
 
 const cases = [
     [
@@ -321,5 +321,19 @@ test.each(cases)('Table %s', async (_name, {device, args, fullPageScreenshot}) =
     });
 
     const image = await page.screenshot({fullPage: fullPageScreenshot});
+    expect(image).toMatchImageSnapshot();
+});
+
+test.each(['DESKTOP', 'MOBILE_IOS'] as const)('Table with filter panel open in %s', async (device) => {
+    const page = await openStoryPage({
+        id: 'components-table--default',
+        device,
+        args: {filtering: 'internal', boxed: true},
+    });
+
+    await (await screen.findByRole('button', {name: 'Filtrar Rarity'})).click();
+    await (await screen.findByRole('checkbox', {name: 'Rare'})).click();
+
+    const image = await page.screenshot({fullPage: true});
     expect(image).toMatchImageSnapshot();
 });
