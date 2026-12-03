@@ -40,6 +40,17 @@ test('button is accesible', () => {
     expect(screen.getByRole('button', {name: 'Hello'})).toBeInTheDocument();
 });
 
+test('ButtonLink with chevron has the text as accessible name', () => {
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <ButtonLink href="https://example.com">Hello</ButtonLink>
+        </ThemeContextProvider>
+    );
+
+    expect(screen.getByRole('link', {name: 'Hello'})).toBeInTheDocument();
+    expect(screen.getByText('Hello')).toBeInTheDocument();
+});
+
 test('"to" uses a Link Component', () => {
     const Link = () => '(Link Component)' as any;
 

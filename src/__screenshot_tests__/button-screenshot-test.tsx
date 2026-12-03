@@ -119,10 +119,10 @@ test.each`
     ${'MOBILE_ANDROID'} | ${false} | ${true}
     ${'MOBILE_ANDROID'} | ${false} | ${false}
 `(
-    'Buttons - ellipsis with small = $small and showSpinner = $showSpinner ($device)',
+    'Buttons - long text with small = $small and showSpinner = $showSpinner ($device)',
     async ({device, small, showSpinner}) => {
         await openStoryPage({
-            id: 'private-ellipsis-in-buttons--default',
+            id: 'private-long-text-in-buttons--default',
             device,
             args: {small, showSpinner},
         });
@@ -133,6 +133,21 @@ test.each`
         expect(image).toMatchImageSnapshot();
     }
 );
+
+test.each([false, true])('Buttons - long text with big font size (small = %s)', async (small) => {
+    await openStoryPage({
+        id: 'private-long-text-in-buttons--default',
+        device: 'MOBILE_IOS',
+        args: {small, width: 240},
+    });
+
+    await setRootFontSize(32);
+
+    const story = await screen.findByTestId('content');
+
+    const image = await story.screenshot();
+    expect(image).toMatchImageSnapshot();
+});
 
 const BUTTON_LINK_ACTIONS = ['href', 'to', 'onPress'];
 const BUTTON_LINK_CHEVRON_OPTIONS = ['default', 'true', 'false'];

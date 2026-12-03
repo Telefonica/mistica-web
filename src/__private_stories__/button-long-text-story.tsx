@@ -1,8 +1,8 @@
 import * as React from 'react';
-import {ButtonDanger, ButtonLink, ButtonPrimary, ButtonSecondary, Stack, Text2, Title1, skinVars} from '..';
+import {ButtonDanger, ButtonLink, ButtonPrimary, ButtonSecondary, Stack, Text2, skinVars} from '..';
 
 export default {
-    title: 'Private/Ellipsis in buttons',
+    title: 'Private/Long text in buttons',
 };
 
 const handleOnPress = () => window.alert('pressed!');
@@ -12,15 +12,18 @@ type Args = {
     loadingText: string;
     small: boolean;
     showSpinner: boolean;
+    width: number;
 };
 
-export const Default: StoryComponent<Args> = ({text, loadingText, small, showSpinner}) => {
+export const Default: StoryComponent<Args> = ({text, loadingText, small, showSpinner, width}) => {
     const href = 'https://example.com';
 
     return (
-        <div data-testid="content" style={{width: 160, border: `1px solid ${skinVars.colors.border}`}}>
+        <div data-testid="content" style={{width, border: `1px solid ${skinVars.colors.border}`}}>
             <Stack space={8}>
-                <Title1>ButtonPrimary</Title1>
+                <Text2 as="p" regular>
+                    ButtonPrimary
+                </Text2>
                 <ButtonPrimary
                     onPress={handleOnPress}
                     small={small}
@@ -30,7 +33,9 @@ export const Default: StoryComponent<Args> = ({text, loadingText, small, showSpi
                     {text}
                 </ButtonPrimary>
 
-                <Title1>ButtonSecondary</Title1>
+                <Text2 as="p" regular>
+                    ButtonSecondary
+                </Text2>
 
                 <ButtonSecondary
                     onPress={handleOnPress}
@@ -41,7 +46,9 @@ export const Default: StoryComponent<Args> = ({text, loadingText, small, showSpi
                     {text}
                 </ButtonSecondary>
 
-                <Title1>ButtonDanger</Title1>
+                <Text2 as="p" regular>
+                    ButtonDanger
+                </Text2>
 
                 <ButtonDanger
                     onPress={handleOnPress}
@@ -52,7 +59,9 @@ export const Default: StoryComponent<Args> = ({text, loadingText, small, showSpi
                     {text}
                 </ButtonDanger>
 
-                <Title1>ButtonLink</Title1>
+                <Text2 as="p" regular>
+                    ButtonLink
+                </Text2>
                 <Text2 as="p" regular>
                     Button (onPress):
                 </Text2>
@@ -75,10 +84,14 @@ export const Default: StoryComponent<Args> = ({text, loadingText, small, showSpi
     );
 };
 
-Default.storyName = 'Ellipsis in buttons';
+Default.storyName = 'Long text in buttons';
 Default.args = {
-    text: 'Ellipsis text example example',
-    loadingText: 'Loading ellipsis text example',
+    text: 'Long text example example',
+    loadingText: 'Loading long text example',
     small: false,
     showSpinner: false,
+    width: 160,
+};
+Default.argTypes = {
+    width: {control: {type: 'number'}},
 };
