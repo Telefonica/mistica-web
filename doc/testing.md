@@ -38,14 +38,22 @@ yarn test-acceptance-docker src/__screenshot_tests__/popover-screenshot-test.tsx
 yarn test-acceptance-docker src/__screenshot_tests__/popover-screenshot-test.tsx --update-snapshots
 ```
 
-This command builds a fresh static Storybook and runs Chromium in the same Linux image and `linux/amd64`
-platform as CI. Test files, `--grep`, `--ui` and snapshot update flags are forwarded to Playwright. Reference
-images keep their existing paths. The tests run on your machine and connect to the browser in Docker. Use this
-command for screenshot comparisons and updates. Restart it after component changes to rebuild the static
-Storybook.
+This command builds a fresh static Storybook, then runs the tests, static server and Chromium inside the same
+Linux image and `linux/amd64` platform as CI. Test files, `--grep` and snapshot update flags are forwarded to
+Playwright. Reference images keep their existing paths. The container is removed when the command ends;
+reports and updated references remain in the checkout. Restart the command after component changes to rebuild
+the static Storybook. Its server uses port 6006 inside the container, so a local Storybook can stay running.
 
-Stop any existing Storybook on port 6006 first, so the tests use the static build from this checkout. The
-browser container stays running for subsequent commands. Stop it with
+To explore tests in the browser UI, use:
+
+```sh
+yarn test-acceptance-docker-ui src/__screenshot_tests__/popover-screenshot-test.tsx
+```
+
+This debugging command runs the UI and static server on your machine and connects to Chromium in Docker. It
+requires port 6006 to be free. Its captures can differ from CI, including the antialiased edges of stacked
+photo avatars; use `test-acceptance-docker` for reference updates and the final visual check. Both commands
+keep the shared screenshot tolerance unchanged. Stop the debugging browser container with
 `docker compose -f docker-compose.playwright.yml down`.
 
 ## Server rendering

@@ -188,10 +188,11 @@ If `node_modules/@telefonica/mistica` is **not** available, fall back to the Git
 ## Development
 
 - `yarn test`: run tests
-- `yarn test-acceptance-docker`: run browser tests with the same Docker browser as CI (recommended for
-  screenshots)
+- `yarn test-acceptance-docker`: run browser tests and static Storybook inside the CI Docker image
+  (recommended for screenshots)
 - `yarn test-acceptance`: run browser tests (starts Storybook)
 - `yarn test-acceptance --ui`: open Playwright's test explorer
+- `yarn test-acceptance-docker-ui`: open the explorer with a browser running in Docker
 - `yarn lint`: check codestyle
 - `yarn ts-check`: check static types (run `yarn build` first — the type check requires generated declaration
   files in `dist/`)
