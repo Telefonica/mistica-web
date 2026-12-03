@@ -37,6 +37,17 @@ for (const testCase of DEVICES) {
             await dismissButton.click();
         };
 
+        const closeSelect = async () => {
+            const options = await screen.findByRole('listbox');
+            const overlay = await screen.findByTestId('Overlay');
+            const backdropY = await overlay.evaluate((element) => element.clientHeight / 2);
+
+            // Click the backdrop's left edge, outside the options and below the loading bar.
+            await overlay.click({position: {x: 1, y: backdropY}});
+            await expect(options).toBeHidden();
+            await expect(await screen.findByRole('button', {name: 'Select'})).toBeVisible();
+        };
+
         // Open Dialog
         await (await screen.findByTestId('dialog-button')).click();
         await expectScreenshot(page);
@@ -56,7 +67,7 @@ for (const testCase of DEVICES) {
             await expectScreenshot(page);
 
             // Close Dialog's select
-            await (await screen.findByTestId('Overlay')).click();
+            await closeSelect();
             await expectScreenshot(page);
         }
 
@@ -100,7 +111,7 @@ for (const testCase of DEVICES) {
             await expectScreenshot(page);
 
             // Close Sheet's select
-            await (await screen.findByTestId('Overlay')).click();
+            await closeSelect();
             await expectScreenshot(page);
         }
 

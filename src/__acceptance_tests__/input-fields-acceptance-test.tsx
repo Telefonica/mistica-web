@@ -193,9 +193,9 @@ for (const storyType of STORY_TYPES) {
         await openStoryPage({...getStoryOfType('datefield', storyType), device: 'DESKTOP'});
         const field = await screen.findByLabelText('Label');
         await field.focus();
-        // Use the same day and month so either date segment order works.
-        await field.pressSequentially('06061980');
-        await expect(field).toHaveValue('1980-06-06');
+        // The configured Spanish locale uses day/month/year order.
+        await field.pressSequentially('06101980');
+        await expect(field).toHaveValue('1980-10-06');
     });
 }
 
