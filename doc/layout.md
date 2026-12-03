@@ -92,6 +92,9 @@ It supports:
 - vertical alignment of children via
   `alignItems="flex-start" | "flex-end" | "center" | "stretch" | "baseline"`
 - wrapping via `wrap` and row spacing via `verticalSpace`
+- horizontal alignment via
+  `justifyContent="start" | "end" | "center" | "stretch" | "space-around" | "space-between" | "space-evenly"`,
+  using the same values as `Grid`
 
 :information_source: Check `Inline` in
 [Storybook](https://mistica-web.vercel.app/?path=/story/layout-inline--default) to learn more about it.
@@ -107,6 +110,28 @@ It supports:
 ```
 
 <img src="./images/layout/inline.svg" />
+
+### Horizontal alignment
+
+Passing `justifyContent` makes `Inline` use the full available width, including with `wrap`, so children can
+be aligned within their container. Omitting it preserves the existing layout and distribution.
+
+```tsx
+<Inline space={16} justifyContent="end">
+  <Child1 />
+  <Child2 />
+</Inline>
+```
+
+An explicit `justifyContent` overrides the distribution from `space="between"`, `"around"` or `"evenly"`.
+Those string values do not provide a fixed gap: for example, `space="between" justifyContent="end"` packs
+children together at the end. Use numeric `space` to keep a minimum gap;
+`space={16} justifyContent="space-between"` distributes remaining space while keeping at least 16px between
+children.
+
+`stretch` stretches the grid columns in the default layout. With `wrap` or `expand`, `Inline` uses flex
+layout, where `stretch` behaves like `start`. Expanded children consume the remaining space before
+`justifyContent` is applied.
 
 ### between
 

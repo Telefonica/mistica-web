@@ -78,6 +78,20 @@ const calcInlineVars = (
 type Props = {
     space: FlexSpace | ByBreakpoint<NumericSpace>;
     verticalSpace?: ByBreakpoint<NumericSpace>;
+    /**
+     * Uses the full available width and overrides the distribution set by space.
+     * Use numeric space to keep a minimum gap between children.
+     * With wrap or expand, stretch behaves like start.
+     * Omit to preserve the default layout.
+     */
+    justifyContent?:
+        | 'start'
+        | 'end'
+        | 'center'
+        | 'stretch'
+        | 'space-around'
+        | 'space-between'
+        | 'space-evenly';
     alignItems?: 'flex-start' | 'flex-end' | 'center' | 'stretch' | 'baseline';
     children: React.ReactNode;
     className?: string;
@@ -113,6 +127,7 @@ const Inline = ({
     children,
     role,
     alignItems = 'stretch',
+    justifyContent,
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledBy,
     fullWidth,
@@ -126,22 +141,34 @@ const Inline = ({
 
     const hasExpandItem = childrenArray.some((_, index) => shouldExpandItem(expand, index));
     const shouldExpand = hasExpandItem && !wrap;
+    const usesFlexLayout = wrap || shouldExpand;
+    const resolvedJustifyContent =
+        usesFlexLayout && (justifyContent === 'start' || justifyContent === 'end')
+            ? (`flex-${justifyContent}` as const)
+            : justifyContent;
+
     return (
         <div
             className={classnames(
                 className,
                 styles.inline,
-                wrap ? styles.wrap : fullWidth || shouldExpand ? styles.fullWidth : styles.noFullWidth,
+                wrap
+                    ? styles.wrap
+                    : fullWidth || shouldExpand || justifyContent !== undefined
+                      ? styles.fullWidth
+                      : styles.noFullWidth,
                 isStringSpace
                     ? wrap
                         ? styles.stringSpaceWithWrap
                         : styles.stringSpace
                     : styles.marginInline,
+                wrap && justifyContent !== undefined && styles.justifiedWithWrap,
                 shouldExpand && styles.expand
             )}
             style={{
                 ...applyCssVars(calcInlineVars(space, verticalSpace, alignItems)),
                 alignItems,
+                justifyContent: resolvedJustifyContent,
             }}
             role={role}
             aria-label={ariaLabel}
