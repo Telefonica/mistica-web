@@ -87,6 +87,9 @@ export type Dictionary = {
     timerDisplayMinutesLabel: string;
     timerDisplaySecondsLabel: string;
     tableActionsHeaderLabel: string;
+    tableFilterLabel: string;
+    tableFilterColumnLabel: string;
+    tableFilterActiveLabel: string;
     ratingVeryBadLabel: string;
     ratingBadLabel: string;
     ratingRegularLabel: string;
@@ -700,6 +703,27 @@ export const tableActionsHeaderLabel: TextToken = {
     en: 'Actions',
     de: 'Aktionen',
     pt: 'Ações',
+};
+
+export const tableFilterLabel: TextToken = {
+    es: 'Filtrar',
+    en: 'Filter',
+    de: 'Filtern',
+    pt: 'Filtrar',
+};
+
+export const tableFilterColumnLabel: TextToken = {
+    es: 'Filtrar 1$s',
+    en: 'Filter 1$s',
+    de: '1$s filtern',
+    pt: 'Filtrar 1$s',
+};
+
+export const tableFilterActiveLabel: TextToken = {
+    es: 'Filtro activo',
+    en: 'Filter applied',
+    de: 'Filter aktiv',
+    pt: 'Filtro ativo',
 };
 
 export const ratingVeryBadLabel: TextToken = {

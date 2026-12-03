@@ -764,6 +764,52 @@ const tableSnippets: Array<Snippet> = [
                 ]}
             />`,
     },
+    {
+        group: 'Table',
+        name: 'Table with filtering',
+        code: `
+            <Table
+                boxed
+                heading={['Type of food', 'Calories', 'Rarity']}
+                columnTextAlign={["left", "right", "left"]}
+                filtering={{
+                    mode: 'internal',
+                    columns: {
+                        2: {
+                            renderPanel: ({value = [], onChange}) => (
+                                <Box padding={16}>
+                                    <Stack space={16}>
+                                        {['Common', 'Rare'].map((option) => (
+                                            <Checkbox
+                                                key={option}
+                                                name={option}
+                                                checked={value.includes(option)}
+                                                onChange={(checked) =>
+                                                    onChange(
+                                                        checked
+                                                            ? [...value, option]
+                                                            : value.filter((item) => item !== option)
+                                                    )
+                                                }
+                                            >
+                                                {option}
+                                            </Checkbox>
+                                        ))}
+                                    </Stack>
+                                </Box>
+                            ),
+                            match: ({value, cell}) => value.includes(cell),
+                        },
+                    },
+                }}
+                content={[
+                    ['Slice of pizza', '450', 'Common'],
+                    ['Hamburger', '350', 'Common'],
+                    ['Sushi', '200', 'Rare'],
+                    ['Steak', '600', 'Rare'],
+                ]}
+            />`,
+    },
 ];
 
 const listSnippets: Array<Snippet> = [

@@ -736,6 +736,46 @@ Heading items can also be objects with a `title` and a `slot`, rendered next to 
 />
 ```
 
+Columns can be filtered with the `filtering` prop. Every column with `renderPanel` gets a filter trigger in
+its header, which opens a panel with your content. Rows are hidden when the column's `match` returns `false`.
+The columns config is the same in both modes, only the owner of the filters value changes:
+
+- `internal`: the table keeps the value (`defaultValue`, `onChange`).
+- `external`: you keep the value (`value`, `onChange`), so it can also be changed by components outside the
+  table, like a search field or chips. Columns without `renderPanel` are only filtered from outside, and
+  columns without `match` don't filter the rows (useful when the server already filters the content).
+
+```tsx
+<Table
+  heading={['Name', 'Status']}
+  content={rows}
+  filtering={{
+    mode: 'internal',
+    columns: {
+      1: {
+        renderPanel: ({value = [], onChange, close}) => <StatusFilter value={value} onChange={onChange} />,
+        match: ({value, cell}) => value.includes(cell),
+      },
+    },
+  }}
+/>
+
+// external: the filters value lives outside the table
+const [filters, setFilters] = React.useState({});
+
+<StatusChips value={filters[1] ?? []} onChange={(status) => setFilters({...filters, 1: status})} />
+<Table
+  heading={['Name', 'Status']}
+  content={rows}
+  filtering={{
+    mode: 'external',
+    value: filters,
+    onChange: setFilters,
+    columns: {1: {match: ({value, cell}) => value.includes(cell)}},
+  }}
+/>
+```
+
 ### Grid / GridItem
 
 For CSS Grid layouts (different from `GridLayout`):

@@ -1,3 +1,4 @@
+'use client';
 import * as React from 'react';
 import {getPrefixedDataAttributes} from './utils/dom';
 import * as styles from './table.css';
@@ -13,7 +14,11 @@ import {iconContainerSize, iconSize} from './icon-button.css';
 import {TableActionsHeader} from './table-actions-header';
 import TableCellText from './table-cell-text';
 import {TableHeaderCellContent, getHeadingSlot, getHeadingTitle} from './table-header-cell';
+import {TableFilterTrigger, useTableFiltering} from './table-filter';
+import {useTheme} from './hooks';
+import * as tokens from './text-tokens';
 
+import type {TableFiltering} from './table-filter';
 import type {TableHeading} from './table-header-cell';
 import type {CardAction} from './card-internal';
 import type {DataAttributes} from './utils/types';
@@ -69,6 +74,12 @@ type TableProps = {
     /** "data-" prefix is automatically added. For example, use "testid" instead of "data-testid" */
     dataAttributes?: DataAttributes;
     rowHeaderIndex?: number;
+    /**
+     * Filters the rows of the configured columns, optionally with a filter trigger in their header that
+     * opens a panel rendered by the product. In "internal" mode the table keeps the filters value, in
+     * "external" mode the value comes from outside the table, so any component can change it.
+     */
+    filtering?: TableFiltering;
     'aria-label'?: string;
     'aria-labelledby'?: string;
     'aria-describedby'?: string;
@@ -124,10 +135,41 @@ export const Table = React.forwardRef(
             hideHeaders,
             scrollOverResponsiveLayout,
             rowHeaderIndex,
+            filtering,
             ...otherProps
         }: TableProps,
         ref: React.Ref<HTMLDivElement>
     ) => {
+        const {texts, t} = useTheme();
+        const {getColumnFilter, visibleRows} = useTableFiltering(filtering, content, (row) =>
+            Array.isArray(row) ? row : row.cells
+        );
+
+        const getFilterLabel = (column: number, customLabel?: string): string => {
+            if (customLabel) {
+                return customLabel;
+            }
+            const title = getHeadingTitle(heading[column]);
+            if (typeof title === 'string' || typeof title === 'number') {
+                return t(texts.tableFilterColumnLabel || tokens.tableFilterColumnLabel, String(title));
+            }
+            return texts.tableFilterLabel || t(tokens.tableFilterLabel);
+        };
+
+        const renderHeaderControls = (column: number): React.ReactNode => {
+            const columnFilter = getColumnFilter(column);
+            if (!columnFilter?.renderPanel) {
+                return null;
+            }
+            return (
+                <TableFilterTrigger
+                    isActive={columnFilter.isActive}
+                    renderPanel={columnFilter.renderPanel}
+                    label={getFilterLabel(column, columnFilter['aria-label'])}
+                />
+            );
+        };
+
         const getColumnTextAlign = (column: number) => {
             if (Array.isArray(columnTextAlign)) {
                 return columnTextAlign[column] ?? defaultTextAlign;
@@ -182,6 +224,7 @@ export const Table = React.forwardRef(
                                         heading={header}
                                         textAlign={getColumnTextAlign(idx)}
                                         verticalAlign={rowVerticalAlign}
+                                        controls={renderHeaderControls(idx)}
                                     />
                                 </th>
                             ))}
@@ -190,8 +233,8 @@ export const Table = React.forwardRef(
                     </thead>
                 )}
                 <tbody>
-                    {content.length > 0 ? (
-                        content.map((row, rowIdx) => {
+                    {visibleRows.length > 0 ? (
+                        visibleRows.map(({row, rowIndex: rowIdx}) => {
                             const rowCells = !Array.isArray(row) ? row.cells : row;
                             const rowActionsList = !Array.isArray(row) ? row.actions ?? [] : [];
 
