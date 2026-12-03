@@ -172,6 +172,57 @@ export const mobileCellHeading = style({
     },
 });
 
+const HEADER_CELL_CONTENT_SPACE = 8;
+
+export const headerCellContent = style({
+    display: 'flex',
+    gap: HEADER_CELL_CONTENT_SPACE,
+});
+
+export const headerCellContentAlign = styleVariants({
+    left: {justifyContent: 'flex-start'},
+    right: {justifyContent: 'flex-end'},
+    center: {justifyContent: 'center'},
+});
+
+export const headerCellContentVerticalAlign = styleVariants({
+    top: {alignItems: 'flex-start'},
+    middle: {alignItems: 'center'},
+});
+
+export const mobileCellHeadingWithSlot = style({
+    display: 'flex',
+    alignItems: 'center',
+    gap: HEADER_CELL_CONTENT_SPACE,
+});
+
+export const headerSlot = style({
+    display: 'flex',
+    flexShrink: 0,
+    // the header row text is uppercased, but the slot content is defined by the product
+    textTransform: 'none',
+});
+
+/**
+ * When headers are visually hidden, their slots must not be reachable by keyboard
+ * (they could include interactive elements, like a tooltip trigger)
+ */
+globalStyle(`${hiddenHeadersInDesktop} thead ${headerSlot}`, {
+    '@media': {
+        [mq.desktopOrBigger]: {
+            display: 'none',
+        },
+    },
+});
+
+globalStyle(`${hiddenHeadersInMobile} thead ${headerSlot}`, {
+    '@media': {
+        [mq.tabletOrSmaller]: {
+            display: 'none',
+        },
+    },
+});
+
 export const collapsedRowTitle = style({
     '@media': {
         [mq.tabletOrSmaller]: {

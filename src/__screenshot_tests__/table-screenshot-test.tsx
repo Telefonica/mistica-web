@@ -114,6 +114,22 @@ const cases = [
         },
     ],
     [
+        'desktop header slot',
+        {
+            device: 'DESKTOP',
+            args: {headerSlot: true},
+            fullPageScreenshot: false,
+        },
+    ],
+    [
+        'desktop boxed header slot',
+        {
+            device: 'DESKTOP',
+            args: {headerSlot: true, boxed: true},
+            fullPageScreenshot: false,
+        },
+    ],
+    [
         'desktop collapse-rows with actions',
         {
             device: 'DESKTOP',
@@ -270,6 +286,14 @@ const cases = [
         {
             device: 'TABLET',
             args: {numItems: 6, boxed: true, responsive: 'collapse-rows', hideHeaders: true},
+            fullPageScreenshot: true,
+        },
+    ],
+    [
+        'tablet collapse-rows boxed with header slot',
+        {
+            device: 'TABLET',
+            args: {numItems: 3, boxed: true, responsive: 'collapse-rows', headerSlot: true},
             fullPageScreenshot: true,
         },
     ],
