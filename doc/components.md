@@ -727,6 +727,15 @@ Types: `'promo'`, `'info'`, `'active'`, `'inactive'`, `'success'`, `'warning'`, 
 />
 ```
 
+Heading items can also be objects with a `title` and a `slot`, rendered next to the title:
+
+```tsx
+<Table
+  heading={['Name', {title: 'Status', slot: <Tooltip description="Account status" target={...} />}]}
+  content={[['John Doe', <Tag type="active">Active</Tag>]]}
+/>
+```
+
 ### Grid / GridItem
 
 For CSS Grid layouts (different from `GridLayout`):

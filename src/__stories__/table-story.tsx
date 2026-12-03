@@ -1,6 +1,7 @@
 import * as React from 'react';
-import {ResponsiveLayout, Box, Table, Tag} from '..';
+import {ResponsiveLayout, Box, Table, Tag, Tooltip, Touchable} from '..';
 import IconLightningRegular from '@telefonica/mistica-icons/icon-lightning-regular';
+import IconInformationRegular from '@telefonica/mistica-icons/icon-information-regular';
 
 import type {Variant} from '../theme-variant-context';
 
@@ -52,7 +53,19 @@ type Args = {
     hideHeaders: 'true' | 'false' | 'mobile' | 'desktop';
     rowHeader: boolean;
     rowHeaderIndex: number;
+    headerSlot: boolean;
 };
+
+const caloriesHeaderSlot = (
+    <Tooltip
+        description="Kilocalories per serving"
+        target={
+            <Touchable onPress={() => {}} aria-label="Calories info">
+                <IconInformationRegular size={16} style={{display: 'block'}} />
+            </Touchable>
+        }
+    />
+);
 
 export const Default: StoryComponent<Args> = ({
     variantOutside,
@@ -70,6 +83,7 @@ export const Default: StoryComponent<Args> = ({
     hideHeaders,
     rowHeader,
     rowHeaderIndex,
+    headerSlot,
 }) => {
     return (
         <ResponsiveLayout variant={variantOutside}>
@@ -81,7 +95,7 @@ export const Default: StoryComponent<Args> = ({
                     boxed={boxed}
                     heading={[
                         'Type of food',
-                        'Calories',
+                        headerSlot ? {title: 'Calories', slot: caloriesHeaderSlot} : 'Calories',
                         'Tasty Factor',
                         'Average Price',
                         'Rarity',
@@ -134,6 +148,7 @@ Default.args = {
     hideHeaders: 'false',
     rowHeader: false,
     rowHeaderIndex: 0,
+    headerSlot: false,
 };
 Default.argTypes = {
     variantOutside: {

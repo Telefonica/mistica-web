@@ -12,7 +12,9 @@ import {IconButton, ToggleIconButton} from './icon-button';
 import {iconContainerSize, iconSize} from './icon-button.css';
 import {TableActionsHeader} from './table-actions-header';
 import TableCellText from './table-cell-text';
+import {TableHeaderCellContent, getHeadingSlot, getHeadingTitle} from './table-header-cell';
 
+import type {TableHeading} from './table-header-cell';
 import type {CardAction} from './card-internal';
 import type {DataAttributes} from './utils/types';
 
@@ -27,7 +29,11 @@ type TextAlign = 'left' | 'right' | 'center';
 type VerticalAlign = 'top' | 'middle';
 
 type TableProps = {
-    heading?: Array<React.ReactNode>;
+    /**
+     * Every heading item can be a plain node or an object with a `title` and an optional `slot`,
+     * which renders custom content next to the title.
+     */
+    heading?: Array<TableHeading>;
     content?: Array<
         | Array<React.ReactNode>
         | {cells: Array<React.ReactNode>; actions: ReadonlyArray<CardAction | React.ReactElement>}
@@ -172,7 +178,11 @@ export const Table = React.forwardRef(
                                     )}
                                     style={{minWidth: columnWidth?.[idx], width: columnWidth?.[idx]}}
                                 >
-                                    {header}
+                                    <TableHeaderCellContent
+                                        heading={header}
+                                        textAlign={getColumnTextAlign(idx)}
+                                        verticalAlign={rowVerticalAlign}
+                                    />
                                 </th>
                             ))}
                             {hasActionsColumn && <TableActionsHeader />}
@@ -248,11 +258,26 @@ export const Table = React.forwardRef(
                                                     collapsedRowsMode &&
                                                     heading[idx] &&
                                                     !hideHeadersInMobile && (
-                                                        // this is aria-hidden because screen readers already read the column heading from the th
-                                                        <div className={styles.mobileCellHeading} aria-hidden>
-                                                            <Text1 medium color={vars.colors.textSecondary}>
-                                                                {heading[idx]}
-                                                            </Text1>
+                                                        <div
+                                                            className={classNames(styles.mobileCellHeading, {
+                                                                [styles.mobileCellHeadingWithSlot]:
+                                                                    !!getHeadingSlot(heading[idx]),
+                                                            })}
+                                                        >
+                                                            {/* this is aria-hidden because screen readers already read the column heading from the th */}
+                                                            <div aria-hidden>
+                                                                <Text1
+                                                                    medium
+                                                                    color={vars.colors.textSecondary}
+                                                                >
+                                                                    {getHeadingTitle(heading[idx])}
+                                                                </Text1>
+                                                            </div>
+                                                            {getHeadingSlot(heading[idx]) && (
+                                                                <div className={styles.headerSlot}>
+                                                                    {getHeadingSlot(heading[idx])}
+                                                                </div>
+                                                            )}
                                                         </div>
                                                     )}
 
