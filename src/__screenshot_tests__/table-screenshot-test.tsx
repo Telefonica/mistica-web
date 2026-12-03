@@ -337,3 +337,17 @@ test.each(['DESKTOP', 'MOBILE_IOS'] as const)('Table with filter panel open in %
     const image = await page.screenshot({fullPage: true});
     expect(image).toMatchImageSnapshot();
 });
+
+test('Table collapse-rows with several filterable columns in mobile', async () => {
+    const page = await openStoryPage({
+        id: 'components-table--default',
+        device: 'MOBILE_IOS',
+        args: {filtering: 'internal', filterByName: true, responsive: 'collapse-rows', numItems: 3},
+    });
+
+    await (await screen.findByRole('button', {name: 'Filtrar'})).click();
+    await (await screen.findByRole('button', {name: /Rarity/})).click();
+
+    const image = await page.screenshot({fullPage: true});
+    expect(image).toMatchImageSnapshot();
+});

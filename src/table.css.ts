@@ -190,6 +190,18 @@ export const headerCellContentVerticalAlign = styleVariants({
     middle: {alignItems: 'center'},
 });
 
+// Only rendered in collapse-rows mode, where the header row is hidden in mobile
+export const mobileFilterToolbar = style({
+    display: 'flex',
+    justifyContent: 'flex-end',
+    paddingBottom: 8,
+    '@media': {
+        [mq.desktopOrBigger]: {
+            display: 'none',
+        },
+    },
+});
+
 export const mobileCellHeadingWithSlot = style({
     display: 'flex',
     alignItems: 'center',
