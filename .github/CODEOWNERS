@@ -1,1 +1,4 @@
 * @Telefonica/mistica-web-reviewers
+
+# Workflow changes need a maintainer approval, because the merge queue runs the workflows of the PR
+/.github/ @Telefonica/mistica-maintainers
