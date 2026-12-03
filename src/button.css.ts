@@ -56,6 +56,8 @@ export const buttonPaddingBottom = {
 };
 
 const smallButtonHeight = `calc(${pxToRem(20)} + ${buttonPaddingTop.small} + ${buttonPaddingBottom.small} + ${borderSize} + ${borderSize})`;
+const minTouchableAreaHeight = '48px';
+const smallTouchableAreaExtraSpace = `max(0px, calc((${minTouchableAreaHeight} - ${smallButtonHeight}) / 2))`;
 
 const disabledStyle = {opacity: 0.5};
 
@@ -65,7 +67,7 @@ export const smallTouchableContainer = style({
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    height: smallButtonHeight,
+    minHeight: smallButtonHeight,
     overflow: 'visible',
     verticalAlign: 'bottom',
 });
@@ -85,7 +87,14 @@ export const smallTouchableArea = style([
         width: '100%',
         '@media': {
             [mq.touchableOnly]: {
-                minHeight: 48,
+                selectors: {
+                    [`${smallTouchableContainer} > &`]: {
+                        paddingTop: smallTouchableAreaExtraSpace,
+                        paddingBottom: smallTouchableAreaExtraSpace,
+                        marginTop: `calc(-1 * ${smallTouchableAreaExtraSpace})`,
+                        marginBottom: `calc(-1 * ${smallTouchableAreaExtraSpace})`,
+                    },
+                },
             },
         },
     },
@@ -168,6 +177,25 @@ export const textContent = style([
 
 globalStyle(`${textContent} svg`, {
     display: 'block',
+});
+
+export const text = style({
+    display: '-webkit-box',
+    WebkitBoxOrient: 'vertical',
+    overflow: 'hidden',
+    lineHeight: 0,
+});
+
+const inlineChevronAdvance = `calc(${chevronMarginLeft} + 0.5em)`;
+
+export const textWithInlineChevron = style({
+    paddingRight: inlineChevronAdvance,
+});
+
+export const inlineChevron = style({
+    display: 'inline-block',
+    marginLeft: chevronMarginLeft,
+    marginRight: `calc(-1 * ${inlineChevronAdvance})`,
 });
 
 const interactiveStyles = ({active, hover = active}: {active: StyleRule; hover?: StyleRule}): StyleRule => ({
