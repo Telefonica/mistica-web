@@ -125,21 +125,56 @@ test('SidenavBar double panel stays open when the user collapses the sidenav', a
     await screen.findByRole('list', {name: 'Teams'});
 });
 
-test('SidenavBar opens a closed double panel for a child selected outside the bar', async () => {
-    await openStoryPage({
-        id: CONTROLLED_SELECTION_STORY_ID,
-        device: 'DESKTOP',
-        args: {doublePanel: true},
+[false, true].forEach((collapsed) => {
+    test(`SidenavBar keeps an open double panel open on external child selection (collapsed=${collapsed})`, async () => {
+        await openStoryPage({
+            id: CONTROLLED_SELECTION_STORY_ID,
+            device: 'DESKTOP',
+            args: {doublePanel: true},
+        });
+
+        if (collapsed) {
+            await (await screen.findByRole('button', {name: COLLAPSE_LABEL})).click();
+            await screen.findByRole('button', {name: EXPAND_LABEL});
+        }
+
+        await (await screen.findByRole('button', {name: 'Water Sports'})).click();
+        const panel = await screen.findByRole('list', {name: 'Water Sports'});
+        const externalSelection = await screen.findByRole('group', {name: 'External selection'});
+
+        await (await within(externalSelection).findByRole('button', {name: 'Sailing'})).click();
+        await screen.findByText('water-sailing');
+
+        await expect(panel).toBeVisible();
+        await within(panel).findByRole('button', {name: 'Sailing', current: 'page'});
     });
 
-    const parent = await screen.findByRole('button', {name: 'Hiking Trails'});
-    await expect(parent).toHaveAttribute('aria-expanded', 'false');
-    await (await screen.findByRole('button', {name: 'Monte Cassian'})).click();
+    test(`SidenavBar keeps a closed double panel closed on external child selection (collapsed=${collapsed})`, async () => {
+        await openStoryPage({
+            id: CONTROLLED_SELECTION_STORY_ID,
+            device: 'DESKTOP',
+            args: {doublePanel: true},
+        });
 
-    await expect(parent).toHaveAttribute('aria-expanded', 'true');
-    const panel = await screen.findByRole('list', {name: 'Hiking Trails'});
-    const selected = await within(panel).findByRole('button', {name: 'Monte Cassian', current: 'page'});
-    await expect(selected).toBeVisible();
+        if (collapsed) {
+            await (await screen.findByRole('button', {name: COLLAPSE_LABEL})).click();
+            await screen.findByRole('button', {name: EXPAND_LABEL});
+        }
+
+        const parent = await screen.findByRole('button', {name: 'Water Sports'});
+        await expect(parent).toHaveAttribute('aria-expanded', 'false');
+        const externalSelection = await screen.findByRole('group', {name: 'External selection'});
+
+        await (await within(externalSelection).findByRole('button', {name: 'Sailing'})).click();
+        await screen.findByText('water-sailing');
+
+        await expect(parent).toHaveAttribute('aria-expanded', 'false');
+
+        await parent.click();
+
+        const panel = await screen.findByRole('list', {name: 'Water Sports'});
+        await within(panel).findByRole('button', {name: 'Sailing', current: 'page'});
+    });
 });
 
 test('SidenavBar closes an externally selected double panel on a later outside click without clearing the selection', async () => {
@@ -149,44 +184,24 @@ test('SidenavBar closes an externally selected double panel on a later outside c
         args: {doublePanel: true},
     });
 
-    await (await screen.findByRole('button', {name: 'Monte Cassian'})).click();
+    await (await screen.findByRole('button', {name: 'Water Sports'})).click();
+    const panel = await screen.findByRole('list', {name: 'Water Sports'});
+    const externalSelection = await screen.findByRole('group', {name: 'External selection'});
 
-    const panel = await screen.findByRole('list', {name: 'Hiking Trails'});
-    const selected = await within(panel).findByRole('button', {name: 'Monte Cassian', current: 'page'});
-    await expect(selected).toBeVisible();
+    await (await within(externalSelection).findByRole('button', {name: 'Sailing'})).click();
+    await within(panel).findByRole('button', {name: 'Sailing', current: 'page'});
 
     await (
         await screen.findByRole('heading', {name: 'Alto Garda Activities - Controlled Selection'})
     ).click();
 
     await expect(panel).toHaveCount(0);
-    const parent = await screen.findByRole('button', {name: 'Hiking Trails', expanded: false});
+    await screen.findByText('water-sailing');
+    const parent = await screen.findByRole('button', {name: 'Water Sports', expanded: false});
     await parent.click();
 
-    const reopenedPanel = await screen.findByRole('list', {name: 'Hiking Trails'});
-    await within(reopenedPanel).findByRole('button', {name: 'Monte Cassian', current: 'page'});
-});
-
-test('SidenavBar keeps a closed double panel closed when a child is selected outside the collapsed bar', async () => {
-    await openStoryPage({
-        id: CONTROLLED_SELECTION_STORY_ID,
-        device: 'DESKTOP',
-        args: {doublePanel: true},
-    });
-
-    await (await screen.findByRole('button', {name: COLLAPSE_LABEL})).click();
-    await screen.findByRole('button', {name: EXPAND_LABEL});
-    const parent = await screen.findByRole('button', {name: 'Hiking Trails'});
-
-    await (await screen.findByRole('button', {name: 'Monte Cassian'})).click();
-    await screen.findByText('trail-monte-cassian');
-
-    await expect(parent).toHaveAttribute('aria-expanded', 'false');
-
-    await parent.click();
-
-    const panel = await screen.findByRole('list', {name: 'Hiking Trails'});
-    await within(panel).findByRole('button', {name: 'Monte Cassian', current: 'page'});
+    const reopenedPanel = await screen.findByRole('list', {name: 'Water Sports'});
+    await within(reopenedPanel).findByRole('button', {name: 'Sailing', current: 'page'});
 });
 
 test('SidenavBar switches double panels for a child selected outside the bar', async () => {
@@ -198,8 +213,9 @@ test('SidenavBar switches double panels for a child selected outside the bar', a
 
     await (await screen.findByRole('button', {name: 'Hiking Trails'})).click();
     const oldPanel = await screen.findByRole('list', {name: 'Hiking Trails'});
+    const externalSelection = await screen.findByRole('group', {name: 'External selection'});
 
-    await (await screen.findByRole('button', {name: 'Arco Castle'})).click();
+    await (await within(externalSelection).findByRole('button', {name: 'Arco Castle'})).click();
 
     await expect(oldPanel).toHaveCount(0);
     await screen.findByRole('button', {name: 'Castles & History', expanded: true});
