@@ -1,0 +1,54 @@
+{
+    "bypass_actors": [
+        {"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"},
+        {"actor_id": 18216014, "actor_type": "Team", "bypass_mode": "pull_request"}
+    ],
+    "conditions": {"ref_name": {"exclude": [], "include": ["~DEFAULT_BRANCH"]}},
+    "enforcement": "active",
+    "name": "default-branch-protection",
+    "rules": [
+        {"type": "creation"},
+        {"type": "deletion"},
+        {
+            "parameters": {
+                "check_response_timeout_minutes": 60,
+                "grouping_strategy": "ALLGREEN",
+                "max_entries_to_build": 5,
+                "max_entries_to_merge": 5,
+                "merge_method": "SQUASH",
+                "min_entries_to_merge": 1,
+                "min_entries_to_merge_wait_minutes": 5
+            },
+            "type": "merge_queue"
+        },
+        {
+            "parameters": {
+                "allowed_merge_methods": ["squash"],
+                "dismiss_stale_reviews_on_push": false,
+                "dismissal_restriction": {"allowed_actors": [], "enabled": false},
+                "require_code_owner_review": true,
+                "require_extra_approval_for_unattributed_changes": true,
+                "require_last_push_approval": false,
+                "required_approving_review_count": 1,
+                "required_review_thread_resolution": false,
+                "required_reviewers": []
+            },
+            "type": "pull_request"
+        },
+        {
+            "parameters": {
+                "do_not_enforce_on_create": false,
+                "required_status_checks": [{"context": "CI required checks passed"}],
+                "strict_required_status_checks_policy": true
+            },
+            "type": "required_status_checks"
+        },
+        {"type": "non_fast_forward"},
+        {
+            "parameters": {"review_draft_pull_requests": false, "review_on_push": false},
+            "type": "copilot_code_review"
+        },
+        {"parameters": {"update_allows_fetch_and_merge": false}, "type": "update"}
+    ],
+    "target": "branch"
+}
