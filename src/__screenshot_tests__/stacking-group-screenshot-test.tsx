@@ -1,8 +1,6 @@
 import {test, expectScreenshot} from '../test-utils/playwright';
 import {openStoryPage, screen, renderingTolerance} from '../test-utils';
 
-const STACKED_CIRCLE_MAX_DIFF_PIXEL_RATIO = {default: 0.007, brand: 0.003};
-
 for (const testCase of [
     {type: 'square', stacked: true, inverse: false},
     {type: 'circle', stacked: true, inverse: false},
@@ -23,10 +21,6 @@ for (const testCase of [
         });
 
         const element = await screen.findByTestId('stacking-group');
-        const maxDiffPixelRatio =
-            type === 'circle' && stacked
-                ? STACKED_CIRCLE_MAX_DIFF_PIXEL_RATIO[variantOutside]
-                : renderingTolerance.maxDiffPixelRatio;
-        await expectScreenshot(element, {maxDiffPixelRatio});
+        await expectScreenshot(element, renderingTolerance);
     });
 }
