@@ -283,7 +283,7 @@ export const ControlledSelection = ({variant, pageVariant, doublePanel, boxed}: 
                             </Box>
                         </Boxed>
 
-                        <Stack space={16}>
+                        <Stack space={16} role="group" aria-label="External selection">
                             {entries.map((section, index) => (
                                 <Stack
                                     space={8}
@@ -324,14 +324,14 @@ export const ControlledSelection = ({variant, pageVariant, doublePanel, boxed}: 
                                             </ListItem>
                                             <ListItem>Press the collapse action of the sidenav.</ListItem>
                                             <ListItem>
-                                                When the sidenav is expanded, the selected item shows the
-                                                accent bar. Its parent shows a selected background and it
-                                                opens.
+                                                With doublePanel off and the sidenav expanded, the selected
+                                                item shows the accent bar. Its parent shows a selected
+                                                background and it opens.
                                             </ListItem>
                                             <ListItem>
-                                                When the sidenav is expanded, close the parent that holds the
-                                                selection. Then select a sibling child with the chips. The
-                                                parent opens again on the new selection.
+                                                With doublePanel off and the sidenav expanded, close the
+                                                parent that holds the selection. Then select a sibling child
+                                                with the chips. The parent opens again on the new selection.
                                             </ListItem>
                                             <ListItem>
                                                 When the sidenav is collapsed, a parent with a selected child
@@ -347,15 +347,18 @@ export const ControlledSelection = ({variant, pageVariant, doublePanel, boxed}: 
                                                 children in a second column, instead of an inline expansion.
                                             </ListItem>
                                             <ListItem>
-                                                With doublePanel on, select a child with the chips. The second
-                                                column opens on its parent when the sidenav is expanded. If
-                                                the sidenav is collapsed and the second column is closed, it
-                                                stays closed. Open its parent to see the selected child.
+                                                With doublePanel on, open Water Sports, then press the Sailing
+                                                chip outside the sidenav. The second column stays open and
+                                                shows Sailing as selected.
                                             </ListItem>
                                             <ListItem>
-                                                With doublePanel on and the sidenav expanded, select a child
-                                                of another parent with the chips. The second column moves to
-                                                that parent.
+                                                With doublePanel on and the second column closed, press the
+                                                Sailing chip. The selection changes, but the second column
+                                                stays closed. This also applies when the sidenav is collapsed.
+                                            </ListItem>
+                                            <ListItem>
+                                                With the second column open, select a child of another parent
+                                                with the chips. The second column moves to that parent.
                                             </ListItem>
                                             <ListItem>
                                                 Collapsing the sidenav keeps an already open second column
