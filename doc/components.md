@@ -745,6 +745,9 @@ The columns config is the same in both modes, only the owner of the filters valu
   table, like a search field or chips. Columns without `renderPanel` are only filtered from outside, and
   columns without `match` don't filter the rows (useful when the server already filters the content).
 
+In mobile with `responsive="collapse-rows"` there is no header row, so a single filter trigger is rendered
+above the rows. With several filterable columns, its panel lists them and opens the selected one.
+
 ```tsx
 <Table
   heading={['Name', 'Status']}

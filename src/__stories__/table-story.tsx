@@ -1,10 +1,22 @@
 import * as React from 'react';
-import {ResponsiveLayout, Box, Table, Tag, Tooltip, Touchable, Checkbox, Stack, Chip, Inline} from '..';
+import {
+    ResponsiveLayout,
+    Box,
+    Table,
+    Tag,
+    Tooltip,
+    Touchable,
+    Checkbox,
+    Stack,
+    Chip,
+    Inline,
+    SearchField,
+} from '..';
 import IconLightningRegular from '@telefonica/mistica-icons/icon-lightning-regular';
 import IconInformationRegular from '@telefonica/mistica-icons/icon-information-regular';
 
 import type {Variant} from '../theme-variant-context';
-import type {TableFiltering, TableFilterValues} from '..';
+import type {TableFilterColumn, TableFiltering, TableFilterValues} from '..';
 
 export default {
     title: 'Components/Table',
@@ -56,8 +68,10 @@ type Args = {
     rowHeaderIndex: number;
     headerSlot: boolean;
     filtering: 'none' | 'internal' | 'external';
+    filterByName: boolean;
 };
 
+const NAME_COLUMN = 0;
 const RARITY_COLUMN = 4;
 const rarityOptions = ['Common', 'Rare'];
 
@@ -117,18 +131,30 @@ export const Default: StoryComponent<Args> = ({
     rowHeaderIndex,
     headerSlot,
     filtering,
+    filterByName,
 }) => {
     const [externalFilters, setExternalFilters] = React.useState<TableFilterValues>({});
     const externalRarityFilter = (externalFilters[RARITY_COLUMN] as ReadonlyArray<string> | undefined) ?? [];
 
     const items = foodList.slice(0, numItems);
 
-    const filterColumns: TableFiltering['columns'] = {
-        [RARITY_COLUMN]: {
-            renderPanel: ({value = [], onChange}) => <RarityFilterPanel value={value} onChange={onChange} />,
-            match: ({value, rowIndex}) => value.includes(getRarity(items[rowIndex])),
-        },
+    const rarityFilter: TableFilterColumn = {
+        renderPanel: ({value = [], onChange}) => <RarityFilterPanel value={value} onChange={onChange} />,
+        match: ({value, rowIndex}) => value.includes(getRarity(items[rowIndex])),
     };
+
+    const nameFilter: TableFilterColumn = {
+        renderPanel: ({value = '', onChange}) => (
+            <Box padding={16}>
+                <SearchField name="food" label="Search food" value={value} onChangeValue={onChange} />
+            </Box>
+        ),
+        match: ({value, cell}) => String(cell).toLowerCase().includes(value.toLowerCase()),
+    };
+
+    const filterColumns: TableFiltering['columns'] = filterByName
+        ? {[NAME_COLUMN]: nameFilter, [RARITY_COLUMN]: rarityFilter}
+        : {[RARITY_COLUMN]: rarityFilter};
 
     const getFilteringProp = (): TableFiltering | undefined => {
         if (filtering === 'internal') {
@@ -233,12 +259,14 @@ Default.args = {
     rowHeaderIndex: 0,
     headerSlot: false,
     filtering: 'none',
+    filterByName: false,
 };
 Default.argTypes = {
     filtering: {
         options: ['none', 'internal', 'external'],
         control: {type: 'select'},
     },
+    filterByName: {if: {arg: 'filtering', neq: 'none'}},
     variantOutside: {
         options: ['default', 'brand', 'negative', 'alternative'],
         control: {type: 'select'},

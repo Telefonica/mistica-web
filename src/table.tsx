@@ -15,6 +15,7 @@ import {TableActionsHeader} from './table-actions-header';
 import TableCellText from './table-cell-text';
 import {TableHeaderCellContent, getHeadingSlot, getHeadingTitle} from './table-header-cell';
 import {TableFilterTrigger, useTableFiltering} from './table-filter';
+import {TableMobileFilter} from './table-mobile-filter';
 import {useTheme} from './hooks';
 import * as tokens from './text-tokens';
 
@@ -141,20 +142,42 @@ export const Table = React.forwardRef(
         ref: React.Ref<HTMLDivElement>
     ) => {
         const {texts, t} = useTheme();
-        const {getColumnFilter, visibleRows} = useTableFiltering(filtering, content, (row) =>
-            Array.isArray(row) ? row : row.cells
+        const {getColumnFilter, filterableColumns, visibleRows} = useTableFiltering(
+            filtering,
+            content,
+            (row) => (Array.isArray(row) ? row : row.cells)
         );
+
+        const getColumnTitleText = (column: number): string | undefined => {
+            const title = getHeadingTitle(heading[column]);
+            return typeof title === 'string' || typeof title === 'number' ? String(title) : undefined;
+        };
 
         const getFilterLabel = (column: number, customLabel?: string): string => {
             if (customLabel) {
                 return customLabel;
             }
-            const title = getHeadingTitle(heading[column]);
-            if (typeof title === 'string' || typeof title === 'number') {
-                return t(texts.tableFilterColumnLabel || tokens.tableFilterColumnLabel, String(title));
+            const title = getColumnTitleText(column);
+            if (title) {
+                return t(texts.tableFilterColumnLabel || tokens.tableFilterColumnLabel, title);
             }
             return texts.tableFilterLabel || t(tokens.tableFilterLabel);
         };
+
+        const mobileFilterColumns = filterableColumns.flatMap((column) => {
+            const columnFilter = getColumnFilter(column);
+            if (!columnFilter?.renderPanel) {
+                return [];
+            }
+            return [
+                {
+                    column,
+                    title: getColumnTitleText(column) ?? getFilterLabel(column, columnFilter['aria-label']),
+                    isActive: columnFilter.isActive,
+                    renderPanel: columnFilter.renderPanel,
+                },
+            ];
+        });
 
         const renderHeaderControls = (column: number): React.ReactNode => {
             const columnFilter = getColumnFilter(column);
@@ -435,6 +458,16 @@ export const Table = React.forwardRef(
             };
         };
 
+        /**
+         * Same as the row's top actions: the header filter triggers are hidden with CSS in mobile, but
+         * mistica.css is usually not loaded in unit tests of projects that use Mistica, so both copies of
+         * the triggers would be rendered. We don't render the mobile copy in test environment.
+         */
+        const mobileFilter =
+            process.env.NODE_ENV !== 'test' && collapsedRowsMode && !hideHeadersInMobile ? (
+                <TableMobileFilter columns={mobileFilterColumns} />
+            ) : null;
+
         if (boxed) {
             return (
                 <InternalBoxed
@@ -448,6 +481,7 @@ export const Table = React.forwardRef(
                     ref={ref}
                     dataAttributes={{testid: 'Table', ...dataAttributes}}
                 >
+                    {mobileFilter}
                     <div {...getScrollContainerStyles()}>{table}</div>
                 </InternalBoxed>
             );
@@ -459,6 +493,7 @@ export const Table = React.forwardRef(
                 {...getPrefixedDataAttributes({testid: 'Table', ...dataAttributes})}
                 {...getScrollContainerStyles(scrollOverResponsiveLayout)}
             >
+                {mobileFilter}
                 {table}
             </div>
         );

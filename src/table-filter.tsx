@@ -9,7 +9,7 @@ import Overlay from './overlay';
 import FocusTrap from './focus-trap';
 import {useTheme, useWindowSize} from './hooks';
 import {applyCssVars} from './utils/css';
-import {cancelEvent} from './utils/dom';
+import {cancelEvent, listenResize} from './utils/dom';
 import {ESC} from './utils/keys';
 import {isRunningAcceptanceTest} from './utils/platform';
 import * as styles from './table-filter.css';
@@ -18,6 +18,7 @@ import * as tokens from './text-tokens';
 import type {TouchableElement} from './touchable';
 
 const PANEL_OFFSET_FROM_TRIGGER = 8;
+const PANEL_VIEWPORT_MARGIN = 8;
 const PANEL_TRANSITION_DURATION_IN_MS = 120;
 
 export type TableFilterPanelRenderProps = {
@@ -86,6 +87,8 @@ export const useTableFiltering = <Row,>(
     getCells: (row: Row) => ReadonlyArray<React.ReactNode>
 ): {
     getColumnFilter: (column: number) => ColumnFilter | undefined;
+    /** Columns with a filter panel, sorted by column index */
+    filterableColumns: ReadonlyArray<number>;
     visibleRows: ReadonlyArray<IndexedRow<Row>>;
 } => {
     const [internalValue, setInternalValue] = React.useState<TableFilterValues>(
@@ -103,7 +106,7 @@ export const useTableFiltering = <Row,>(
     const indexedRows = rows.map((row, rowIndex) => ({row, rowIndex}));
 
     if (!filtering) {
-        return {getColumnFilter: () => undefined, visibleRows: indexedRows};
+        return {getColumnFilter: () => undefined, filterableColumns: [], visibleRows: indexedRows};
     }
 
     const value = filtering.mode === 'external' ? filtering.value : internalValue;
@@ -121,11 +124,15 @@ export const useTableFiltering = <Row,>(
         filtering.onChange?.(nextValue);
     };
 
-    const activeColumnsWithMatch = Object.keys(filtering.columns)
+    const columns = Object.keys(filtering.columns)
         .map(Number)
-        .filter((column) => filtering.columns[column].match && isColumnActive(column));
+        .sort((a, b) => a - b);
+    const activeColumnsWithMatch = columns.filter(
+        (column) => filtering.columns[column].match && isColumnActive(column)
+    );
 
     return {
+        filterableColumns: columns.filter((column) => !!filtering.columns[column].renderPanel),
         getColumnFilter: (column) => {
             const columnFilter = filtering.columns[column];
             if (!columnFilter) {
@@ -174,6 +181,7 @@ type TableFilterTriggerProps = {
 export const TableFilterTrigger = ({isActive, renderPanel, label}: TableFilterTriggerProps): JSX.Element => {
     const {texts, t} = useTheme();
     const [isOpen, setIsOpen] = React.useState(false);
+    const [openCount, setOpenCount] = React.useState(0);
     const [position, setPosition] = React.useState<PanelPosition | null>(null);
     const triggerRef = React.useRef<TouchableElement | null>(null);
     const panelRef = React.useRef<HTMLDivElement | null>(null);
@@ -222,25 +230,37 @@ export const TableFilterTrigger = ({isActive, renderPanel, label}: TableFilterTr
             return;
         }
 
-        const triggerRect = trigger.getBoundingClientRect();
-        const spaceBelow = windowSize.height - triggerRect.bottom - PANEL_OFFSET_FROM_TRIGGER;
-        const spaceAbove = triggerRect.top - PANEL_OFFSET_FROM_TRIGGER;
-        const panelHeight = panel.scrollHeight;
-        const placeBelow = spaceBelow >= panelHeight || spaceBelow >= spaceAbove;
-        const maxHeight = Math.max(0, placeBelow ? spaceBelow : spaceAbove);
-        const height = Math.min(panelHeight, maxHeight);
+        const updatePosition = () => {
+            const triggerRect = trigger.getBoundingClientRect();
+            const spaceBelow = windowSize.height - triggerRect.bottom - PANEL_OFFSET_FROM_TRIGGER;
+            const spaceAbove = triggerRect.top - PANEL_OFFSET_FROM_TRIGGER;
+            const panelHeight = panel.scrollHeight;
+            const placeBelow = spaceBelow >= panelHeight || spaceBelow >= spaceAbove;
+            const maxHeight = Math.max(0, placeBelow ? spaceBelow : spaceAbove);
+            const height = Math.min(panelHeight, maxHeight);
 
-        // Aligned to the trigger's end edge, as filter triggers are rendered at the end of the header cell
-        const panelWidth = panel.offsetWidth;
-        const left = Math.max(0, Math.min(triggerRect.right - panelWidth, windowSize.width - panelWidth));
+            // Aligned to the trigger's end edge, as filter triggers are rendered at the end of the header cell
+            const panelWidth = panel.offsetWidth;
+            const left = Math.max(
+                PANEL_VIEWPORT_MARGIN,
+                Math.min(
+                    triggerRect.right - panelWidth,
+                    windowSize.width - PANEL_VIEWPORT_MARGIN - panelWidth
+                )
+            );
 
-        setPosition({
-            left,
-            top: placeBelow
-                ? triggerRect.bottom + PANEL_OFFSET_FROM_TRIGGER
-                : triggerRect.top - PANEL_OFFSET_FROM_TRIGGER - height,
-            maxHeight,
-        });
+            setPosition({
+                left,
+                top: placeBelow
+                    ? triggerRect.bottom + PANEL_OFFSET_FROM_TRIGGER
+                    : triggerRect.top - PANEL_OFFSET_FROM_TRIGGER - height,
+                maxHeight,
+            });
+        };
+
+        updatePosition();
+        // The panel content can change its size while it's open (for example, a list of options that grows)
+        return listenResize(panel, updatePosition);
     }, [isOpen, windowSize]);
 
     return (
@@ -248,7 +268,12 @@ export const TableFilterTrigger = ({isActive, renderPanel, label}: TableFilterTr
             <IconButton
                 ref={triggerRef}
                 Icon={isActive ? IconControlsFilled : IconControlsRegular}
-                onPress={() => setIsOpen((open) => !open)}
+                onPress={() => {
+                    if (!isOpen) {
+                        setOpenCount((count) => count + 1);
+                    }
+                    setIsOpen(!isOpen);
+                }}
                 aria-label={label}
                 aria-description={
                     isActive ? texts.tableFilterActiveLabel || t(tokens.tableFilterActiveLabel) : undefined
@@ -284,7 +309,10 @@ export const TableFilterTrigger = ({isActive, renderPanel, label}: TableFilterTr
                                 className={styles.panel}
                                 data-positioned={position ? true : undefined}
                                 style={applyCssVars({
-                                    [styles.vars.maxWidth]: `${windowSize.width}px`,
+                                    [styles.vars.maxWidth]: `${Math.max(
+                                        0,
+                                        windowSize.width - 2 * PANEL_VIEWPORT_MARGIN
+                                    )}px`,
                                     ...(position && {
                                         [styles.vars.top]: `${position.top}px`,
                                         [styles.vars.left]: `${position.left}px`,
@@ -292,7 +320,8 @@ export const TableFilterTrigger = ({isActive, renderPanel, label}: TableFilterTr
                                     }),
                                 })}
                             >
-                                {renderPanel({close})}
+                                {/* A new key on every opening resets the panel content state */}
+                                <React.Fragment key={openCount}>{renderPanel({close})}</React.Fragment>
                             </div>
                         </FocusTrap>
                     </Overlay>
