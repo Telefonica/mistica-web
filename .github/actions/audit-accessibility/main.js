@@ -1,4 +1,5 @@
 // @ts-check
+// TODO https://github.com/Telefonica/mistica-web/issues/1817 Upgrade axe-core used in accessibility audits to the latest version.
 const path = require('path');
 const os = require('os');
 const handler = require('serve-handler');
