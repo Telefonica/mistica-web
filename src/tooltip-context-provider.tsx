@@ -5,9 +5,11 @@ type TooltipState = {
     openTooltipId: string | null;
 };
 
+export type TooltipSource = 'hover' | 'focus';
+
 type TooltipSetter = {
-    openTooltip: (tooltipId: string) => void;
-    closeTooltip: (tooltipId: string) => void;
+    openTooltip: (tooltipId: string, source: TooltipSource) => void;
+    closeTooltip: (tooltipId: string, source: TooltipSource) => void;
 };
 
 const TooltipStateContext = React.createContext<TooltipState>({openTooltipId: null});
@@ -28,19 +30,33 @@ const TooltipContextProvider = ({children}: {children: React.ReactNode}): JSX.El
      * reactive (i.e. trigger a re-render in each tooltip instance so that they can be opened/hidden accordingly).
      */
     const [openTooltipId, setOpenTooltipId] = React.useState<string | null>(null);
-    const openRef = React.useRef<string | null>(null);
+    const sourcesRef = React.useRef<Record<TooltipSource, string | null>>({hover: null, focus: null});
 
-    const openTooltip = React.useCallback((tooltipId: string) => {
-        openRef.current = tooltipId;
-        setOpenTooltipId(tooltipId);
+    /**
+     * Only one tooltip can be visible at a time and hover has priority over focus. When the hover ends, the
+     * tooltip of the focused target (if any) is shown again.
+     */
+    const update = React.useCallback(() => {
+        setOpenTooltipId(sourcesRef.current.hover ?? sourcesRef.current.focus);
     }, []);
 
-    const closeTooltip = React.useCallback((tooltipId: string) => {
-        if (openRef.current === tooltipId) {
-            openRef.current = null;
-            setOpenTooltipId(null);
-        }
-    }, []);
+    const openTooltip = React.useCallback(
+        (tooltipId: string, source: TooltipSource) => {
+            sourcesRef.current[source] = tooltipId;
+            update();
+        },
+        [update]
+    );
+
+    const closeTooltip = React.useCallback(
+        (tooltipId: string, source: TooltipSource) => {
+            if (sourcesRef.current[source] === tooltipId) {
+                sourcesRef.current[source] = null;
+                update();
+            }
+        },
+        [update]
+    );
 
     return (
         <TooltipStateContext.Provider value={{openTooltipId}}>

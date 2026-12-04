@@ -149,6 +149,18 @@ type BaseTooltipProps = {
     trackEvent?: boolean;
 };
 
+/**
+ * Returns undefined when the browser does not support :focus-visible (Safari < 15.4), so the caller can fall back
+ * to the previous behaviour (open only when focus arrives with the Tab key).
+ */
+const isFocusVisible = (element: EventTarget): boolean | undefined => {
+    try {
+        return (element as Element).matches(':focus-visible');
+    } catch {
+        return undefined;
+    }
+};
+
 export const BaseTooltip = ({
     content,
     target,
@@ -226,9 +238,11 @@ export const BaseTooltip = ({
 
     React.useEffect(() => {
         if (!isTooltipOpen) {
-            resetTooltipInteractions();
+            // isFocused is kept: the tooltip may be hidden by another tooltip's hover while the target is still focused
+            setIsMouseOverTooltip(false);
+            setIsMouseOverTarget(false);
         }
-    }, [isTooltipOpen, resetTooltipInteractions]);
+    }, [isTooltipOpen]);
 
     React.useEffect(() => {
         if (!tooltip || !isTooltipOpen) {
@@ -387,6 +401,7 @@ export const BaseTooltip = ({
         resetTooltipInteractions,
     ]);
 
+    // Only used as fallback in browsers without :focus-visible support
     const isTabKeyDownRef = React.useRef(false);
 
     React.useEffect(() => {
@@ -432,23 +447,29 @@ export const BaseTooltip = ({
         };
     }, [isTouchable, resetTooltipInteractions, targetRect, hasPointerInteractionOnly]);
 
+    const isHovered = isMouseOverTarget || isMouseOverTooltip;
+
     React.useEffect(() => {
-        if (!hasControlledValue) {
-            if (isMouseOverTarget || isMouseOverTooltip || isFocused) {
-                openTooltip(tooltipId);
-            } else {
-                closeTooltip(tooltipId);
-            }
+        if (hasControlledValue) {
+            return;
         }
-    }, [
-        isMouseOverTarget,
-        isMouseOverTooltip,
-        isFocused,
-        tooltipId,
-        openTooltip,
-        closeTooltip,
-        hasControlledValue,
-    ]);
+        if (isHovered) {
+            openTooltip(tooltipId, 'hover');
+        }
+        // Release the source when it stops, the tooltip becomes controlled or it unmounts
+        return () => closeTooltip(tooltipId, 'hover');
+    }, [isHovered, tooltipId, openTooltip, closeTooltip, hasControlledValue]);
+
+    React.useEffect(() => {
+        if (hasControlledValue) {
+            return;
+        }
+        if (isFocused) {
+            openTooltip(tooltipId, 'focus');
+        }
+        // Release the source when it stops, the tooltip becomes controlled or it unmounts
+        return () => closeTooltip(tooltipId, 'focus');
+    }, [isFocused, tooltipId, openTooltip, closeTooltip, hasControlledValue]);
 
     // by default, center content only if tooltip has minimum possible width
     const hasCenteredContent = centerContent !== undefined ? centerContent : tooltipRect?.width === minSize;
@@ -485,8 +506,8 @@ export const BaseTooltip = ({
                         setIsMouseOverTarget(hasPointerInteractionOnly ? !isMouseOverTarget : true);
                     }
                 }}
-                onFocus={() => {
-                    if (isTabKeyDownRef.current && !hasPointerInteractionOnly) {
+                onFocus={(e) => {
+                    if (!hasPointerInteractionOnly && (isFocusVisible(e.target) ?? isTabKeyDownRef.current)) {
                         setIsFocused(true);
                     }
                 }}
