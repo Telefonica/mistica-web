@@ -59,7 +59,14 @@ const createSvgVariants = (icons) => {
 const WEIGHT_PRIORITY = {regular: 0, light: 1, filled: 2};
 
 /**
- * @param {Array<{name: string, componentName: string, source: string}>} icons
+ * The variants source is the only part of a component that depends on the artwork, so two weights with
+ * the same variants source render the same icon. The comparison runs before the component template and
+ * prettier, so the duplicates are never formatted.
+ *
+ * @template {{name: string, variantsSource: string}} Icon
+ * @param {Array<Icon>} icons
+ * @returns {Array<Icon & {canonicalName: string}>} canonicalName is the name of the icon to render, which
+ * is the icon itself when no weight with a higher priority has the same artwork.
  */
 const deduplicateWeights = (icons) => {
     const canonicalIcons = new Map();
@@ -71,8 +78,7 @@ const deduplicateWeights = (icons) => {
         }
 
         const [, concept, weight] = match;
-        const signature = icon.source.split(icon.componentName).join('IconComponent');
-        const key = JSON.stringify([concept, signature]);
+        const key = JSON.stringify([concept, icon.variantsSource]);
         const priority = WEIGHT_PRIORITY[weight];
         const canonical = canonicalIcons.get(key);
 
@@ -83,15 +89,13 @@ const deduplicateWeights = (icons) => {
         return {icon, key};
     });
 
-    return entries.map(({icon, key}) => {
-        const canonical = canonicalIcons.get(key);
-
-        if (!canonical || canonical.name === icon.name) {
-            return icon;
-        }
-
-        return {...icon, source: `${ICON_HEADER}export {default} from './${canonical.name}';\n`};
-    });
+    return entries.map(({icon, key}) => ({
+        ...icon,
+        canonicalName: canonicalIcons.get(key)?.name ?? icon.name,
+    }));
 };
 
-module.exports = {createSvgVariants, deduplicateWeights};
+/** @param {string} canonicalName */
+const createReexportSource = (canonicalName) => `${ICON_HEADER}export {default} from './${canonicalName}';\n`;
+
+module.exports = {createSvgVariants, deduplicateWeights, createReexportSource};

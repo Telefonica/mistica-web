@@ -8,7 +8,7 @@ const prettier = require('prettier');
 const {camelCase, kebabCase, upperFirst, uniq} = require('lodash');
 const {yellow, green} = require('colors/safe');
 const glob = require('glob');
-const {createSvgVariants, deduplicateWeights} = require('./deduplicate-icons');
+const {createSvgVariants, deduplicateWeights, createReexportSource} = require('./deduplicate-icons');
 const ICON_HEADER = require('./icon-header');
 const sortSkins = require('./skin-priority');
 
@@ -154,7 +154,7 @@ const getIconJsx = (svgFilename) => {
  * @param {string} componentName
  * @param {svgIconsInfo} svgIconsInfo
  */
-const createIconComponentSource = async (name, componentName, svgIconsInfo) => {
+const getIconVariants = (name, componentName, svgIconsInfo) => {
     const availableIcons = [];
     for (const skin of Object.keys(svgIconsInfo)) {
         if (svgIconsInfo[skin].has(name)) {
@@ -172,6 +172,13 @@ const createIconComponentSource = async (name, componentName, svgIconsInfo) => {
         availableIcons.map(([skin, filename]) => ({skin, jsx: getIconJsx(filename)}))
     );
 
+    return {hasVariants, variantsSource};
+};
+
+/**
+ * @param {{componentName: string, hasVariants: boolean, variantsSource: string}} icon
+ */
+const createIconComponentSource = ({componentName, hasVariants, variantsSource}) => {
     const source = `${ICON_HEADER}
     import * as React from 'react';
     import {${hasVariants ? 'useTheme, ' : ''}useThemeVariant, skinVars as vars, useIconGradient} from '${MISTICA_ICON_RUNTIME_MODULE}';
@@ -266,18 +273,19 @@ const main = async () => {
     /** @type Array<[string, string]> */
     const components = [];
 
-    const generatedIcons = [];
-
-    for (const name of allIconNames) {
+    const icons = allIconNames.map((name) => {
         const componentName = pascalCase(name);
         const importName = kebabCase(componentName);
-        const source = await createIconComponentSource(name, componentName, svgIconsInfo);
         components.push([componentName, importName]);
-        generatedIcons.push({name: importName, componentName, source});
-    }
+        return {name: importName, componentName, ...getIconVariants(name, componentName, svgIconsInfo)};
+    });
 
-    for (const {name, source} of deduplicateWeights(generatedIcons)) {
-        fs.writeFileSync(join(PATH_OUTPUT, `${name}.tsx`), source);
+    for (const icon of deduplicateWeights(icons)) {
+        const source =
+            icon.canonicalName === icon.name
+                ? await createIconComponentSource(icon)
+                : createReexportSource(icon.canonicalName);
+        fs.writeFileSync(join(PATH_OUTPUT, `${icon.name}.tsx`), source);
     }
 
     const indexHeader = `/*

@@ -1,5 +1,5 @@
 import {runInNewContext} from 'node:vm';
-import {createSvgVariants, deduplicateWeights} from '../deduplicate-icons';
+import {createReexportSource, createSvgVariants, deduplicateWeights} from '../deduplicate-icons';
 import ICON_HEADER from '../icon-header';
 import sortSkins from '../skin-priority';
 
@@ -9,14 +9,10 @@ const selectSvg = (icons: Array<{skin: string; jsx: string}>, skinName: string) 
     return runInNewContext(`(() => {${source}})()`, {skinName});
 };
 
-const makeIcon = (weight: string, body = 'return <svg />;', concept = 'example') => {
-    const componentName = `Icon${concept}${weight}`;
-    return {
-        name: `icon-${concept}-${weight}`,
-        componentName,
-        source: `const ${componentName} = () => {${body}};\nexport default ${componentName};\n`,
-    };
-};
+const makeIcon = (weight: string, variantsSource = 'return <svg />;', concept = 'example') => ({
+    name: `icon-${concept}-${weight}`,
+    variantsSource,
+});
 
 test('identical artwork across all skins emits one SVG without a skin lookup', () => {
     const icons = ['o2', 'vivo', 'telefonica'].map((skin) => ({skin, jsx: svg('shared')}));
@@ -75,17 +71,10 @@ test.each([
     '$weights prefer $expectedCanonicalWeight regardless of input order',
     ({weights, expectedCanonicalWeight}) => {
         const icons = weights.map((weight) => makeIcon(weight));
-        const result = deduplicateWeights(icons);
 
-        expect(result.map(({name}) => name)).toEqual(icons.map(({name}) => name));
-
-        for (const [index, icon] of result.entries()) {
-            const expectedSource =
-                weights[index] === expectedCanonicalWeight
-                    ? icons[index].source
-                    : `${ICON_HEADER}export {default} from './icon-example-${expectedCanonicalWeight}';\n`;
-            expect(icon.source).toBe(expectedSource);
-        }
+        expect(deduplicateWeights(icons)).toEqual(
+            icons.map((icon) => ({...icon, canonicalName: `icon-example-${expectedCanonicalWeight}`}))
+        );
     }
 );
 
@@ -97,7 +86,22 @@ test('different concepts, artwork, or skin selection remain independent', () => 
         makeIcon('filled', 'return skinName === "Vivo" ? <svg /> : null;'),
     ];
 
-    expect(deduplicateWeights(icons)).toEqual(icons);
+    expect(deduplicateWeights(icons)).toEqual(icons.map((icon) => ({...icon, canonicalName: icon.name})));
+});
+
+test('icons without a weight suffix are their own canonical icon', () => {
+    const icons = [{name: 'icon-example', variantsSource: 'return <svg />;'}, makeIcon('regular')];
+
+    expect(deduplicateWeights(icons).map(({canonicalName}) => canonicalName)).toEqual([
+        'icon-example',
+        'icon-example-regular',
+    ]);
+});
+
+test('a duplicate weight re-exports the canonical icon', () => {
+    expect(createReexportSource('icon-example-regular')).toBe(
+        `${ICON_HEADER}export {default} from './icon-example-regular';\n`
+    );
 });
 
 test('explicit skin priorities put vivo-evolution before vivo and keep telefonica as fallback', () => {
