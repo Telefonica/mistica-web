@@ -20,6 +20,27 @@ const getSkinCondition = (skin: string) => {
     return `skinName.match(/^${pattern}/i)`;
 };
 
+const getPrioritizedSkinCondition = (icons: Array<SvgIcon>, index: number): string => {
+    const {skin, jsx} = icons[index];
+    const skinPrefix = new RegExp(`^${escapeRegExp(skin)}`, 'i');
+    const higherPrioritySkins = icons.slice(0, index).filter((previous) => {
+        if (previous.jsx === jsx) {
+            return false;
+        }
+
+        const previousPrefix = new RegExp(`^${escapeRegExp(previous.skin)}`, 'i');
+        return previousPrefix.test(skin) || skinPrefix.test(previous.skin);
+    });
+    const condition = getSkinCondition(skin);
+
+    if (!higherPrioritySkins.length) {
+        return condition;
+    }
+
+    const exclusions = higherPrioritySkins.map(({skin}) => getSkinCondition(skin)).join(' || ');
+    return `(${condition} && !(${exclusions}))`;
+};
+
 export const createSvgVariants = (icons: Array<SvgIcon>): SvgVariants => {
     const contents = [...new Set(icons.map(({jsx}) => jsx))];
     const hasVariants = contents.length > 1;
@@ -38,26 +59,18 @@ export const createSvgVariants = (icons: Array<SvgIcon>): SvgVariants => {
         return {hasVariants, source: [...earlyReturns, `return ${fallback.jsx}`].join('\n\n')};
     }
 
-    const fallbackIndex = contents.indexOf(fallback.jsx);
-    const selection = specificIcons
-        .map(
-            ({skin, jsx}, index) =>
-                `${index === 0 ? '' : 'else '}if (${getSkinCondition(skin)}) {variant = ${contents.indexOf(jsx)};}`
-        )
-        .join('\n');
-    const earlyReturns = contents.flatMap((jsx, index) =>
-        index === fallbackIndex ? [] : [`if (variant === ${index}) {return ${jsx}}`]
-    );
+    const earlyReturns = contents.flatMap((jsx) => {
+        if (jsx === fallback.jsx) {
+            return [];
+        }
 
-    return {
-        hasVariants,
-        source: [
-            `let variant = ${fallbackIndex};`,
-            selection,
-            ...earlyReturns,
-            `return ${fallback.jsx}`,
-        ].join('\n\n'),
-    };
+        const conditions = specificIcons.flatMap((icon, index) =>
+            icon.jsx === jsx ? [getPrioritizedSkinCondition(icons, index)] : []
+        );
+        return [`if (${conditions.join(' || ')}) {return ${jsx}}`];
+    });
+
+    return {hasVariants, source: [...earlyReturns, `return ${fallback.jsx}`].join('\n\n')};
 };
 
 const WEIGHT_PRIORITY = {regular: 0, light: 1, filled: 2};

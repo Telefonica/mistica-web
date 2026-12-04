@@ -159,3 +159,49 @@ describe.each([{duplicateContent: false}, {duplicateContent: true}])(
         });
     }
 );
+
+test('shared artwork uses grouped skin conditions without an auxiliary variant', () => {
+    const icons = [
+        {skin: 'blau', jsx: svg('shared')},
+        {skin: 'o2', jsx: svg('o2')},
+        {skin: 'vivo', jsx: svg('shared')},
+        {skin: 'telefonica', jsx: svg('fallback')},
+    ];
+    const {source} = createSvgVariants(icons);
+
+    expect(source).toContain(
+        `if (skinName.match(/^blau/i) || skinName.match(/^vivo/i)) {return ${svg('shared')}}`
+    );
+    expect(source).not.toContain('variant');
+});
+
+test('grouped artwork preserves first-match priority for every combination of three artworks', () => {
+    const skins = ['vivo-evolution', 'blau', 'vivo', 'o2', 'telefonica'];
+    const artworks = ['first', 'second', 'third'];
+    let combinations: Array<Array<{skin: string; jsx: string}>> = [[]];
+
+    for (const skin of skins) {
+        combinations = combinations.flatMap((icons) =>
+            artworks.map((artwork) => [...icons, {skin, jsx: svg(artwork)}])
+        );
+    }
+
+    for (const icons of combinations) {
+        for (const skinName of [
+            'Vivo-evolution',
+            'VIVO',
+            'Vivo-future',
+            'Blau',
+            'O2',
+            'Telefonica',
+            'Unknown',
+        ]) {
+            const firstMatchingIcon = icons
+                .slice(0, -1)
+                .find(({skin}) => skinName.toLowerCase().startsWith(skin.toLowerCase()));
+            const expectedIcon = firstMatchingIcon ?? icons[icons.length - 1];
+
+            expect(selectSvg(icons, skinName)).toBe(JSON.parse(expectedIcon.jsx));
+        }
+    }
+});

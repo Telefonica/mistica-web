@@ -24,17 +24,7 @@ const IconFaceHappyRegular = ({color, size = 24, ...rest}: IconProps): JSX.Eleme
     const {skinName} = useTheme();
 
     const getSvgContent = () => {
-        let variant = 2;
-
-        if (skinName.match(/^blau/i)) {
-            variant = 0;
-        } else if (skinName.match(/^o2/i)) {
-            variant = 1;
-        } else if (skinName.match(/^vivo/i)) {
-            variant = 0;
-        }
-
-        if (variant === 0) {
+        if (skinName.match(/^blau/i) || skinName.match(/^vivo/i)) {
             return (
                 <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>
                     <path
@@ -45,7 +35,7 @@ const IconFaceHappyRegular = ({color, size = 24, ...rest}: IconProps): JSX.Eleme
             );
         }
 
-        if (variant === 1) {
+        if (skinName.match(/^o2/i)) {
             return (
                 <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>
                     <path
