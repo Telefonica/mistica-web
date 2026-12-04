@@ -80,6 +80,8 @@ test.each(['between', 'around', 'evenly'].flatMap((space) => [false, true].map((
     async ({space, wrap}) => {
         const getChildBounds = async () => {
             const inline = await screen.findByTestId('Inline');
+            await inline.evaluate(() => document.fonts.ready.then(() => undefined));
+
             return inline.evaluate((element) =>
                 Array.from(element.children)
                     .map((child) => child.getBoundingClientRect())
