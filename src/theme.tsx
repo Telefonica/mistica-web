@@ -16,6 +16,17 @@ import type {
 import type {TrackingEvent} from './utils/types';
 import type {Dictionary, TextToken} from './text-tokens';
 
+export type SnackbarPosition =
+    | 'bottom-center'
+    | 'bottom-left'
+    | 'bottom-right'
+    | 'top-center'
+    | 'top-left'
+    | 'top-right';
+
+// TODO: Change to top-right in the next major release: https://github.com/Telefonica/mistica-web/issues/1850
+export const DEFAULT_SNACKBAR_POSITION: SnackbarPosition = 'bottom-center';
+
 export const NAVBAR_HEIGHT_MOBILE = 56;
 export const NAVBAR_HEIGHT_DESKTOP = 80;
 export const NAVBAR_HEIGHT_DESKTOP_LARGE = 2 * NAVBAR_HEIGHT_DESKTOP;
@@ -151,6 +162,8 @@ export type ThemeConfig = Readonly<{
           };
     useHrefDecorator?: () => (href: string) => string;
     preventCopyInFormFields?: boolean;
+    /** Default web Snackbar position on desktop. An explicit position overrides it. Defaults to bottom-center. */
+    defaultSnackbarPosition?: SnackbarPosition;
 }>;
 
 /**
@@ -190,4 +203,5 @@ export type Theme = {
     useHrefDecorator: () => (href: string) => string;
     t: (token: TextToken | string, ...params: Array<string | number>) => string;
     preventCopyInFormFields: boolean;
+    defaultSnackbarPosition: SnackbarPosition;
 };

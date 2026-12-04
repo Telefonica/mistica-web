@@ -3,7 +3,7 @@ import * as React from 'react';
 import {assignInlineVars} from '@vanilla-extract/dynamic';
 import {DialogRoot} from './dialog-context';
 import ScreenSizeContextProvider from './screen-size-context-provider';
-import {dimensions, getMisticaLinkComponent, NAVBAR_HEIGHT_MOBILE} from './theme';
+import {DEFAULT_SNACKBAR_POSITION, dimensions, getMisticaLinkComponent, NAVBAR_HEIGHT_MOBILE} from './theme';
 import {getPlatform, isInsideNovumNativeApp} from './utils/platform';
 import ThemeContext, {THEME_SCOPE_ATTRIBUTE, ThemeScopeContext} from './theme-context';
 import {useIsomorphicLayoutEffect} from './hooks';
@@ -384,6 +384,7 @@ const ThemeContextProvider = ({
             useHrefDecorator: theme.useHrefDecorator ?? useDefaultHrefDecorator,
             t: translate,
             preventCopyInFormFields: theme.preventCopyInFormFields ?? false,
+            defaultSnackbarPosition: theme.defaultSnackbarPosition ?? DEFAULT_SNACKBAR_POSITION,
         };
     }, [colors, theme, isDarkModeEnabled, translate, density, skinConfigForDensity]);
 
