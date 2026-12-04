@@ -1,7 +1,7 @@
 import {openStoryPage, screen, waitFor} from '../test-utils';
 import {VIVO_SKIN} from '../skins/constants';
 
-import type {StoryArgs} from '../test-utils';
+import type {PageApi, StoryArgs} from '../test-utils';
 
 const viewport = {width: 1000, height: 800};
 const positions = ['top', 'bottom', 'left', 'right'] as const;
@@ -271,20 +271,38 @@ describe.each(
 });
 
 describe('Tooltip focus and hover', () => {
-    const openFocusStory = () =>
-        openStoryPage({
+    const openFocusStory = async () => {
+        const page = await openStoryPage({
             id: 'components-tooltip--multiple-targets',
             device: 'DESKTOP',
         });
+        await screen.findByRole('button', {name: 'Target A'});
+        await page.waitForNetworkIdle();
 
-    const expectTooltipVisible = async (description: string) =>
-        expect(await screen.findByText(description)).toBeTruthy();
+        return page;
+    };
 
-    const expectTooltipHidden = (description: string) =>
-        waitFor(async () => {
-            // eslint-disable-next-line testing-library/no-await-sync-queries
-            expect(await screen.queryByText(description)).toBeNull();
+    const expectTooltipVisible = async (description: string) => {
+        const tooltip = await screen.findByRole('tooltip');
+        await waitFor(async () => {
+            expect(
+                await tooltip.evaluate((element) => ({
+                    description: element.textContent,
+                    visibility: getComputedStyle(element).visibility,
+                }))
+            ).toEqual({description, visibility: 'visible'});
         });
+    };
+
+    const expectTooltipHidden = (page: PageApi, description: string) =>
+        page.waitForFunction(
+            (text) =>
+                !Array.from(document.querySelectorAll('[role="tooltip"]')).some(
+                    (tooltip) => tooltip.textContent === text
+                ),
+            {},
+            description
+        );
 
     test('Tooltip opens when the target is focused with the Tab key and closes with Escape', async () => {
         const page = await openFocusStory();
@@ -294,7 +312,7 @@ describe('Tooltip focus and hover', () => {
         await expectTooltipVisible('Description A');
 
         await page.keyboard.press('Escape');
-        await expectTooltipHidden('Description A');
+        await expectTooltipHidden(page, 'Description A');
     });
 
     test('Tooltip opens when the target is focused after an arrow key press', async () => {
@@ -316,7 +334,7 @@ describe('Tooltip focus and hover', () => {
 
         await page.keyboard.press('Tab');
         await expectTooltipVisible('Description B');
-        await expectTooltipHidden('Description A');
+        await expectTooltipHidden(page, 'Description A');
     });
 
     test('Hovering another target hides the tooltip of the focused one and restores it after the hover ends', async () => {
@@ -328,11 +346,11 @@ describe('Tooltip focus and hover', () => {
 
         await targetB.hover();
         await expectTooltipVisible('Description B');
-        await expectTooltipHidden('Description A');
+        await expectTooltipHidden(page, 'Description A');
 
         await page.mouse.move(0, 0);
         await expectTooltipVisible('Description A');
-        await expectTooltipHidden('Description B');
+        await expectTooltipHidden(page, 'Description B');
     });
 
     test('Tooltip does not stay open when the target is focused with a mouse click', async () => {
@@ -344,7 +362,7 @@ describe('Tooltip focus and hover', () => {
         await expectTooltipVisible('Description A');
 
         await page.mouse.move(0, 0);
-        await expectTooltipHidden('Description A');
+        await expectTooltipHidden(page, 'Description A');
         expect(await target.evaluate((element) => element === document.activeElement)).toBe(true);
     });
 
@@ -379,7 +397,7 @@ describe('Tooltip focus and hover', () => {
             await target.focus();
             await page.waitForTimeout(300);
 
-            await expectTooltipHidden('Description A');
+            await expectTooltipHidden(page, 'Description A');
         });
     });
 });
