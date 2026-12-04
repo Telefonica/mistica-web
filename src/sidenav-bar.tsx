@@ -357,7 +357,7 @@ const SidenavBar = ({
 
     // The second column follows the selection, which can also move from outside of the sidenav (a
     // breadcrumb, a card, a button of the app):
-    //   - a second-level item opens the column on its parent, so that the new selection stays visible;
+    //   - a second-level item moves an already open column to its parent, but leaves a closed column closed;
     //   - a first-level item without children closes the column, because it has nothing to show there;
     //   - a press inside the sidenav closes the column through `selectItemAndClosePanel`, and that press
     //     wins over the selection it carries.
@@ -372,7 +372,9 @@ const SidenavBar = ({
         if (doublePanel && entries && selectedItemId && dismissedSelection !== selectedItemId) {
             const parent = findParentOfItem(entries, selectedItemId);
             if (parent) {
-                setPanelOpenForItemId(parent.id);
+                if (panelOpenForItemId) {
+                    setPanelOpenForItemId(parent.id);
+                }
             } else {
                 const firstLevelItem = findFirstLevelItem(entries, selectedItemId);
                 if (firstLevelItem && !firstLevelItem.children?.length) {
@@ -401,23 +403,30 @@ const SidenavBar = ({
 
     // Only a press outside of the whole bar, or Escape, dismisses the second column: a press inside the
     // bar that lands on no item keeps it open, and a press on an item closes it through
-    // `selectItemAndClosePanel`. A press that also carries a new selection does not race the close: the
-    // adjustment above reopens the column for that selection in the same batch of updates.
+    // `selectItemAndClosePanel`. Defer the outside close until the control has updated the selection:
+    // a selection change cleans up this listener and cancels that close, so an already open column follows
+    // the selected child. A closed column stays closed. A later outside press with no selection change
+    // closes the column without changing the selected item.
     React.useEffect(() => {
         if (!doublePanel || !panelOpenForItemId) {
             return;
         }
 
+        let outsidePressTimeout: ReturnType<typeof setTimeout> | undefined;
+
         const handlePressOutside = (event: MouseEvent) => {
             const container = containerRef.current;
             if (!container) return;
+
             // The browser builds this path when it dispatches the press, so the path still holds the node
-            // that the user pressed and all of its ancestors, even when React replaced them before this
-            // listener ran. Reading `event.target` instead counts a press on a control that swaps its own
+            // that the user pressed and all of its ancestors, even if React replaces them during the event.
+            // Reading `event.target` instead counts a press on a control that swaps its own
             // node as a press outside of the bar: the collapse action swaps its icon, and a parent item
             // swaps its whole row, so both of them closed the column that they should have left alone.
             if (event.composedPath().includes(container)) return;
-            setPanelOpenForItemId(null);
+
+            clearTimeout(outsidePressTimeout);
+            outsidePressTimeout = setTimeout(() => setPanelOpenForItemId(null), 0);
         };
 
         const handleEscape = (event: KeyboardEvent) => {
@@ -426,13 +435,14 @@ const SidenavBar = ({
             }
         };
 
-        document.addEventListener('click', handlePressOutside);
+        document.addEventListener('click', handlePressOutside, true);
         document.addEventListener('keydown', handleEscape);
         return () => {
-            document.removeEventListener('click', handlePressOutside);
+            clearTimeout(outsidePressTimeout);
+            document.removeEventListener('click', handlePressOutside, true);
             document.removeEventListener('keydown', handleEscape);
         };
-    }, [doublePanel, panelOpenForItemId]);
+    }, [doublePanel, panelOpenForItemId, selectedItemId]);
 
     const backgroundStyle = background ? {backgroundColor: background} : undefined;
 
