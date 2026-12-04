@@ -10,9 +10,13 @@ import {useTheme} from './hooks';
 import type {ByBreakpoint, DataAttributes} from './utils/types';
 
 type NumericSpace = -16 | -12 | -8 | -4 | -2 | 0 | 2 | 4 | 8 | 12 | 16 | 24 | 32 | 40 | 48 | 56 | 64;
-type FlexSpace = 'between' | 'around' | 'evenly';
+/**
+ * @deprecated Use numeric space with justifyContent="space-between", "space-around" or "space-evenly" instead.
+ * Will be removed in the next major release.
+ */
+type DeprecatedFlexSpace = 'between' | 'around' | 'evenly';
 
-const calcSpaceValue = (space: NumericSpace | FlexSpace) => {
+const calcSpaceValue = (space: NumericSpace | DeprecatedFlexSpace) => {
     if (typeof space === 'number') {
         return `${space}px`;
     } else {
@@ -21,12 +25,12 @@ const calcSpaceValue = (space: NumericSpace | FlexSpace) => {
 };
 
 const calcInlineVars = (
-    space: FlexSpace | ByBreakpoint<NumericSpace>,
+    space: DeprecatedFlexSpace | ByBreakpoint<NumericSpace>,
     verticalSpace?: ByBreakpoint<NumericSpace>,
     alignItems?: Props['alignItems']
 ) => {
     const calcSpaceVars = (
-        space: FlexSpace | ByBreakpoint<NumericSpace>,
+        space: DeprecatedFlexSpace | ByBreakpoint<NumericSpace>,
         varNames: {default: string; mobile: string; tablet: string; desktop: string}
     ) => {
         if (typeof space === 'number' || typeof space === 'string') {
@@ -76,14 +80,19 @@ const calcInlineVars = (
 };
 
 type Props = {
-    space: FlexSpace | ByBreakpoint<NumericSpace>;
+    /**
+     * Numeric gap between children. The string values "between", "around" and "evenly"
+     * are deprecated and will be removed in the next major release.
+     * Use space={0} with justifyContent="space-between", "space-around" or "space-evenly" instead.
+     */
+    space: DeprecatedFlexSpace | ByBreakpoint<NumericSpace>;
     verticalSpace?: ByBreakpoint<NumericSpace>;
     /**
      * Uses the full available width and overrides the distribution set by space.
-     * Use numeric space to keep a fixed gap between children.
+     * Use numeric space to keep a minimum gap between children.
      * Omit to preserve the default layout.
      */
-    justifyContent?: 'start' | 'end' | 'center';
+    justifyContent?: 'start' | 'end' | 'center' | 'space-between' | 'space-around' | 'space-evenly';
     alignItems?: 'flex-start' | 'flex-end' | 'center' | 'stretch' | 'baseline';
     children: React.ReactNode;
     className?: string;

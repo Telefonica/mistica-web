@@ -57,7 +57,14 @@ const spaceOptions = [
     '64px',
 ];
 
-const justifyContentOptions = ['start', 'end', 'center'] as const;
+const justifyContentOptions = [
+    'start',
+    'end',
+    'center',
+    'space-between',
+    'space-around',
+    'space-evenly',
+] as const;
 
 const alignOptions = ['flex-start', 'flex-end', 'center', 'baseline', 'stretch'] as const;
 
@@ -111,7 +118,15 @@ Default.argTypes = {
     },
     space: {
         options: spaceOptions,
-        control: {type: 'select'},
+        description: 'String values are deprecated. Use numeric space with justifyContent instead.',
+        control: {
+            type: 'select',
+            labels: {
+                between: 'between (deprecated)',
+                around: 'around (deprecated)',
+                evenly: 'evenly (deprecated)',
+            },
+        },
     },
     align: {
         options: alignOptions,

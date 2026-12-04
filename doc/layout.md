@@ -88,11 +88,12 @@ a horizontal `Stack`, and it covers the most common row-layout use cases you mig
 
 It supports:
 
-- horizontal distribution via `space={number}` or `space="between" | "around" | "evenly"`
+- horizontal spacing via numeric `space` (including responsive values)
 - vertical alignment of children via
   `alignItems="flex-start" | "flex-end" | "center" | "stretch" | "baseline"`
 - wrapping via `wrap` and row spacing via `verticalSpace`
-- horizontal alignment via `justifyContent="start" | "end" | "center"`
+- horizontal alignment and distribution via
+  `justifyContent="start" | "end" | "center" | "space-between" | "space-around" | "space-evenly"`
 
 :information_source: Check `Inline` in
 [Storybook](https://mistica-web.vercel.app/?path=/story/layout-inline--default) to learn more about it.
@@ -123,8 +124,17 @@ be aligned within their container. Omitting it preserves the existing layout and
 
 An explicit `justifyContent` overrides the distribution from `space="between"`, `"around"` or `"evenly"`.
 Those string values do not provide a fixed gap: for example, `space="between" justifyContent="end"` packs
-children together at the end. Use numeric `space` to keep a fixed gap between children. Distribution values
-remain available through `space="between"`, `"around"` and `"evenly"`.
+children together at the end. Use numeric `space` to keep a minimum gap between children. For example,
+`space={16} justifyContent="space-between"` distributes the remaining space while keeping at least 16px
+between children.
+
+The string values of `space` are deprecated and will be removed in the next major release. Migrate to:
+
+| Deprecated        | Replacement                                |
+| ----------------- | ------------------------------------------ |
+| `space="between"` | `space={0} justifyContent="space-between"` |
+| `space="around"`  | `space={0} justifyContent="space-around"`  |
+| `space="evenly"`  | `space={0} justifyContent="space-evenly"`  |
 
 Expanded children consume the remaining space before `justifyContent` is applied.
 
@@ -133,7 +143,7 @@ Expanded children consume the remaining space before `justifyContent` is applied
 Distribute items evenly. The first item is flush with the start, the last is flush with the end
 
 ```tsx
-<Inline space="between">
+<Inline space={0} justifyContent="space-between">
   <Child1 />
   <Child2 />
   <Child3 />
@@ -147,7 +157,7 @@ Distribute items evenly. The first item is flush with the start, the last is flu
 Distribute items evenly. Items have a half-size space on either end
 
 ```tsx
-<Inline space="around">
+<Inline space={0} justifyContent="space-around">
   <Child1 />
   <Child2 />
   <Child3 />
@@ -161,7 +171,7 @@ Distribute items evenly. Items have a half-size space on either end
 Distribute items evenly. Items have equal space around them
 
 ```tsx
-<Inline space="evenly">
+<Inline space={0} justifyContent="space-evenly">
   <Child1 />
   <Child2 />
   <Child3 />
@@ -173,10 +183,10 @@ Distribute items evenly. Items have equal space around them
 ### nesting
 
 Nest `Inline` components to compose richer rows. A common pattern groups a leading icon and label on the left
-with a value on the right via `space="between"`:
+with a value on the right via `justifyContent="space-between"`:
 
 ```tsx
-<Inline space="between" alignItems="center">
+<Inline space={0} justifyContent="space-between" alignItems="center">
   <Inline space={8} alignItems="center">
     <IconTruckRegular size={24} color={skinVars.colors.neutralHigh} />
     <Text2 regular>Envío:</Text2>

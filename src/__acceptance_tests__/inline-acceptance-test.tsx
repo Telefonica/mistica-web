@@ -74,3 +74,29 @@ test.each`
         'justify-content'
     );
 });
+
+test.each(['between', 'around', 'evenly'].flatMap((space) => [false, true].map((wrap) => ({space, wrap}))))(
+    'Inline preserves deprecated space=$space when migrating to justifyContent with wrap=$wrap',
+    async ({space, wrap}) => {
+        const getChildBounds = async () => {
+            const inline = await screen.findByTestId('Inline');
+            return inline.evaluate((element) =>
+                Array.from(element.children)
+                    .map((child) => child.getBoundingClientRect())
+                    .filter((child) => child.width > 0)
+                    .map(({left, right}) => ({left, right}))
+            );
+        };
+
+        await openStoryPage({id: 'layout-inline--default', args: {space, wrap}});
+        const deprecatedChildBounds = await getChildBounds();
+
+        await openStoryPage({
+            id: 'layout-inline--default',
+            args: {space: '0px', justifyContent: `space-${space}`, wrap},
+        });
+        const migratedChildBounds = await getChildBounds();
+
+        expect(migratedChildBounds).toEqual(deprecatedChildBounds);
+    }
+);

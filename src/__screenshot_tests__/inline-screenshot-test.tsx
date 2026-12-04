@@ -61,13 +61,16 @@ test('Inline with expand', async () => {
 });
 
 test.each`
-    justifyContent | space        | wrap
-    ${'start'}     | ${'16px'}    | ${false}
-    ${'end'}       | ${'16px'}    | ${false}
-    ${'center'}    | ${'16px'}    | ${false}
-    ${'end'}       | ${'16px'}    | ${true}
-    ${'center'}    | ${'16px'}    | ${true}
-    ${'end'}       | ${'between'} | ${false}
+    justifyContent     | space        | wrap
+    ${'start'}         | ${'16px'}    | ${false}
+    ${'end'}           | ${'16px'}    | ${false}
+    ${'center'}        | ${'16px'}    | ${false}
+    ${'space-between'} | ${'16px'}    | ${false}
+    ${'space-around'}  | ${'16px'}    | ${false}
+    ${'space-evenly'}  | ${'16px'}    | ${false}
+    ${'end'}           | ${'16px'}    | ${true}
+    ${'center'}        | ${'16px'}    | ${true}
+    ${'end'}           | ${'between'} | ${false}
 `('Inline justifyContent=$justifyContent space=$space wrap=$wrap', async ({justifyContent, space, wrap}) => {
     await openStoryPage({
         id: wrap ? 'layout-inline--wrap' : 'layout-inline--default',
