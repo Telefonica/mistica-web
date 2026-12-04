@@ -57,15 +57,7 @@ const spaceOptions = [
     '64px',
 ];
 
-const justifyContentOptions = [
-    'start',
-    'end',
-    'center',
-    'stretch',
-    'space-around',
-    'space-between',
-    'space-evenly',
-] as const;
+const justifyContentOptions = ['start', 'end', 'center'] as const;
 
 const alignOptions = ['flex-start', 'flex-end', 'center', 'baseline', 'stretch'] as const;
 

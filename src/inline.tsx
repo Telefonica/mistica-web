@@ -80,18 +80,10 @@ type Props = {
     verticalSpace?: ByBreakpoint<NumericSpace>;
     /**
      * Uses the full available width and overrides the distribution set by space.
-     * Use numeric space to keep a minimum gap between children.
-     * With wrap or expand, stretch behaves like start.
+     * Use numeric space to keep a fixed gap between children.
      * Omit to preserve the default layout.
      */
-    justifyContent?:
-        | 'start'
-        | 'end'
-        | 'center'
-        | 'stretch'
-        | 'space-around'
-        | 'space-between'
-        | 'space-evenly';
+    justifyContent?: 'start' | 'end' | 'center';
     alignItems?: 'flex-start' | 'flex-end' | 'center' | 'stretch' | 'baseline';
     children: React.ReactNode;
     className?: string;
