@@ -1,7 +1,6 @@
 /** Higher specificity is matched first; the least specific available skin is the fallback.
- * @type {{[skin: string]: number}}
  */
-const SKIN_SPECIFICITY = {
+const SKIN_SPECIFICITY: Partial<Record<string, number>> = {
     telefonica: 1,
     vivo: 2,
     o2: 3,
@@ -11,11 +10,10 @@ const SKIN_SPECIFICITY = {
 
 const UNKNOWN_SKIN_SPECIFICITY = 100;
 
-/**
- * @param {string[]} skins
- * @param {(warning: string) => void} onWarning
- */
-const sortSkins = (skins, onWarning = console.warn) => {
+const sortSkins = (
+    skins: Array<string>,
+    onWarning: (warning: string) => void = console.warn
+): Array<string> => {
     for (const skin of skins) {
         if (SKIN_SPECIFICITY[skin] === undefined) {
             onWarning(`Unknown icon skin "${skin}". Add it to SKIN_SPECIFICITY to define its priority.`);
@@ -31,4 +29,4 @@ const sortSkins = (skins, onWarning = console.warn) => {
     );
 };
 
-module.exports = sortSkins;
+export default sortSkins;

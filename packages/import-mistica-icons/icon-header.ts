@@ -7,4 +7,4 @@ const ICON_HEADER = `'use client';
 
 `;
 
-module.exports = ICON_HEADER;
+export default ICON_HEADER;

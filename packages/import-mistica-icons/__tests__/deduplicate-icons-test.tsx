@@ -1,7 +1,7 @@
 import {runInNewContext} from 'node:vm';
-import {createReexportSource, createSvgVariants, deduplicateWeights} from '../deduplicate-icons';
-import ICON_HEADER from '../icon-header';
-import sortSkins from '../skin-priority';
+import {createReexportSource, createSvgVariants, deduplicateWeights} from '../deduplicate-icons.ts';
+import ICON_HEADER from '../icon-header.ts';
+import sortSkins from '../skin-priority.ts';
 
 const svg = (path: string) => JSON.stringify(`<svg><path d="${path}" /></svg>`);
 const selectSvg = (icons: Array<{skin: string; jsx: string}>, skinName: string) => {
