@@ -450,23 +450,25 @@ export const BaseTooltip = ({
     const isHovered = isMouseOverTarget || isMouseOverTooltip;
 
     React.useEffect(() => {
-        if (!hasControlledValue) {
-            if (isHovered) {
-                openTooltip(tooltipId, 'hover');
-            } else {
-                closeTooltip(tooltipId, 'hover');
-            }
+        if (hasControlledValue) {
+            return;
         }
+        if (isHovered) {
+            openTooltip(tooltipId, 'hover');
+        }
+        // Release the source when it stops, the tooltip becomes controlled or it unmounts
+        return () => closeTooltip(tooltipId, 'hover');
     }, [isHovered, tooltipId, openTooltip, closeTooltip, hasControlledValue]);
 
     React.useEffect(() => {
-        if (!hasControlledValue) {
-            if (isFocused) {
-                openTooltip(tooltipId, 'focus');
-            } else {
-                closeTooltip(tooltipId, 'focus');
-            }
+        if (hasControlledValue) {
+            return;
         }
+        if (isFocused) {
+            openTooltip(tooltipId, 'focus');
+        }
+        // Release the source when it stops, the tooltip becomes controlled or it unmounts
+        return () => closeTooltip(tooltipId, 'focus');
     }, [isFocused, tooltipId, openTooltip, closeTooltip, hasControlledValue]);
 
     // by default, center content only if tooltip has minimum possible width
