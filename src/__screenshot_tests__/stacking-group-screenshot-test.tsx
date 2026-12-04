@@ -7,6 +7,9 @@ for (const testCase of [
     {type: 'square', stacked: false, inverse: false},
     {type: 'circle', stacked: false, inverse: false},
     {type: 'square', stacked: true, inverse: true},
+    // CI can intermittently differ by 55 pixels around the photo-avatar edges in this case.
+    // If rendering cannot be stabilized, increase only this case's tolerance and verify that
+    // missing borders and changed overlap still fail.
     {type: 'circle', stacked: true, inverse: true},
     {type: 'square', stacked: false, inverse: true},
     {type: 'circle', stacked: false, inverse: true},
