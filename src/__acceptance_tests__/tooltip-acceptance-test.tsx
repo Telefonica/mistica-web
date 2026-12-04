@@ -296,7 +296,7 @@ describe('Tooltip focus and hover', () => {
 
     const expectTooltipHidden = (page: PageApi, description: string) =>
         page.waitForFunction(
-            (text) =>
+            (text: string) =>
                 !Array.from(document.querySelectorAll('[role="tooltip"]')).some(
                     (tooltip) => tooltip.textContent === text
                 ),
