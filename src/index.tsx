@@ -21,6 +21,7 @@ export {default as ButtonFixedFooterLayout} from './button-fixed-footer-layout';
 export {default as Message} from './message';
 export type {MessageProps} from './message';
 export {default as Snackbar} from './snackbar';
+export type {SnackbarPosition} from './theme';
 export {useSnackbar} from './snackbar-context';
 export {Portal} from './portal';
 export {default as LoadingBar} from './loading-bar';
