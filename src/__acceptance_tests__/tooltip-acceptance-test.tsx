@@ -269,3 +269,117 @@ describe.each(
         expect(await tooltip.evaluate((element) => getComputedStyle(element).visibility)).toBe('visible');
     });
 });
+
+describe('Tooltip focus and hover', () => {
+    const openFocusStory = () =>
+        openStoryPage({
+            id: 'components-tooltip--multiple-targets',
+            device: 'DESKTOP',
+        });
+
+    const expectTooltipVisible = async (description: string) =>
+        expect(await screen.findByText(description)).toBeTruthy();
+
+    const expectTooltipHidden = (description: string) =>
+        waitFor(async () => {
+            // eslint-disable-next-line testing-library/no-await-sync-queries
+            expect(await screen.queryByText(description)).toBeNull();
+        });
+
+    test('Tooltip opens when the target is focused with the Tab key and closes with Escape', async () => {
+        const page = await openFocusStory();
+        await screen.findByRole('button', {name: 'Target A'});
+
+        await page.keyboard.press('Tab');
+        await expectTooltipVisible('Description A');
+
+        await page.keyboard.press('Escape');
+        await expectTooltipHidden('Description A');
+    });
+
+    test('Tooltip opens when the target is focused after an arrow key press', async () => {
+        const page = await openFocusStory();
+        const target = await screen.findByRole('button', {name: 'Target A'});
+
+        await page.keyboard.press('ArrowRight');
+        await target.focus();
+
+        await expectTooltipVisible('Description A');
+    });
+
+    test('Tooltip closes when the target loses focus', async () => {
+        const page = await openFocusStory();
+        await screen.findByRole('button', {name: 'Target A'});
+
+        await page.keyboard.press('Tab');
+        await expectTooltipVisible('Description A');
+
+        await page.keyboard.press('Tab');
+        await expectTooltipVisible('Description B');
+        await expectTooltipHidden('Description A');
+    });
+
+    test('Hovering another target hides the tooltip of the focused one and restores it after the hover ends', async () => {
+        const page = await openFocusStory();
+        const targetB = await screen.findByRole('button', {name: 'Target B'});
+
+        await page.keyboard.press('Tab');
+        await expectTooltipVisible('Description A');
+
+        await targetB.hover();
+        await expectTooltipVisible('Description B');
+        await expectTooltipHidden('Description A');
+
+        await page.mouse.move(0, 0);
+        await expectTooltipVisible('Description A');
+        await expectTooltipHidden('Description B');
+    });
+
+    test('Tooltip does not stay open when the target is focused with a mouse click', async () => {
+        const page = await openFocusStory();
+        const target = await screen.findByRole('button', {name: 'Target A'});
+
+        // The click focuses the target, but this focus does not match :focus-visible, so only the hover opens it
+        await target.click();
+        await expectTooltipVisible('Description A');
+
+        await page.mouse.move(0, 0);
+        await expectTooltipHidden('Description A');
+        expect(await target.evaluate((element) => element === document.activeElement)).toBe(true);
+    });
+
+    describe('in browsers without :focus-visible support', () => {
+        const openStoryWithoutFocusVisible = async () => {
+            const page = await openFocusStory();
+            await screen.findByRole('button', {name: 'Target A'});
+            await page.evaluate(() => {
+                const originalMatches = Element.prototype.matches;
+                Element.prototype.matches = function (this: Element, selector: string) {
+                    if (selector === ':focus-visible') {
+                        throw new SyntaxError(`'${selector}' is not a valid selector`);
+                    }
+                    return originalMatches.call(this, selector);
+                } as typeof Element.prototype.matches;
+            });
+            return page;
+        };
+
+        test('Tooltip opens when the target is focused with the Tab key', async () => {
+            const page = await openStoryWithoutFocusVisible();
+
+            await page.keyboard.press('Tab');
+
+            await expectTooltipVisible('Description A');
+        });
+
+        test('Tooltip does not open when the target is focused programmatically', async () => {
+            const page = await openStoryWithoutFocusVisible();
+            const target = await screen.findByRole('button', {name: 'Target A'});
+
+            await target.focus();
+            await page.waitForTimeout(300);
+
+            await expectTooltipHidden('Description A');
+        });
+    });
+});
