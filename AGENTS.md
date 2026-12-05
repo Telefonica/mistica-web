@@ -22,6 +22,11 @@ React component library for Telefónica's design system. Package manager: `yarn`
 - A todo is one line: `// todo <issue url> <short text>`.
 - Unit tests wrap the render in `ThemeContextProvider` with `makeTheme()`, and query by role or label, not by
   test id.
+- A change to a test input keeps the values that detect the regression: a date test uses a different day and
+  month.
+- To close an overlay in a Playwright test, click a known backdrop position. Its center can hit an option.
+- A new GitHub Actions job sets `timeout-minutes` and a job-level `permissions` block with the least
+  privilege.
 
 ## Keep components simple
 
