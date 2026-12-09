@@ -106,10 +106,7 @@ const MisticaThemeProvider = ({
     const isStoryOnNewTab = window.frameElement === null;
     const defaultSnackbarPosition =
         context.args.defaultSnackbarPosition === 'default' ? undefined : context.args.defaultSnackbarPosition;
-    const theme = React.useMemo(
-        () => getTheme(skin as string, platform, colorScheme, defaultSnackbarPosition),
-        [skin, platform, colorScheme, defaultSnackbarPosition]
-    );
+    const theme = getTheme(skin as string, platform, colorScheme, defaultSnackbarPosition);
 
     const handlePlatformSelected = React.useCallback((value: string) => {
         setPlatform(getPlatformByValue(value));

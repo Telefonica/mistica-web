@@ -24,7 +24,7 @@ export type SnackbarPosition =
     | 'top-left'
     | 'top-right';
 
-// TODO: Change to top-right in the next major release: https://github.com/Telefonica/mistica-web/issues/1850
+// todo https://github.com/Telefonica/mistica-web/issues/1850 change to top-right in the next major release
 export const DEFAULT_SNACKBAR_POSITION: SnackbarPosition = 'bottom-center';
 
 export const NAVBAR_HEIGHT_MOBILE = 56;
