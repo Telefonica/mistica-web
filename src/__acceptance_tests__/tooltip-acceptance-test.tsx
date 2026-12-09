@@ -327,8 +327,8 @@ test.describe('Tooltip focus and hover', () => {
         return page;
     };
 
-    const expectTooltipVisible = async (description: string) => {
-        const tooltip = await screen.findByRole('tooltip');
+    const expectTooltipVisible = async (page: PageApi, description: string) => {
+        const tooltip = page.locator('[role="tooltip"]').filter({hasText: description});
         await expect(tooltip).toHaveText(description);
         await expect(await screen.findByText(description)).toBeVisible();
     };
@@ -341,7 +341,7 @@ test.describe('Tooltip focus and hover', () => {
         await screen.findByRole('button', {name: 'Target A'});
 
         await page.keyboard.press('Tab');
-        await expectTooltipVisible('Description A');
+        await expectTooltipVisible(page, 'Description A');
 
         await page.keyboard.press('Escape');
         await expectTooltipHidden(page, 'Description A');
@@ -354,7 +354,7 @@ test.describe('Tooltip focus and hover', () => {
         await page.keyboard.press('ArrowRight');
         await target.focus();
 
-        await expectTooltipVisible('Description A');
+        await expectTooltipVisible(page, 'Description A');
     });
 
     test('Tooltip closes when the target loses focus', async () => {
@@ -362,10 +362,10 @@ test.describe('Tooltip focus and hover', () => {
         await screen.findByRole('button', {name: 'Target A'});
 
         await page.keyboard.press('Tab');
-        await expectTooltipVisible('Description A');
+        await expectTooltipVisible(page, 'Description A');
 
         await page.keyboard.press('Tab');
-        await expectTooltipVisible('Description B');
+        await expectTooltipVisible(page, 'Description B');
         await expectTooltipHidden(page, 'Description A');
     });
 
@@ -374,14 +374,14 @@ test.describe('Tooltip focus and hover', () => {
         const targetB = await screen.findByRole('button', {name: 'Target B'});
 
         await page.keyboard.press('Tab');
-        await expectTooltipVisible('Description A');
+        await expectTooltipVisible(page, 'Description A');
 
         await targetB.hover();
-        await expectTooltipVisible('Description B');
+        await expectTooltipVisible(page, 'Description B');
         await expectTooltipHidden(page, 'Description A');
 
         await page.mouse.move(0, 0);
-        await expectTooltipVisible('Description A');
+        await expectTooltipVisible(page, 'Description A');
         await expectTooltipHidden(page, 'Description B');
     });
 
@@ -391,7 +391,7 @@ test.describe('Tooltip focus and hover', () => {
 
         // The click focuses the target, but this focus does not match :focus-visible, so only the hover opens it
         await target.click();
-        await expectTooltipVisible('Description A');
+        await expectTooltipVisible(page, 'Description A');
 
         await page.mouse.move(0, 0);
         await expectTooltipHidden(page, 'Description A');
@@ -403,7 +403,7 @@ test.describe('Tooltip focus and hover', () => {
         const input = await screen.findByRole('textbox', {name: 'Text target'});
 
         await input.click();
-        await expectTooltipVisible('Text description');
+        await expectTooltipVisible(page, 'Text description');
 
         await page.mouse.move(0, 0);
         await expectTooltipHidden(page, 'Text description');
@@ -423,7 +423,7 @@ test.describe('Tooltip focus and hover', () => {
         await page.keyboard.press('Tab');
 
         expect(await input.evaluate((element) => element === document.activeElement)).toBe(true);
-        await expectTooltipVisible('Text description');
+        await expectTooltipVisible(page, 'Text description');
 
         await page.keyboard.press('Escape');
         await expectTooltipHidden(page, 'Text description');
@@ -435,15 +435,15 @@ test.describe('Tooltip focus and hover', () => {
         const targetB = await screen.findByRole('button', {name: 'Target B'});
 
         await targetB.hover();
-        await expectTooltipVisible('Description B');
+        await expectTooltipVisible(page, 'Description B');
 
         await page.keyboard.press('Tab');
         expect(await targetA.evaluate((element) => element === document.activeElement)).toBe(true);
-        await expectTooltipVisible('Description A');
+        await expectTooltipVisible(page, 'Description A');
         await expectTooltipHidden(page, 'Description B');
 
         await targetA.evaluate((element) => (element as HTMLElement).blur());
-        await expectTooltipVisible('Description B');
+        await expectTooltipVisible(page, 'Description B');
         await expectTooltipHidden(page, 'Description A');
 
         await page.keyboard.press('Escape');
@@ -471,7 +471,7 @@ test.describe('Tooltip focus and hover', () => {
 
             await page.keyboard.press('Tab');
 
-            await expectTooltipVisible('Description A');
+            await expectTooltipVisible(page, 'Description A');
         });
 
         test('Tooltip does not open when the target is focused programmatically', async () => {
