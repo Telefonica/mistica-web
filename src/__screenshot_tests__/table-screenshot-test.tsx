@@ -1,6 +1,17 @@
 import {test, expectScreenshot} from '../test-utils/playwright';
 import {openStoryPage} from '../test-utils';
 
+test('Table mobile scrolled to Tags', async () => {
+    const page = await openStoryPage({
+        id: 'components-table--default',
+        device: 'MOBILE_IOS',
+    });
+
+    await page.getByRole('columnheader', {name: 'Rarity'}).scrollIntoViewIfNeeded();
+
+    await expectScreenshot(page);
+});
+
 const cases = [
     [
         'desktop fullWidth',
