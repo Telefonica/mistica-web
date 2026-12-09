@@ -1,3 +1,4 @@
+import {test, expect} from '../test-utils/playwright';
 import {openStoryPage, screen} from '../test-utils';
 
 test('Placeholder does not overflow a scrollable container with the same height', async () => {

@@ -23,19 +23,43 @@ different layouts in mobile and desktop, and there are cases in which we use CSS
 result. If you are trying to test something that depends on these styles, you can either import `mistica.css`
 classes in the HTML content you render in the test or write acceptance/screenshot tests instead.
 
-## Acceptance tests
+## Acceptance and screenshot tests
 
-To change some behaviors to facilitate acceptance tests (tests that run in a browser), a helper function is
-used.
+Install Chromium with `yarn playwright install chromium`. Run `yarn test-acceptance` to start Storybook and
+run the tests. Use `--headed` to see the browser or `--ui` to open Playwright's test explorer.
 
-`isRunningAcceptanceTest` returns true if the user agent includes the `'acceptance-test'` string.
+`openStoryPage` adds `acceptance-test` to the user agent so `isRunningAcceptanceTest` returns true.
 
-To make this work in your test environment, you should add that string to the browser's user agent. For
-example in `Puppeteer`:
+Screenshot differences are saved under `reports/playwright/`. To update the reference images, use the
+`update_screenshots` workflow or run the tests locally with Docker Desktop running:
 
-```js
-await page.setUserAgent(`${currentUserAgent} acceptance-test`);
+```sh
+yarn test-acceptance-docker src/__screenshot_tests__/popover-screenshot-test.tsx
+yarn test-acceptance-docker src/__screenshot_tests__/popover-screenshot-test.tsx --update-snapshots
 ```
+
+This command builds a fresh static Storybook, then runs the tests, static server and Chromium inside the same
+Linux image and `linux/amd64` platform as CI. Test files, `--grep` and snapshot update flags are forwarded to
+Playwright. Reference images keep their existing paths. The container is removed when the command ends;
+reports and updated references remain in the checkout. Restart the command after component changes to rebuild
+the static Storybook. Its server uses port 6006 inside the container, so a local Storybook can stay running.
+
+To explore tests in the browser UI, use:
+
+```sh
+yarn test-acceptance-docker-ui src/__screenshot_tests__/popover-screenshot-test.tsx
+```
+
+This debugging command runs the UI and static server on your machine and connects to Chromium in Docker. It
+requires port 6006 to be free. Its captures can differ from CI, including the antialiased edges of stacked
+photo avatars; use `test-acceptance-docker` for reference updates and the final visual check. Both commands
+keep the shared screenshot tolerance unchanged. Stop the debugging browser container with
+`docker compose -f docker-compose.playwright.yml down`.
+
+## Server rendering
+
+`yarn test-ssr` builds the library and checks the server-rendered pages before and after hydration. Run
+`NO_BUILD=true yarn test-ssr` to reuse the output of `yarn build`.
 
 ## Questions?
 
