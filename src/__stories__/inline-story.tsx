@@ -57,18 +57,33 @@ const spaceOptions = [
     '64px',
 ];
 
+const justifyContentOptions = [
+    'start',
+    'end',
+    'center',
+    'space-between',
+    'space-around',
+    'space-evenly',
+] as const;
+
 const alignOptions = ['flex-start', 'flex-end', 'center', 'baseline', 'stretch'] as const;
 
-type DefaultArgs = {
+type DefaultArgs = Pick<React.ComponentProps<typeof Inline>, 'justifyContent' | 'fullWidth' | 'wrap'> & {
     space: (typeof spaceOptions)[number];
     align: (typeof alignOptions)[number];
 };
 
-export const Default: StoryComponent<DefaultArgs> = ({space, align}) => {
+export const Default: StoryComponent<DefaultArgs> = ({space, align, justifyContent, fullWidth, wrap}) => {
     return (
         <div data-testid="story">
             <Placeholder />
-            <Inline space={(space.endsWith('px') ? parseInt(space) : space) as never} alignItems={align}>
+            <Inline
+                space={(space.endsWith('px') ? parseInt(space) : space) as never}
+                alignItems={align}
+                justifyContent={justifyContent}
+                fullWidth={fullWidth}
+                wrap={wrap}
+            >
                 <ComponentThatReturnsNullComponent />
                 <Row padding={6} align={align}>
                     One
@@ -91,9 +106,27 @@ export const Default: StoryComponent<DefaultArgs> = ({space, align}) => {
 };
 
 Default.argTypes = {
+    justifyContent: {
+        options: [undefined, ...justifyContentOptions],
+        control: {type: 'select'},
+    },
+    fullWidth: {
+        control: {type: 'boolean'},
+    },
+    wrap: {
+        control: {type: 'boolean'},
+    },
     space: {
         options: spaceOptions,
-        control: {type: 'select'},
+        description: 'String values are deprecated. Use numeric space with justifyContent instead.',
+        control: {
+            type: 'select',
+            labels: {
+                between: 'between (deprecated)',
+                around: 'around (deprecated)',
+                evenly: 'evenly (deprecated)',
+            },
+        },
     },
     align: {
         options: alignOptions,
@@ -102,6 +135,9 @@ Default.argTypes = {
 };
 
 Default.args = {
+    justifyContent: undefined,
+    fullWidth: false,
+    wrap: false,
     space: '16px',
     align: 'center',
 };
@@ -109,15 +145,16 @@ Default.args = {
 Default.storyName = 'Inline';
 
 type Args = {
+    justifyContent: React.ComponentProps<typeof Inline>['justifyContent'];
     space: React.ComponentProps<typeof Inline>['space'];
     verticalSpace: React.ComponentProps<typeof Inline>['verticalSpace'];
     numItems: number;
 };
 
-export const Wrap: StoryComponent<Args> = ({space, verticalSpace, numItems}) => {
+export const Wrap: StoryComponent<Args> = ({space, verticalSpace, numItems, justifyContent}) => {
     const tagTypes = ['active', 'inactive', 'success', 'warning', 'error', 'promo', 'info'] as const;
     return (
-        <Inline space={space} verticalSpace={verticalSpace} wrap>
+        <Inline space={space} verticalSpace={verticalSpace} justifyContent={justifyContent} wrap>
             {Array.from({length: numItems}, (_, i) => {
                 const type = tagTypes[i % tagTypes.length];
                 return (
@@ -131,12 +168,17 @@ export const Wrap: StoryComponent<Args> = ({space, verticalSpace, numItems}) => 
 };
 
 Wrap.args = {
+    justifyContent: undefined,
     space: 8,
     verticalSpace: 8,
     numItems: 50,
 };
 
 Wrap.argTypes = {
+    justifyContent: {
+        options: [undefined, ...justifyContentOptions],
+        control: {type: 'select'},
+    },
     space: {
         options: [0, 2, 4, 8, 12, 16, 24, 32, 40, 48, 56, 64],
         control: {type: 'select'},
