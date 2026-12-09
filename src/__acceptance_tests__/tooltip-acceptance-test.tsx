@@ -366,6 +366,58 @@ describe('Tooltip focus and hover', () => {
         expect(await target.evaluate((element) => element === document.activeElement)).toBe(true);
     });
 
+    test('A text input clicked with the mouse does not keep its tooltip open while typing', async () => {
+        const page = await openFocusStory();
+        const input = await screen.findByRole('textbox', {name: 'Text target'});
+
+        await input.click();
+        await expectTooltipVisible('Text description');
+
+        await page.mouse.move(0, 0);
+        await expectTooltipHidden(page, 'Text description');
+        expect(await input.evaluate((element) => element === document.activeElement)).toBe(true);
+
+        await page.keyboard.type('Hello');
+        await expectTooltipHidden(page, 'Text description');
+    });
+
+    test('A text input still opens its tooltip with keyboard focus after a pointer interaction', async () => {
+        const page = await openFocusStory();
+        const input = await screen.findByRole('textbox', {name: 'Text target'});
+
+        await page.mouse.click(0, 0);
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Tab');
+
+        expect(await input.evaluate((element) => element === document.activeElement)).toBe(true);
+        await expectTooltipVisible('Text description');
+
+        await page.keyboard.press('Escape');
+        await expectTooltipHidden(page, 'Text description');
+    });
+
+    test('New keyboard focus takes priority over a resting pointer on another target', async () => {
+        const page = await openFocusStory();
+        const targetA = await screen.findByRole('button', {name: 'Target A'});
+        const targetB = await screen.findByRole('button', {name: 'Target B'});
+
+        await targetB.hover();
+        await expectTooltipVisible('Description B');
+
+        await page.keyboard.press('Tab');
+        expect(await targetA.evaluate((element) => element === document.activeElement)).toBe(true);
+        await expectTooltipVisible('Description A');
+        await expectTooltipHidden(page, 'Description B');
+
+        await targetA.evaluate((element) => (element as HTMLElement).blur());
+        await expectTooltipVisible('Description B');
+        await expectTooltipHidden(page, 'Description A');
+
+        await page.keyboard.press('Escape');
+        await expectTooltipHidden(page, 'Description B');
+    });
+
     describe('in browsers without :focus-visible support', () => {
         const openStoryWithoutFocusVisible = async () => {
             const page = await openFocusStory();

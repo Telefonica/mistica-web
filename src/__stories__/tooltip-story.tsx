@@ -154,6 +154,12 @@ export const MultipleTargets: StoryComponent = () => (
                 position="bottom"
                 delay={false}
             />
+            <Tooltip
+                target={<input aria-label="Text target" />}
+                description="Text description"
+                position="bottom"
+                delay={false}
+            />
         </div>
     </ResponsiveLayout>
 );

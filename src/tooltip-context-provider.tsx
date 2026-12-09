@@ -30,19 +30,22 @@ const TooltipContextProvider = ({children}: {children: React.ReactNode}): JSX.El
      * reactive (i.e. trigger a re-render in each tooltip instance so that they can be opened/hidden accordingly).
      */
     const [openTooltipId, setOpenTooltipId] = React.useState<string | null>(null);
-    const sourcesRef = React.useRef<Record<TooltipSource, string | null>>({hover: null, focus: null});
+    const interactionsRef = React.useRef<Array<{tooltipId: string; source: TooltipSource}>>([]);
 
     /**
-     * Only one tooltip can be visible at a time and hover has priority over focus. When the hover ends, the
-     * tooltip of the focused target (if any) is shown again.
+     * The most recent interaction takes priority. When it ends, the previous interaction (if still active)
+     * determines which tooltip is shown.
      */
     const update = React.useCallback(() => {
-        setOpenTooltipId(sourcesRef.current.hover ?? sourcesRef.current.focus);
+        setOpenTooltipId(interactionsRef.current.at(-1)?.tooltipId ?? null);
     }, []);
 
     const openTooltip = React.useCallback(
         (tooltipId: string, source: TooltipSource) => {
-            sourcesRef.current[source] = tooltipId;
+            interactionsRef.current = [
+                ...interactionsRef.current.filter((interaction) => interaction.source !== source),
+                {tooltipId, source},
+            ];
             update();
         },
         [update]
@@ -50,10 +53,10 @@ const TooltipContextProvider = ({children}: {children: React.ReactNode}): JSX.El
 
     const closeTooltip = React.useCallback(
         (tooltipId: string, source: TooltipSource) => {
-            if (sourcesRef.current[source] === tooltipId) {
-                sourcesRef.current[source] = null;
-                update();
-            }
+            interactionsRef.current = interactionsRef.current.filter(
+                (interaction) => interaction.tooltipId !== tooltipId || interaction.source !== source
+            );
+            update();
         },
         [update]
     );
