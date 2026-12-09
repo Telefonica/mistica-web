@@ -1,3 +1,18 @@
+# [18.4.0](https://github.com/Telefonica/mistica-web/compare/v18.3.0...v18.4.0) (2026-12-04)
+
+
+### Bug Fixes
+
+* **Button:** wrap long texts instead of truncating them ([#1846](https://github.com/Telefonica/mistica-web/issues/1846)) ([9c8e8d9](https://github.com/Telefonica/mistica-web/commit/9c8e8d99b4dc78bd748d19864f43c6e8ca19952f)), closes [#1835](https://github.com/Telefonica/mistica-web/issues/1835)
+* **DateField:** adapt date pickers to dark mode ([#1820](https://github.com/Telefonica/mistica-web/issues/1820)) ([691e3ba](https://github.com/Telefonica/mistica-web/commit/691e3baa06227e79c53efa69efe881f4af339f9a)), closes [#1736](https://github.com/Telefonica/mistica-web/issues/1736)
+* **Storybook:** Restore Code panel with original story source ([#1847](https://github.com/Telefonica/mistica-web/issues/1847)) ([9b9b23e](https://github.com/Telefonica/mistica-web/commit/9b9b23e0f7600c6b270bd681937c855d76f36116)), closes [#1474](https://github.com/Telefonica/mistica-web/issues/1474)
+
+
+### Features
+
+* **ThemeContextProvider:** support Next16 links ([#1831](https://github.com/Telefonica/mistica-web/issues/1831)) ([2032825](https://github.com/Telefonica/mistica-web/commit/203282528d68864c336e1347770f26545b63c0b4)), closes [#1763](https://github.com/Telefonica/mistica-web/issues/1763)
+* **Touchable:** extend default tracking to more components ([#1825](https://github.com/Telefonica/mistica-web/issues/1825)) ([e3f65b4](https://github.com/Telefonica/mistica-web/commit/e3f65b406bb04e8c1a13fc480bd0b2d8154c90df)), closes [#1824](https://github.com/Telefonica/mistica-web/issues/1824)
+
 # [18.3.0](https://github.com/Telefonica/mistica-web/compare/v18.2.0...v18.3.0) (2026-11-27)
 
 

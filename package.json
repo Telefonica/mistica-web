@@ -1,6 +1,6 @@
 {
     "name": "@telefonica/mistica",
-    "version": "18.3.0",
+    "version": "18.4.0",
     "license": "MIT",
     "repository": {
         "type": "git",
@@ -36,9 +36,9 @@
         "test-ssr": "node scripts/link-self.js && test-acceptance --config jest.ssr.config.js",
         "prettier-check": "prettier --check \"**/*.js\" \"**/*.tsx\" \"**/*.ts\" \"**/*.json\" \"**/*.css\" \"**/*.html\"",
         "lint": "eslint --report-unused-disable-directives .",
-        "ts-check": "tsc --project tsconfig.json --noEmit",
+        "ts-check": "tsc --project tsconfig.json --noEmit && tsc --project packages/import-mistica-icons/tsconfig.json",
         "generate-design-tokens": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON packages/generate-design-tokens/index.ts",
-        "import-mistica-icons": "node packages/import-mistica-icons/index.js",
+        "import-mistica-icons": "node packages/import-mistica-icons/index.ts",
         "build": "yarn clean && node scripts/build.js",
         "compile": "node scripts/compile.js",
         "clean": "rimraf dist && rimraf dist-es && rimraf dist-ts && rimraf css/mistica.css && rimraf community.d.ts && rimraf community.js && rimraf packages/mistica-icons/dist && rimraf packages/mistica-icons/dist-es && rimraf node_modules/.cache && bash -c 'yarn jest --clearCache > /dev/null 2>&1'",
@@ -162,7 +162,7 @@
         "@juggle/resize-observer": "^3.3.1",
         "@tef-novum/webview-bridge": "^5.1.0",
         "@telefonica/libphonenumber": "^2.9.1",
-        "@telefonica/mistica-icons": "^18.3.0",
+        "@telefonica/mistica-icons": "^18.4.0",
         "@vanilla-extract/css": "^1.17.5",
         "@vanilla-extract/dynamic": "^2.1.5",
         "@vanilla-extract/sprinkles": "^1.6.5",
