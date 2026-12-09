@@ -37,7 +37,8 @@ const TooltipContextProvider = ({children}: {children: React.ReactNode}): JSX.El
      * determines which tooltip is shown.
      */
     const update = React.useCallback(() => {
-        setOpenTooltipId(interactionsRef.current.at(-1)?.tooltipId ?? null);
+        const latestInteraction = interactionsRef.current[interactionsRef.current.length - 1];
+        setOpenTooltipId(latestInteraction?.tooltipId ?? null);
     }, []);
 
     const openTooltip = React.useCallback(

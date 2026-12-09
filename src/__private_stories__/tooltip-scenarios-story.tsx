@@ -248,3 +248,18 @@ GrowingContent.argTypes = {
     component: {options: ['Tooltip', 'Popover'], control: {type: 'select'}},
     open: {control: {type: 'boolean'}},
 };
+
+export const TouchFocus: StoryComponent = () => (
+    <div style={{padding: 32}}>
+        <Stack space={64}>
+            <Tooltip
+                target={<input aria-label="Text target" />}
+                description="Input help"
+                slot={<ButtonPrimary onPress={() => {}}>Tooltip action</ButtonPrimary>}
+                position="bottom"
+                delay={false}
+            />
+            <ButtonPrimary onPress={() => {}}>Next control</ButtonPrimary>
+        </Stack>
+    </div>
+);

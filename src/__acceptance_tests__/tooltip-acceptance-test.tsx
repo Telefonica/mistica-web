@@ -485,3 +485,35 @@ test.describe('Tooltip focus and hover', () => {
         });
     });
 });
+
+test('A tooltip opened by touch closes when focus moves to another control without tapping', async () => {
+    const page = await openStoryPage({id: 'private-tooltip--touch-focus', device: 'MOBILE_IOS'});
+    const input = await screen.findByRole('textbox', {name: 'Text target'});
+    const nextControl = await screen.findByRole('button', {name: 'Next control'});
+    await page.waitForLoadState('networkidle');
+
+    await input.tap();
+    await expect(input).toBeFocused();
+    await expect(await screen.findByText('Input help')).toBeVisible();
+
+    await nextControl.focus();
+    await expect(nextControl).toBeFocused();
+    await expect(page.locator('[role="tooltip"]')).toHaveCount(0);
+});
+
+test('A touch tooltip stays open while focus is inside its content and closes when focus leaves', async () => {
+    const page = await openStoryPage({id: 'private-tooltip--touch-focus', device: 'MOBILE_IOS'});
+    const input = await screen.findByRole('textbox', {name: 'Text target'});
+    const nextControl = await screen.findByRole('button', {name: 'Next control'});
+    await page.waitForLoadState('networkidle');
+
+    await input.tap();
+    const tooltipAction = await screen.findByRole('button', {name: 'Tooltip action'});
+    await tooltipAction.focus();
+    await expect(tooltipAction).toBeFocused();
+    await expect(await screen.findByText('Input help')).toBeVisible();
+
+    await nextControl.focus();
+    await expect(nextControl).toBeFocused();
+    await expect(page.locator('[role="tooltip"]')).toHaveCount(0);
+});

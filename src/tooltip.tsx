@@ -236,6 +236,22 @@ export const BaseTooltip = ({
         setIsMouseOverTarget(false);
     }, []);
 
+    const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+        if (
+            hasPointerInteractionOnly ||
+            targetRef.current?.contains(event.relatedTarget) ||
+            tooltipRef.current?.contains(event.relatedTarget)
+        ) {
+            return;
+        }
+
+        if (isTouchable) {
+            resetTooltipInteractions();
+        } else {
+            setIsFocused(false);
+        }
+    };
+
     React.useEffect(() => {
         if (!isTooltipOpen) {
             // The target may still be hovered or focused when another tooltip takes priority.
@@ -523,11 +539,7 @@ export const BaseTooltip = ({
                         setIsFocused(true);
                     }
                 }}
-                onBlur={() => {
-                    if (!isTouchable && !hasPointerInteractionOnly) {
-                        setIsFocused(false);
-                    }
-                }}
+                onBlur={handleBlur}
                 aria-describedby={tooltipId}
             >
                 {target}
@@ -585,6 +597,7 @@ export const BaseTooltip = ({
                                                 : `opacity .1s linear`,
                                     }}
                                     ref={combineRefs(setTooltip, tooltipRef)}
+                                    onBlur={handleBlur}
                                     onMouseEnter={() => {
                                         if (
                                             !isTouchable &&
