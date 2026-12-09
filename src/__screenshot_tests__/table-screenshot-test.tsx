@@ -1,5 +1,5 @@
 import {test, expectScreenshot} from '../test-utils/playwright';
-import {openStoryPage} from '../test-utils';
+import {screen, openStoryPage} from '../test-utils';
 
 test('Table mobile scrolled to Tags', async () => {
     const page = await openStoryPage({
@@ -7,7 +7,8 @@ test('Table mobile scrolled to Tags', async () => {
         device: 'MOBILE_IOS',
     });
 
-    await page.getByRole('columnheader', {name: 'Rarity'}).scrollIntoViewIfNeeded();
+    const rarityHeader = await screen.findByRole('columnheader', {name: 'Rarity'});
+    await rarityHeader.scrollIntoViewIfNeeded();
 
     await expectScreenshot(page);
 });
