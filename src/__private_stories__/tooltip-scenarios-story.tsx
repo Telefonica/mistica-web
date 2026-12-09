@@ -1,7 +1,9 @@
 import * as React from 'react';
 import {
     Align,
+    Box,
     ButtonPrimary,
+    ButtonSecondary,
     Popover,
     Stack,
     Text3,
@@ -262,4 +264,24 @@ export const TouchFocus: StoryComponent = () => (
             <ButtonPrimary onPress={() => {}}>Next control</ButtonPrimary>
         </Stack>
     </div>
+);
+
+export const PlainTouchFocus: StoryComponent = () => (
+    <Box padding={32}>
+        <Stack space={64}>
+            <Tooltip
+                target={
+                    <input
+                        aria-label="Campo de prueba"
+                        placeholder="Haz clic o entra con Tab"
+                        style={{width: 240, height: 48, padding: 8}}
+                    />
+                }
+                description="Ayuda del campo"
+                position="bottom"
+                delay={false}
+            />
+            <ButtonSecondary onPress={() => {}}>Siguiente</ButtonSecondary>
+        </Stack>
+    </Box>
 );

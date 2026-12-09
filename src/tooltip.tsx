@@ -236,21 +236,43 @@ export const BaseTooltip = ({
         setIsMouseOverTarget(false);
     }, []);
 
-    const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
-        if (
-            hasPointerInteractionOnly ||
-            targetRef.current?.contains(event.relatedTarget) ||
-            tooltipRef.current?.contains(event.relatedTarget)
-        ) {
+    const handleBlur = React.useCallback(
+        (event: Pick<FocusEvent, 'relatedTarget'>) => {
+            const nextTarget = event.relatedTarget instanceof Node ? event.relatedTarget : null;
+            if (
+                hasPointerInteractionOnly ||
+                targetRef.current?.contains(nextTarget) ||
+                tooltipRef.current?.contains(nextTarget)
+            ) {
+                return;
+            }
+
+            if (isTouchable) {
+                resetTooltipInteractions();
+            } else {
+                setIsFocused(false);
+            }
+        },
+        [hasPointerInteractionOnly, isTouchable, resetTooltipInteractions]
+    );
+
+    React.useEffect(() => {
+        if (!isTouchable || hasPointerInteractionOnly) {
             return;
         }
 
-        if (isTouchable) {
-            resetTooltipInteractions();
-        } else {
-            setIsFocused(false);
-        }
-    };
+        const handleNativeBlur = (event: FocusEvent) => {
+            if (
+                event.target instanceof Node &&
+                (targetRef.current?.contains(event.target) || tooltipRef.current?.contains(event.target))
+            ) {
+                handleBlur(event);
+            }
+        };
+
+        document.addEventListener('blur', handleNativeBlur, true);
+        return () => document.removeEventListener('blur', handleNativeBlur, true);
+    }, [isTouchable, hasPointerInteractionOnly, handleBlur]);
 
     React.useEffect(() => {
         if (!isTooltipOpen) {

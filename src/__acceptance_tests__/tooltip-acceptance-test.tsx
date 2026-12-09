@@ -517,3 +517,16 @@ test('A touch tooltip stays open while focus is inside its content and closes wh
     await expect(nextControl).toBeFocused();
     await expect(page.locator('[role="tooltip"]')).toHaveCount(0);
 });
+
+test('A touch tooltip closes on native blur without a bubbling focusout event', async () => {
+    const page = await openStoryPage({id: 'private-tooltip--touch-focus', device: 'MOBILE_IOS'});
+    const input = await screen.findByRole('textbox', {name: 'Text target'});
+    await page.waitForLoadState('networkidle');
+
+    await input.tap();
+    await expect(await screen.findByText('Input help')).toBeVisible();
+
+    await input.dispatchEvent('blur', {bubbles: false, relatedTarget: null});
+
+    await expect(page.locator('[role="tooltip"]')).toHaveCount(0);
+});
