@@ -64,16 +64,12 @@ const containerBase = style([
         verticalAlign: 'middle',
         maxWidth: '100%',
         boxSizing: 'border-box',
-        paddingTop: 4,
-        paddingBottom: 4,
         cursor: 'default',
         borderColor: vars.colors.control,
     },
 ]);
 
 export const containerSmall = style({
-    paddingTop: 2,
-    paddingBottom: 2,
     minHeight: 32,
     minWidth: 56,
 });
