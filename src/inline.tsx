@@ -19,9 +19,9 @@ type DeprecatedFlexSpace = 'between' | 'around' | 'evenly';
 const calcSpaceValue = (space: NumericSpace | DeprecatedFlexSpace) => {
     if (typeof space === 'number') {
         return `${space}px`;
-    } else {
-        return `space-${space}`;
     }
+
+    return `space-${space}`;
 };
 
 const calcInlineVars = (
