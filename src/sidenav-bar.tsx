@@ -197,6 +197,30 @@ const findFirstLevelItem = (
     itemId: string
 ): SidenavFirstLevelItemData | undefined => getFirstLevelItems(entries).find((item) => item.id === itemId);
 
+/** Returns the parent whose second column stays open after the selection changes. */
+const getPanelOpenForItemIdAfterSelection = ({
+    entries,
+    selectedItemId,
+    panelOpenForItemId,
+}: {
+    entries?: ReadonlyArray<SidenavEntry>;
+    selectedItemId?: string | null;
+    panelOpenForItemId: string | null;
+}): string | null => {
+    if (!entries || !selectedItemId || panelOpenForItemId === null) {
+        return panelOpenForItemId;
+    }
+
+    const parent = findParentOfItem(entries, selectedItemId);
+    if (parent) {
+        return parent.id;
+    }
+
+    const firstLevelItem = findFirstLevelItem(entries, selectedItemId);
+    const hasNothingToShow = firstLevelItem && !firstLevelItem.children?.length;
+    return hasNothingToShow ? null : panelOpenForItemId;
+};
+
 /**
  * Development-only validation of the entries. It walks the data instead of checking inside each
  * `SidenavItem` render: every item of the sidenav comes from this data, so one walk covers all of
@@ -366,21 +390,14 @@ const SidenavBar = ({
     const [previousSelection, setPreviousSelection] = React.useState(selectedItemId);
     if (selectedItemId !== previousSelection) {
         setPreviousSelection(selectedItemId);
-        if (dismissedSelection !== null) {
-            setDismissedSelection(null);
-        }
-        if (doublePanel && entries && selectedItemId && dismissedSelection !== selectedItemId) {
-            const parent = findParentOfItem(entries, selectedItemId);
-            if (parent) {
-                if (panelOpenForItemId) {
-                    setPanelOpenForItemId(parent.id);
-                }
-            } else {
-                const firstLevelItem = findFirstLevelItem(entries, selectedItemId);
-                if (firstLevelItem && !firstLevelItem.children?.length) {
-                    setPanelOpenForItemId(null);
-                }
-            }
+        setDismissedSelection(null);
+
+        const isSelectedByPressInSidenav = dismissedSelection === selectedItemId;
+
+        if (doublePanel && !isSelectedByPressInSidenav) {
+            setPanelOpenForItemId(
+                getPanelOpenForItemIdAfterSelection({entries, selectedItemId, panelOpenForItemId})
+            );
         }
     }
 
