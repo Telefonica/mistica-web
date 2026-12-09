@@ -105,6 +105,10 @@ export const stringSpaceWithWrap = style({
     justifyContent: space,
 });
 
+export const justifiedWithWrap = style({
+    display: 'flex',
+});
+
 export const expand = style({
     width: '100%',
     display: 'flex',
