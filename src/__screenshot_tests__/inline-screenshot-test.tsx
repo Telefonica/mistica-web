@@ -56,25 +56,24 @@ test('Inline with expand', async () => {
     await expectScreenshot(story);
 });
 
-test.each`
-    justifyContent     | space        | wrap
-    ${'start'}         | ${'16px'}    | ${false}
-    ${'end'}           | ${'16px'}    | ${false}
-    ${'center'}        | ${'16px'}    | ${false}
-    ${'space-between'} | ${'16px'}    | ${false}
-    ${'space-around'}  | ${'16px'}    | ${false}
-    ${'space-evenly'}  | ${'16px'}    | ${false}
-    ${'end'}           | ${'16px'}    | ${true}
-    ${'center'}        | ${'16px'}    | ${true}
-    ${'end'}           | ${'between'} | ${false}
-`('Inline justifyContent=$justifyContent space=$space wrap=$wrap', async ({justifyContent, space, wrap}) => {
-    await openStoryPage({
-        id: wrap ? 'layout-inline--wrap' : 'layout-inline--default',
-        args: wrap ? {justifyContent, space: 16, numItems: 3} : {justifyContent, space},
+[
+    {justifyContent: 'start', space: '16px', wrap: false},
+    {justifyContent: 'end', space: '16px', wrap: false},
+    {justifyContent: 'center', space: '16px', wrap: false},
+    {justifyContent: 'space-between', space: '16px', wrap: false},
+    {justifyContent: 'space-around', space: '16px', wrap: false},
+    {justifyContent: 'space-evenly', space: '16px', wrap: false},
+    {justifyContent: 'end', space: '16px', wrap: true},
+    {justifyContent: 'center', space: '16px', wrap: true},
+    {justifyContent: 'end', space: 'between', wrap: false},
+].forEach(({justifyContent, space, wrap}) => {
+    test(`Inline justifyContent=${justifyContent} space=${space} wrap=${wrap}`, async () => {
+        await openStoryPage({
+            id: wrap ? 'layout-inline--wrap' : 'layout-inline--default',
+            args: wrap ? {justifyContent, space: 16, numItems: 3} : {justifyContent, space},
+        });
+
+        const story = await screen.findByTestId(wrap ? 'Inline' : 'story');
+        await expectScreenshot(story);
     });
-
-    const story = await screen.findByTestId(wrap ? 'Inline' : 'story');
-    const image = await story.screenshot();
-
-    expect(image).toMatchImageSnapshot();
 });
