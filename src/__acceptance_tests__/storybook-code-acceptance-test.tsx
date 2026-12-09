@@ -1,7 +1,8 @@
 import fs from 'fs';
 import path from 'path';
-import {openPage, screen} from '@telefonica/acceptance-testing';
-import {waitFor} from '../test-utils';
+import {openPage} from '../test-utils/browser';
+import {screen, waitFor} from '../test-utils';
+import {test, expect} from '../test-utils/playwright';
 
 const openCodePanel = async () => {
     const page = await openPage({
@@ -58,10 +59,12 @@ test('Copy stays visible while scrolling and copies the complete original file',
 
     expect(scrollTop).toBeGreaterThan(0);
     expect(await copyButton.boundingBox()).toEqual(initialButtonBounds);
-    expect(await copyButton.isIntersectingViewport()).toBe(true);
+    await expect(copyButton).toBeInViewport();
 
-    const writeClipboard = jest.fn();
-    await page.exposeFunction('writeStoryClipboard', writeClipboard);
+    const clipboardWrites: Array<string> = [];
+    await page.exposeFunction('writeStoryClipboard', (text: string) => {
+        clipboardWrites.push(text);
+    });
     await page.evaluate(() => {
         Object.defineProperty(navigator, 'clipboard', {
             configurable: true,
@@ -81,5 +84,5 @@ test('Copy stays visible while scrolling and copies the complete original file',
         path.resolve(__dirname, '../__stories__/button-story.tsx'),
         'utf8'
     );
-    expect(writeClipboard).toHaveBeenCalledWith(expectedSource);
+    expect(clipboardWrites).toEqual([expectedSource]);
 });
