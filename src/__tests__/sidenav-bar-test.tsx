@@ -1036,16 +1036,20 @@ test('SidenavBar double panel stays open when the user collapses the sidenav', a
     expect(getPanel('Projects')).toBeInTheDocument();
 });
 
-// A column that holds the current selection survives a press outside of the bar: the app selects a child
-// with a press of its own, and dismissing the column would hide the new selection.
-test('SidenavBar double panel stays open when the user presses outside of the bar and it holds the selection', async () => {
-    await renderDoublePanelSidenav({selectedItemId: 'active'});
+test('SidenavBar double panel closes on an outside press without changing the selected child', async () => {
+    const onSelectedItemIdChange = jest.fn();
+    await renderDoublePanelSidenav({selectedItemId: 'active', onSelectedItemIdChange});
 
     expect(getPanel('Projects')).toBeInTheDocument();
 
     fireEvent.click(document.body);
 
-    expect(getPanel('Projects')).toBeInTheDocument();
+    await waitForRemoval(() => getPanel('Projects'));
+    expect(onSelectedItemIdChange).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', {name: 'Projects'}));
+
+    expect(screen.getByRole('button', {name: 'Active'})).toHaveAttribute('aria-current', 'page');
 });
 
 test('SidenavBar double panel closes when the user presses a first-level item without children', async () => {
@@ -1071,7 +1075,7 @@ test('SidenavBar double panel refreshes when the user presses another parent ite
     expect(screen.queryByRole('button', {name: 'Archived'})).not.toBeInTheDocument();
 });
 
-test('SidenavBar double panel opens when the selection moves to one of its children', async () => {
+test('SidenavBar double panel initially shows the parent of the selected child', async () => {
     await renderDoublePanelSidenav({selectedItemId: 'archived'});
 
     const panel = getPanel('Projects');
@@ -1102,6 +1106,76 @@ test('SidenavBar double panel closes when the selection moves to a first-level i
 
     await waitForRemoval(() => getPanel('Projects'));
 });
+
+test.each([{collapsed: false}, {collapsed: true}])(
+    'SidenavBar keeps a closed double panel closed on external child selection (collapsed=$collapsed)',
+    async ({collapsed}) => {
+        const renderWithSelection = (selectedItemId: string) => (
+            <ThemeContextProvider theme={makeTheme()}>
+                <SidenavBar
+                    {...({
+                        'aria-label': 'Main navigation',
+                        entries: doublePanelEntries,
+                        doublePanel: true,
+                        collapsed,
+                        onCollapse: () => {},
+                        selectedItemId,
+                    } as any)}
+                />
+            </ThemeContextProvider>
+        );
+
+        const {rerender} = render(renderWithSelection('home'));
+        await React.act(async () => {});
+
+        expect(getPanel('Documents')).not.toBeInTheDocument();
+
+        rerender(renderWithSelection('shared'));
+
+        expect(getPanel('Documents')).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', {name: 'Documents'}));
+
+        expect(screen.getByRole('button', {name: 'Shared'})).toHaveAttribute('aria-current', 'page');
+    }
+);
+
+test.each([{collapsed: false}, {collapsed: true}])(
+    'SidenavBar keeps an open double panel open on external child selection (collapsed=$collapsed)',
+    async ({collapsed}) => {
+        const ControlledSidenav = (): JSX.Element => {
+            const [selectedItemId, setSelectedItemId] = React.useState<string | null>('home');
+            return (
+                <ThemeContextProvider theme={makeTheme()}>
+                    <SidenavBar
+                        {...({
+                            'aria-label': 'Main navigation',
+                            entries: doublePanelEntries,
+                            doublePanel: true,
+                            collapsed,
+                            onCollapse: () => {},
+                            selectedItemId,
+                            onSelectedItemIdChange: setSelectedItemId,
+                        } as any)}
+                    />
+                    <button onClick={() => setSelectedItemId('active')}>Select from the app</button>
+                </ThemeContextProvider>
+            );
+        };
+
+        render(<ControlledSidenav />);
+        await React.act(async () => {});
+
+        fireEvent.click(screen.getByRole('button', {name: 'Projects'}));
+        expect(getPanel('Projects')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', {name: 'Select from the app'}));
+        await React.act(async () => {});
+
+        expect(getPanel('Projects')).toBeInTheDocument();
+        expect(screen.getByRole('button', {name: 'Active'})).toHaveAttribute('aria-current', 'page');
+    }
+);
 
 // A press inside the second column moves the selection and closes the column at the same time. The
 // selection of that press must not reopen the column, so the press wins over the selection.
