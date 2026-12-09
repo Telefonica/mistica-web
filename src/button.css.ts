@@ -10,7 +10,6 @@ const minWidth = createVar();
 export const buttonVars = {minWidth};
 
 const colorTransitionTiming = '0.1s ease-in-out';
-const contentTransitionTiming = '0.3s cubic-bezier(0.77, 0, 0.175, 1)';
 
 export const buttonMinWidth = {
     default: '104px',
@@ -57,6 +56,8 @@ export const buttonPaddingBottom = {
 };
 
 const smallButtonHeight = `calc(${pxToRem(20)} + ${buttonPaddingTop.small} + ${buttonPaddingBottom.small} + ${borderSize} + ${borderSize})`;
+const minTouchableAreaHeight = '48px';
+const smallTouchableAreaExtraSpace = `max(0px, calc((${minTouchableAreaHeight} - ${smallButtonHeight}) / 2))`;
 
 const disabledStyle = {opacity: 0.5};
 
@@ -66,7 +67,7 @@ export const smallTouchableContainer = style({
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    height: smallButtonHeight,
+    minHeight: smallButtonHeight,
     overflow: 'visible',
     verticalAlign: 'bottom',
 });
@@ -86,7 +87,14 @@ export const smallTouchableArea = style([
         width: '100%',
         '@media': {
             [mq.touchableOnly]: {
-                minHeight: 48,
+                selectors: {
+                    [`${smallTouchableContainer} > &`]: {
+                        paddingTop: smallTouchableAreaExtraSpace,
+                        paddingBottom: smallTouchableAreaExtraSpace,
+                        marginTop: `calc(-1 * ${smallTouchableAreaExtraSpace})`,
+                        marginBottom: `calc(-1 * ${smallTouchableAreaExtraSpace})`,
+                    },
+                },
             },
         },
     },
@@ -126,41 +134,25 @@ const button = style([
 export const small = style({});
 export const smallLink = style({});
 
-export const loadingFiller = style([
-    sprinkles({
-        display: 'block',
-        height: 0,
-        overflow: 'hidden',
-    }),
-    {
-        opacity: 0,
-    },
-]);
+export const slideSwap = style({
+    width: '100%',
+    verticalAlign: 'top',
+});
 
 export const loadingContent = style([
     sprinkles({
-        display: 'inline-flex',
-        position: 'absolute',
-        top: 0,
-        bottom: 0,
+        display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
     }),
     {
-        left: buttonPaddingLeft.default,
-        right: buttonPaddingRight.default,
-        opacity: 0,
-        transform: 'translateY(2rem)',
-        transition: `opacity ${contentTransitionTiming}, transform ${contentTransitionTiming}`,
+        paddingLeft: buttonPaddingLeft.default,
+        paddingRight: buttonPaddingRight.default,
 
         selectors: {
             [`${small} &`]: {
-                left: buttonPaddingLeft.small,
-                right: buttonPaddingRight.small,
-            },
-            [`${isLoading} &`]: {
-                transform: 'translateY(0)',
-                opacity: 1,
+                paddingLeft: buttonPaddingLeft.small,
+                paddingRight: buttonPaddingRight.small,
             },
         },
     },
@@ -174,16 +166,10 @@ export const textContent = style([
     }),
     {
         padding: `${buttonPaddingTop.default} ${buttonPaddingRight.default} ${buttonPaddingBottom.default} ${buttonPaddingLeft.default}`, // height 48 in cozy density
-        opacity: 1,
-        transition: `opacity ${contentTransitionTiming}, transform ${contentTransitionTiming}`,
 
         selectors: {
             [`${small} &`]: {
                 padding: `${buttonPaddingTop.small} ${buttonPaddingRight.small} ${buttonPaddingBottom.small} ${buttonPaddingLeft.small}`, // height 32
-            },
-            [`${isLoading} &`]: {
-                transform: 'translateY(-2rem)',
-                opacity: 0,
             },
         },
     },
@@ -191,6 +177,25 @@ export const textContent = style([
 
 globalStyle(`${textContent} svg`, {
     display: 'block',
+});
+
+export const text = style({
+    display: '-webkit-box',
+    WebkitBoxOrient: 'vertical',
+    overflow: 'hidden',
+    lineHeight: 0,
+});
+
+const inlineChevronAdvance = `calc(${chevronMarginLeft} + 0.5em)`;
+
+export const textWithInlineChevron = style({
+    paddingRight: inlineChevronAdvance,
+});
+
+export const inlineChevron = style({
+    display: 'inline-block',
+    marginLeft: chevronMarginLeft,
+    marginRight: `calc(-1 * ${inlineChevronAdvance})`,
 });
 
 const interactiveStyles = ({active, hover = active}: {active: StyleRule; hover?: StyleRule}): StyleRule => ({

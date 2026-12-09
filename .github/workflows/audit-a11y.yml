@@ -12,6 +12,7 @@ concurrency:
 jobs:
     audit-a11y:
         runs-on: ubuntu-latest
+        container: telefonica/web-builder:chromium93.0.4577-node24-1.0.0
         steps:
             - uses: actions/checkout@v6
               with:

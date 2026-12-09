@@ -24,6 +24,7 @@ const config: StorybookConfig = {
         './theme-selector-addon/preset.ts',
         './platform-selector-addon/preset.ts',
         './density-addon/preset.ts',
+        './story-code-addon/preset.ts',
     ],
 
     framework: '@storybook/react-vite',

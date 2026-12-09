@@ -7,6 +7,7 @@ import {useForm} from './form-context';
 import {useTheme} from './hooks';
 import {VIVO_SKIN, VIVO_EVOLUTION_SKIN} from './skins/constants';
 import {flattenChildren} from './skins/utils';
+import SlideSwap from './slide-swap';
 import Spinner from './spinner';
 import {Text, Text3} from './text';
 import {useThemeVariant} from './theme-variant-context';
@@ -28,23 +29,65 @@ import type {
 import type {ExclusifyUnion} from './utils/utility-types';
 import type {Theme} from './theme';
 
-const ButtonTextRenderer = ({element, small}: {element: React.ReactNode; small?: boolean}) => {
+type TextAlign = 'left' | 'center';
+
+const ButtonLinkChevron = () => {
+    const {skinName} = useTheme();
+
+    // vivo skin has a different chevron
+    if (skinName === VIVO_SKIN || skinName === VIVO_EVOLUTION_SKIN) {
+        return (
+            <svg width="0.5em" height="0.5em" viewBox="0 0 8 8" fill="none">
+                <path
+                    d="M5.11111 3.68886L2.73534 1.30383C2.63671 1.21526 2.51339 1.1909 2.4052 1.20285C2.29952 1.21452 2.19613 1.26162 2.12144 1.33458C2.04957 1.40271 2.00869 1.50793 2.00126 1.60783C1.9934 1.71334 2.02104 1.83978 2.12131 1.93639L4.33333 4.07775L2.11406 6.20689L2.11057 6.21056L2.10821 6.21315L2.10381 6.21806C2.01525 6.31669 1.99089 6.44001 2.00284 6.5482C2.01451 6.65388 2.06161 6.75727 2.13456 6.83196C2.20269 6.90383 2.30792 6.94471 2.40782 6.95215C2.51332 6.96 2.63976 6.93237 2.73638 6.83209L5.11111 4.46664C5.32589 4.25186 5.32589 3.90364 5.11111 3.68886Z"
+                    fill="currentColor"
+                />
+            </svg>
+        );
+    }
+
+    return (
+        <svg width="0.5em" height="0.5em" viewBox="0 0 8 8">
+            <path
+                d="M6.32595 3.46071L3.03801 0.158595L3.03292 0.153747L3.032 0.152903L3.02931 0.150463L3.02848 0.149738L3.02248 0.144353C2.88533 0.021206 2.71386 -0.0126731 2.56343 0.00394249C2.41648 0.0201739 2.27272 0.0856702 2.16886 0.18711C2.06893 0.281844 2.01209 0.42816 2.00175 0.567065C1.99083 0.71377 2.02925 0.889583 2.16869 1.02392L5.24446 4.00145L2.15859 6.96199L2.15375 6.96708L2.1529 6.968L2.15046 6.97069L2.14974 6.97152L2.14435 6.97752C2.02121 7.11467 1.98733 7.28614 2.00394 7.43657C2.02017 7.58352 2.08567 7.72728 2.18711 7.83114C2.28184 7.93107 2.42816 7.98791 2.56706 7.99825C2.71377 8.00917 2.88958 7.97075 3.02392 7.83132L6.32595 4.5422V4.5422C6.6246 4.24355 6.6246 3.75935 6.32595 3.46071V3.46071Z"
+                fill="currentColor"
+            />
+        </svg>
+    );
+};
+
+const ButtonTextRenderer = ({
+    element,
+    small,
+    textAlign,
+    withChevron,
+}: {
+    element: React.ReactNode;
+    small?: boolean;
+    textAlign: TextAlign;
+    withChevron?: boolean;
+}) => {
     const {textPresets} = useTheme();
-    return small ? (
-        <Text
-            size={14}
-            lineHeight={20}
-            weight={textPresets.button.weight}
-            truncate={1}
-            color="inherit"
-            as="div"
+    return (
+        <div
+            className={classnames(styles.text, {[styles.textWithInlineChevron]: withChevron})}
+            style={{textAlign}}
         >
-            {element}
-        </Text>
-    ) : (
-        <Text3 weight={textPresets.button.weight} truncate={1} color="inherit" as="div">
-            {element}
-        </Text3>
+            {small ? (
+                <Text size={14} lineHeight={20} weight={textPresets.button.weight} color="inherit" as="span">
+                    {element}
+                </Text>
+            ) : (
+                <Text3 weight={textPresets.button.weight} color="inherit" as="span">
+                    {element}
+                </Text3>
+            )}
+            {withChevron && (
+                <span className={styles.inlineChevron}>
+                    <ButtonLinkChevron />
+                </span>
+            )}
+        </div>
     );
 };
 
@@ -52,19 +95,28 @@ const renderButtonElement = ({
     small,
     content,
     defaultIconSize,
+    textAlign,
+    withChevron,
 }: {
     small?: boolean;
     content: React.ReactNode;
     defaultIconSize: string;
+    textAlign: TextAlign;
+    withChevron?: boolean;
 }): React.ReactNode => {
     const childrenArr = flattenChildren(content);
     const length = childrenArr.length;
     const resultChildrenArr: Array<React.ReactNode> = [];
     let accText: Array<React.ReactNode> = [];
-    const flushAccText = () => {
+    const flushAccText = (withInlineChevron?: boolean) => {
         resultChildrenArr.push(
             <React.Fragment key={resultChildrenArr.length}>
-                <ButtonTextRenderer element={accText} small={small} />
+                <ButtonTextRenderer
+                    element={accText}
+                    small={small}
+                    textAlign={textAlign}
+                    withChevron={withInlineChevron}
+                />
             </React.Fragment>
         );
         accText = [];
@@ -102,36 +154,24 @@ const renderButtonElement = ({
         } else {
             accText.push(element);
             if (isLastChild) {
-                flushAccText();
+                flushAccText(withChevron);
             }
         }
     });
-    return resultChildrenArr;
-};
 
-const ButtonLinkChevron = () => {
-    const {skinName} = useTheme();
-
-    // vivo skin has a different chevron
-    if (skinName === VIVO_SKIN || skinName === VIVO_EVOLUTION_SKIN) {
-        return (
-            <svg width="0.5em" height="0.5em" viewBox="0 0 8 8" fill="none">
-                <path
-                    d="M5.11111 3.68886L2.73534 1.30383C2.63671 1.21526 2.51339 1.1909 2.4052 1.20285C2.29952 1.21452 2.19613 1.26162 2.12144 1.33458C2.04957 1.40271 2.00869 1.50793 2.00126 1.60783C1.9934 1.71334 2.02104 1.83978 2.12131 1.93639L4.33333 4.07775L2.11406 6.20689L2.11057 6.21056L2.10821 6.21315L2.10381 6.21806C2.01525 6.31669 1.99089 6.44001 2.00284 6.5482C2.01451 6.65388 2.06161 6.75727 2.13456 6.83196C2.20269 6.90383 2.30792 6.94471 2.40782 6.95215C2.51332 6.96 2.63976 6.93237 2.73638 6.83209L5.11111 4.46664C5.32589 4.25186 5.32589 3.90364 5.11111 3.68886Z"
-                    fill="currentColor"
-                />
-            </svg>
+    const lastChild = childrenArr[length - 1];
+    if (withChevron && (!length || React.isValidElement(lastChild))) {
+        resultChildrenArr.push(
+            <div
+                key={resultChildrenArr.length}
+                style={{display: 'flex', alignItems: 'center', marginLeft: styles.chevronMarginLeft}}
+            >
+                <ButtonLinkChevron />
+            </div>
         );
     }
 
-    return (
-        <svg width="0.5em" height="0.5em" viewBox="0 0 8 8">
-            <path
-                d="M6.32595 3.46071L3.03801 0.158595L3.03292 0.153747L3.032 0.152903L3.02931 0.150463L3.02848 0.149738L3.02248 0.144353C2.88533 0.021206 2.71386 -0.0126731 2.56343 0.00394249C2.41648 0.0201739 2.27272 0.0856702 2.16886 0.18711C2.06893 0.281844 2.01209 0.42816 2.00175 0.567065C1.99083 0.71377 2.02925 0.889583 2.16869 1.02392L5.24446 4.00145L2.15859 6.96199L2.15375 6.96708L2.1529 6.968L2.15046 6.97069L2.14974 6.97152L2.14435 6.97752C2.02121 7.11467 1.98733 7.28614 2.00394 7.43657C2.02017 7.58352 2.08567 7.72728 2.18711 7.83114C2.28184 7.93107 2.42816 7.98791 2.56706 7.99825C2.71377 8.00917 2.88958 7.97075 3.02392 7.83132L6.32595 4.5422V4.5422C6.6246 4.24355 6.6246 3.75935 6.32595 3.46071V3.46071Z"
-                fill="currentColor"
-            />
-        </svg>
-    );
+    return resultChildrenArr;
 };
 
 const renderButtonContent = ({
@@ -145,6 +185,7 @@ const renderButtonContent = ({
     EndIcon,
     withChevron,
     platformOverrides,
+    textAlign,
 }: {
     showSpinner: boolean;
     children: React.ReactNode;
@@ -156,6 +197,7 @@ const renderButtonContent = ({
     EndIcon?: (props: IconProps) => JSX.Element;
     withChevron?: boolean;
     platformOverrides: Theme['platformOverrides'];
+    textAlign: TextAlign;
 }): React.ReactNode => {
     const defaultIconSize = small ? styles.iconSize.small : styles.iconSize.default;
     const spinnerSizeRem = small ? styles.spinnerSize.small : styles.spinnerSize.default;
@@ -164,108 +206,83 @@ const renderButtonContent = ({
         small,
         content: children,
         defaultIconSize,
+        textAlign,
+        withChevron,
     });
 
-    const loadingButtonElement = renderButtonElement({
-        small,
-        content: loadingText,
-        defaultIconSize,
-    });
+    const textContent = (
+        <div className={styles.textContent}>
+            {StartIcon && (
+                <div
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        marginRight: styles.iconMargin,
+                    }}
+                    data-testid="startIcon"
+                >
+                    <StartIcon size={defaultIconSize} color="currentColor" />
+                </div>
+            )}
+            <div style={{display: 'flex', alignItems: 'baseline'}}>{buttonElement}</div>
+            {EndIcon && !withChevron && (
+                <div
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        marginLeft: styles.iconMargin,
+                    }}
+                    data-testid="endIcon"
+                >
+                    <EndIcon size={defaultIconSize} color="currentColor" />
+                </div>
+            )}
+        </div>
+    );
+
+    const loadingContent = (
+        <div className={styles.loadingContent}>
+            {shouldRenderSpinner ? (
+                <Spinner
+                    aria-hidden={!!loadingText}
+                    aria-live={getPlatform(platformOverrides) === 'android' ? 'polite' : 'off'} // Android screen readers don't announce spinner presence unless aria-live is set to polite
+                    color="currentcolor"
+                    delay="0s"
+                    size={spinnerSizeRem}
+                />
+            ) : (
+                <div
+                    style={{
+                        display: 'inline-block',
+                        width: spinnerSizeRem,
+                        height: spinnerSizeRem,
+                    }}
+                />
+            )}
+            {loadingText ? (
+                <Box paddingLeft={8} dataAttributes={{testid: 'loadingText'}}>
+                    {renderButtonElement({small, content: loadingText, defaultIconSize, textAlign})}
+                </Box>
+            ) : null}
+        </div>
+    );
 
     return (
-        <>
-            {/* text content */}
-            <div aria-hidden={showSpinner ? true : undefined} className={styles.textContent}>
-                {StartIcon && (
-                    <div
-                        style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            marginRight: styles.iconMargin,
-                        }}
-                        data-testid="startIcon"
-                    >
-                        <StartIcon size={defaultIconSize} color="currentColor" />
-                    </div>
-                )}
-                <div style={{display: 'flex', alignItems: 'baseline'}}>
-                    {buttonElement}
-                    {withChevron && (
-                        <div
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                marginLeft: styles.chevronMarginLeft,
-                            }}
-                        >
-                            <ButtonLinkChevron />
-                        </div>
-                    )}
-                </div>
-                {EndIcon && !withChevron && (
-                    <div
-                        style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            marginLeft: styles.iconMargin,
-                        }}
-                        data-testid="endIcon"
-                    >
-                        <EndIcon size={defaultIconSize} color="currentColor" />
-                    </div>
-                )}
-            </div>
-
-            {/* the following div won't be visible (see loadingFiller class), this is used to force the button width */}
-            <div
-                className={styles.loadingFiller}
-                aria-hidden
-                style={
-                    loadingText
-                        ? {
-                              paddingLeft: spinnerSizeRem,
-                              paddingRight: `calc(${styles.iconMargin} + ${small ? styles.buttonPaddingLeft.small : styles.buttonPaddingLeft.default} + ${small ? styles.buttonPaddingRight.small : styles.buttonPaddingRight.default})`,
-                          }
-                        : undefined
+        <SlideSwap
+            className={styles.slideSwap}
+            showSwappedContent={showSpinner}
+            announcements={{
+                swapped: loadingText,
+            }}
+            swappedContent={loadingContent}
+            onTransitionEnd={() => {
+                if (showSpinner !== shouldRenderSpinner) {
+                    setShouldRenderSpinner(showSpinner);
                 }
-            >
-                {loadingButtonElement}
-            </div>
-
-            {/* loading content */}
-            <div
-                aria-hidden={showSpinner ? undefined : true}
-                className={styles.loadingContent}
-                onTransitionEnd={() => {
-                    if (showSpinner !== shouldRenderSpinner) {
-                        setShouldRenderSpinner(showSpinner);
-                    }
-                }}
-            >
-                {shouldRenderSpinner ? (
-                    <Spinner
-                        aria-hidden={!!loadingText}
-                        aria-live={getPlatform(platformOverrides) === 'android' ? 'polite' : 'off'} // Android screen readers don't announce spinner presence unless aria-live is set to polite
-                        color="currentcolor"
-                        delay="0s"
-                        size={spinnerSizeRem}
-                    />
-                ) : (
-                    <div
-                        style={{
-                            display: 'inline-block',
-                            width: spinnerSizeRem,
-                            height: spinnerSizeRem,
-                        }}
-                    />
-                )}
-                {loadingText ? (
-                    <Box paddingLeft={8} dataAttributes={{testid: 'loadingText'}}>
-                        {loadingButtonElement}
-                    </Box>
-                ) : null}
-            </div>
-        </>
+            }}
+        >
+            {textContent}
+        </SlideSwap>
     );
 };
 
@@ -406,7 +423,10 @@ const BaseButton = React.forwardRef<
         }
     };
 
-    const minWidthProps = props.buttonType.startsWith('link') ? styles.linkMinWidth : styles.buttonMinWidth;
+    const isLink = props.buttonType.startsWith('link');
+    const textAlign: TextAlign = isLink ? 'left' : 'center';
+
+    const minWidthProps = isLink ? styles.linkMinWidth : styles.buttonMinWidth;
     const finalType =
         props.buttonType === 'linkDanger' && isDarkMode && variant === 'brand'
             ? 'linkDangerDark'
@@ -434,6 +454,7 @@ const BaseButton = React.forwardRef<
         EndIcon: props.EndIcon,
         withChevron: showChevron,
         platformOverrides,
+        textAlign,
     });
     const buttonStyle: React.CSSProperties = {
         ...applyCssVars({
