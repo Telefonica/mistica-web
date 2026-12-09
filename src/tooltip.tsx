@@ -446,7 +446,13 @@ export const BaseTooltip = ({
     const isPointerInteractionRef = React.useRef(false);
 
     React.useEffect(() => {
-        const handlePointerDown = () => (isPointerInteractionRef.current = true);
+        const handlePointerDown = (event: PointerEvent) => {
+            isPointerInteractionRef.current = true;
+
+            if (!isTouchable && event.target instanceof Node && targetRef.current?.contains(event.target)) {
+                setIsFocused(false);
+            }
+        };
         const handleKeyDown = (e: KeyboardEvent) => {
             isPointerInteractionRef.current = false;
 

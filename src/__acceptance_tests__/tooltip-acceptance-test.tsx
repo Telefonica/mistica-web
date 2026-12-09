@@ -398,6 +398,29 @@ test.describe('Tooltip focus and hover', () => {
         expect(await target.evaluate((element) => element === document.activeElement)).toBe(true);
     });
 
+    for (const {role, targetName, description, tabPresses} of [
+        {role: 'button', targetName: 'Target A', description: 'Description A', tabPresses: 1},
+        {role: 'textbox', targetName: 'Text target', description: 'Text description', tabPresses: 3},
+    ]) {
+        test(`Clicking the keyboard-focused ${targetName} releases its focus tooltip after the pointer leaves`, async () => {
+            const page = await openFocusStory();
+            const target = await screen.findByRole(role, {name: targetName});
+
+            for (let index = 0; index < tabPresses; index++) {
+                await page.keyboard.press('Tab');
+            }
+            await expect(target).toBeFocused();
+            await expectTooltipVisible(page, description);
+
+            await target.click();
+            await expectTooltipVisible(page, description);
+
+            await page.mouse.move(0, 0);
+            await expect(target).toBeFocused();
+            await expectTooltipHidden(page, description);
+        });
+    }
+
     test('A text input clicked with the mouse does not keep its tooltip open while typing', async () => {
         const page = await openFocusStory();
         const input = await screen.findByRole('textbox', {name: 'Text target'});
