@@ -7,8 +7,18 @@ Use this script to get latest changes from `mistica-icons` repository.
 
 ## Usage
 
+Requires Node.js 24 or newer.
+
 Execute:
 
 ```sh
 yarn start
+```
+
+## Tests
+
+From the repository root:
+
+```sh
+yarn test packages/import-mistica-icons/__tests__/deduplicate-icons-test.tsx
 ```

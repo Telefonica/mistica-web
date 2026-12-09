@@ -3,7 +3,7 @@ import {Box, ResponsiveLayout, Text} from '@telefonica/mistica';
 import {kebabCase, camelCase, upperFirst, sortBy} from 'lodash';
 import {iconKeywords, iconCategories} from '@telefonica/mistica-icons/keywords';
 
-import type {ThemeVariant} from '@telefonica/mistica';
+import type {IconProps, ThemeVariant} from '@telefonica/mistica';
 
 type Variant = React.ComponentProps<typeof ThemeVariant>['variant'];
 
@@ -22,9 +22,10 @@ const iconModules = import.meta.glob(
 
 // require all icons
 const misticaIcons = Object.entries(iconModules).map(([id, module]) => {
-    const component = (module as any).default;
-    component.componentName = fileNameToComponentName(id);
-    return component;
+    return {
+        component: (module as {default: React.ComponentType<IconProps>}).default,
+        componentName: fileNameToComponentName(id),
+    };
 });
 
 const availableCategories = ['All', ...new Set(sortBy(Object.values(iconCategories).flat()))];
@@ -152,9 +153,9 @@ export const Catalog: StoryComponent<Args> = ({
             {misticaIcons
                 .filter(({componentName}) => filterIcon(componentName))
                 .sort((a, b) => compareNames(a.componentName, b.componentName))
-                .map((Icon, index) => (
+                .map(({component: Icon, componentName}) => (
                     <div
-                        key={index}
+                        key={componentName}
                         style={{display: 'inline-block', verticalAlign: 'top', textAlign: 'center'}}
                     >
                         <div
@@ -177,7 +178,7 @@ export const Catalog: StoryComponent<Args> = ({
                             </div>
                             {names && (
                                 <Box paddingTop={8}>
-                                    <Text size={13}>{breakName(Icon.componentName)}</Text>
+                                    <Text size={13}>{breakName(componentName)}</Text>
                                 </Box>
                             )}
                         </div>

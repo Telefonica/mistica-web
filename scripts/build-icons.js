@@ -67,9 +67,6 @@ const buildIcons = () => {
 
     run(`yarn vite build --config packages/mistica-icons/vite.config.mjs`);
 
-    // the published package has no entry point, so the barrel of the repository leaves the output
-    fs.rmSync(path.join(DIST_ES, 'index.js'), {force: true});
-
     // transpile to es5 (see .swcrc targets and package.json browserslist), as in scripts/compile.js.
     // swc mirrors the path of its input, so both commands run inside the package folder.
     run(`${SWC} dist-es --out-dir dist-es`, PACKAGE_ROOT);
