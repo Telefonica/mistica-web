@@ -3,7 +3,8 @@
 
 React components library for Telefonica Design System ([Mística](https://github.com/Telefonica/mistica))
 
-![Node.js CI](https://github.com/Telefonica/mistica-web/workflows/Node.js%20CI/badge.svg)
+![CI](https://github.com/Telefonica/mistica-web/actions/workflows/ci.yml/badge.svg)
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Telefonica/mistica-web)
 
 ## Getting started
 
