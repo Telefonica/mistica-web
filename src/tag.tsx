@@ -134,7 +134,7 @@ const Tag = ({
             }}
         >
             {Icon && (
-                <Box paddingRight={4}>
+                <Box paddingRight={4} className={styles.iconContainer}>
                     <Icon color={textColor} size={pxToRem(16)} className={styles.icon} />
                 </Box>
             )}
@@ -144,7 +144,6 @@ const Tag = ({
                     size={small ? 12 : 14}
                     lineHeight={small ? 16 : 20}
                     weight={textPresets.indicator.weight}
-                    truncate
                 >
                     {children}
                 </Text>

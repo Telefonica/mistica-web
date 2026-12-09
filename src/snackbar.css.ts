@@ -160,6 +160,7 @@ const hoverStyles = {
 export const button = style([
     {
         flexShrink: 0,
+        maxWidth: '100%',
         marginTop: -6,
         marginLeft: 16,
         marginBottom: -6,

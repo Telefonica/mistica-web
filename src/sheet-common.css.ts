@@ -2,6 +2,7 @@ import {createVar, keyframes, style} from '@vanilla-extract/css';
 import * as mq from './media-queries.css';
 import {vars as skinVars} from './skins/skin-contract.css';
 import {sprinkles} from './sprinkles.css';
+import {iconContainerSize} from './icon-button.css';
 
 const insideSheetDialog = createVar();
 export const vars = {insideSheetDialog};
@@ -222,6 +223,7 @@ export const dismissButton = style([
 ]);
 
 export const stickyTitle = style([
+    {flexShrink: 0},
     sprinkles({
         position: 'sticky',
         top: 0,
@@ -233,6 +235,7 @@ export const stickyTitle = style([
 ]);
 
 export const stickyButtons = style([
+    {flexShrink: 0},
     sprinkles({
         position: 'sticky',
         bottom: 0,
@@ -252,3 +255,16 @@ export const bodyContent = style({
         },
     },
 });
+
+const titleDismissButtonGap = 8;
+
+export const title = style({
+    marginRight: `calc(${iconContainerSize.small} + ${titleDismissButtonGap}px)`,
+    '@media': {
+        [mq.desktopOrBigger]: {
+            marginRight: `calc(${iconContainerSize.default} + ${titleDismissButtonGap}px)`,
+        },
+    },
+});
+
+export const scrollingTitle = style({position: 'relative'});

@@ -3,11 +3,14 @@ import * as mq from './media-queries.css';
 import {vars} from './skins/skin-contract.css';
 import {sprinkles} from './sprinkles.css';
 
-export const chipWrapper = sprinkles({
-    display: 'inline-flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-});
+export const chipWrapper = style([
+    {maxWidth: '100%', minWidth: 0},
+    sprinkles({
+        display: 'inline-flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+    }),
+]);
 
 export const wrappedContent = sprinkles({
     display: 'flex',
@@ -59,12 +62,18 @@ const containerBase = style([
     {
         borderRadius: vars.borderRadii.chip,
         verticalAlign: 'middle',
+        maxWidth: '100%',
+        boxSizing: 'border-box',
+        paddingTop: 4,
+        paddingBottom: 4,
         cursor: 'default',
         borderColor: vars.colors.control,
     },
 ]);
 
 export const containerSmall = style({
+    paddingTop: 2,
+    paddingBottom: 2,
     minHeight: 32,
     minWidth: 56,
 });
@@ -172,21 +181,21 @@ export const interactiveChipOverlay = style([
 
 export const icon = style([
     sprinkles({paddingRight: 4}),
-    {color: vars.colors.neutralMedium, paddingRight: 4, display: 'flex'},
+    {color: vars.colors.neutralMedium, paddingRight: 4, display: 'flex', flexShrink: 0},
 ]);
 export const iconNavigation = style([
     sprinkles({paddingRight: 4}),
-    {color: vars.colors.textPrimaryBrand, paddingRight: 4},
+    {color: vars.colors.textPrimaryBrand, paddingRight: 4, flexShrink: 0},
 ]);
 
 export const iconNavigationOverBrand = style([
     sprinkles({paddingRight: 4}),
-    {color: vars.colors.controlActivated, paddingRight: 4},
+    {color: vars.colors.controlActivated, paddingRight: 4, flexShrink: 0},
 ]);
 
 export const iconActive = style([
     sprinkles({paddingRight: 4}),
-    {color: vars.colors.controlActivated, paddingRight: 4, display: 'flex'},
+    {color: vars.colors.controlActivated, paddingRight: 4, display: 'flex', flexShrink: 0},
 ]);
 
 export const leftPadding = styleVariants({
@@ -202,3 +211,5 @@ export const rightPadding = styleVariants({
     withIcon: [sprinkles({paddingRight: 16})],
     withIconSmall: [sprinkles({paddingRight: 8})],
 });
+
+export const label = style({minWidth: 0});
