@@ -16,6 +16,11 @@ React component library for Telefonica's Design System.
 
 **Conventions**: `type` over `interface`, `export type` for types, `'use client';` for client components
 
+**Readability**:
+
+- Keep vertical rhythm: use blank lines to separate logical steps, especially after guard clauses and before
+  derived values or state updates. Keep closely related statements together and follow the surrounding style.
+
 **Components**:
 
 - If you create a new component always create a snippet for playroom.

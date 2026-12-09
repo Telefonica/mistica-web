@@ -8,13 +8,17 @@ import AdvancedDataCard from '../community/advanced-data-card';
 import {NakedCard} from '../card-naked';
 import Checkbox from '../checkbox';
 import Switch from '../switch-component';
-import {RadioGroup} from '../radio-button';
+import RadioButton, {RadioGroup} from '../radio-button';
 import ThemeContextProvider from '../theme-context-provider';
 import {ButtonPrimary} from '../button';
 import {makeTheme} from './test-utils';
 
 const renderWithTheme = (children: React.ReactNode) =>
     render(<ThemeContextProvider theme={makeTheme()}>{children}</ThemeContextProvider>);
+
+const getAncestors = (element: HTMLElement): Array<HTMLElement> =>
+    // eslint-disable-next-line testing-library/no-node-access
+    element.parentElement ? [element.parentElement, ...getAncestors(element.parentElement)] : [];
 
 const AdvancedSelectionCard = ({
     slot,
@@ -170,6 +174,35 @@ describe.each(selectionCards)('explicit card selection (%#)', (Card) => {
         await userEvent.click(screen.getByRole('checkbox', {name: 'Custom option'}));
         expect(screen.getByRole('checkbox', {name: 'Custom option'})).toHaveAttribute('aria-checked', 'true');
     });
+});
+
+test('AdvancedDataCard radio controls in slots stay independent of the card surface', async () => {
+    renderWithTheme(
+        <RadioGroup name="slot-options">
+            <AdvancedSelectionCard
+                title="First card"
+                slot={<RadioButton value="first">First option</RadioButton>}
+            />
+            <AdvancedSelectionCard
+                title="Second card"
+                slot={<RadioButton value="second">Second option</RadioButton>}
+            />
+        </RadioGroup>
+    );
+    const first = screen.getByRole('radio', {name: 'First option'});
+    const second = screen.getByRole('radio', {name: 'Second option'});
+
+    // A negative stacking level on a slot ancestor can put the control behind the card surface.
+    const elementsBehindTheCard = [first, ...getAncestors(first)].filter((element) =>
+        getComputedStyle(element).zIndex.startsWith('-')
+    );
+    expect(elementsBehindTheCard).toEqual([]);
+
+    await userEvent.click(screen.getByText('First card'));
+    expect(first).toHaveAttribute('aria-checked', 'false');
+    await userEvent.click(first);
+    expect(first).toHaveAttribute('aria-checked', 'true');
+    expect(second).toHaveAttribute('aria-checked', 'false');
 });
 
 test('advanced card custom actions remain independent', async () => {

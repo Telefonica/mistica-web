@@ -1,0 +1,47 @@
+# Adapted from Matteo's accessibility audit PoC (#1836).
+# Keep the image and Playwright version aligned with package.json and .github/workflows/ci.yml.
+services:
+    playwright:
+        image: mcr.microsoft.com/playwright:v1.64.1-noble
+        platform: linux/amd64
+        init: true
+        environment:
+            LANG: es_ES.UTF-8
+            LANGUAGE: es_ES:es
+        # Forward the existing CI launch options, including Chromium's font rendering flags.
+        command: npx -y playwright@1.64.1 run-server --port 3000 --host 0.0.0.0 --unsafe
+        ports:
+            - '127.0.0.1:3000:3000'
+        healthcheck:
+            test:
+                - CMD
+                - node
+                - -e
+                - "require('net').connect(3000).on('connect', () => process.exit(0)).on('error', () => process.exit(1))"
+            interval: 2s
+            retries: 60
+        shm_size: 1gb
+
+    browser-tests:
+        profiles: [tests]
+        image: mcr.microsoft.com/playwright:v1.64.1-noble
+        platform: linux/amd64
+        init: true
+        ipc: host
+        working_dir: /app
+        environment:
+            CI: 'true'
+            HOME: /tmp
+            LANG: es_ES.UTF-8
+            LANGUAGE: es_ES:es
+            PLAYWRIGHT_HTML_OPEN: never
+            PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright-html
+            PLAYWRIGHT_JSON_OUTPUT_FILE: reports/playwright-results.json
+        volumes:
+            - .:/app
+        # Run the test runner and static Storybook in Linux too, matching CI's capture path.
+        entrypoint:
+            - node
+            - .yarn/releases/yarn-3.6.1.cjs
+            - test-acceptance
+            - --reporter=list,html,json

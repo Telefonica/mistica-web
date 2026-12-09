@@ -1,3 +1,4 @@
+import fs from 'fs';
 import path from 'path';
 import {fileURLToPath} from 'url';
 import {defineConfig} from 'vite';
@@ -50,9 +51,11 @@ export default defineConfig({
         outDir: path.join(dirname, 'dist-es'),
         emptyOutDir: true,
         lib: {
-            // the barrel of the repository reaches every icon, and scripts/build-icons.js removes it
-            // from the output afterward, because the published package has no entry point
-            entry: [path.join(GENERATED, 'index.tsx')],
+            // Every module is an entry so Rollup retains reexport-only weight variants too.
+            entry: fs
+                .readdirSync(GENERATED)
+                .filter((filename) => filename.endsWith('.tsx') && filename !== 'index.tsx')
+                .map((filename) => path.join(GENERATED, filename)),
             formats: ['es'],
             fileName: (_, entryName) => `${entryName}.js`,
         },
