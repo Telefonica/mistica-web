@@ -568,6 +568,7 @@ export const BaseTooltip = ({
                     }
                 }}
                 onBlur={handleBlur}
+                // todo https://github.com/Telefonica/mistica-web/issues/1867 fix the a11y behavior
                 aria-describedby={tooltipId}
             >
                 {target}
