@@ -12,8 +12,9 @@ import IconCalendarRegular from '@telefonica/mistica-icons/icon-calendar-regular
 import Datetime from 'react-datetime';
 import Overlay from './overlay';
 import {DEFAULT_WIDTH} from './text-field-components.css';
-import {cancelEvent, createChangeEvent} from './utils/dom';
-import {useElementDimensions, useTheme} from './hooks';
+import {cancelEvent, createChangeEvent, listenResize} from './utils/dom';
+import {isServerSide} from './utils/environment';
+import {useIsomorphicLayoutEffect, useTheme} from './hooks';
 import IconCloseRegular from '@telefonica/mistica-icons/icon-close-regular';
 import * as styles from './date-time-picker.css';
 import {vars} from './skins/skin-contract.css';
@@ -63,7 +64,35 @@ const DateTimePicker = ({
         t,
     } = useTheme();
     const fieldRef = React.useRef<HTMLInputElement | null>(null);
-    const {height: pickerContainerHeight, ref: pickerContainerRef} = useElementDimensions();
+    const [pickerContent, setPickerContent] = React.useState<HTMLDivElement | null>(null);
+    const [pickerDimensions, setPickerDimensions] = React.useState(() => ({
+        height: 0,
+        viewportWidth: isServerSide() ? 0 : document.documentElement.clientWidth,
+        viewportHeight: isServerSide() ? 0 : document.documentElement.clientHeight,
+    }));
+
+    useIsomorphicLayoutEffect(() => {
+        if (!pickerContent) {
+            return;
+        }
+
+        const updateDimensions = () => {
+            setPickerDimensions({
+                height: pickerContent.getBoundingClientRect().height,
+                viewportWidth: document.documentElement.clientWidth,
+                viewportHeight: document.documentElement.clientHeight,
+            });
+        };
+
+        updateDimensions();
+        const stopListening = listenResize(pickerContent, updateDimensions);
+        window.addEventListener('resize', updateDimensions);
+
+        return () => {
+            stopListening();
+            window.removeEventListener('resize', updateDimensions);
+        };
+    }, [pickerContent]);
 
     const setShowPicker = (show: boolean) => {
         if (!rest.disabled) {
@@ -73,18 +102,23 @@ const DateTimePicker = ({
 
     const getPickerContainerStyles = (): React.CSSProperties => {
         const {top = 0, bottom = 0, left = 0} = fieldRef.current?.getBoundingClientRect() || {};
-        // picker has different heights for month, year or day selectors
-        // this hardcoded value is the date selector height + a little threshold
-        const maxPickerHeight = 260;
-        const openToBottom = maxPickerHeight + bottom < window.innerHeight;
+        const {height: pickerHeight, viewportWidth, viewportHeight} = pickerDimensions;
+        const openToBottom = bottom + pickerHeight <= viewportHeight;
+        const preferredTop = openToBottom ? bottom : top - pickerHeight;
+        const pickerTop = Math.max(0, Math.min(preferredTop, viewportHeight - pickerHeight));
+        const pickerWidth = Math.min(DEFAULT_WIDTH, viewportWidth);
+        const pickerLeft = Math.max(0, Math.min(left, viewportWidth - pickerWidth));
 
         return {
-            width: DEFAULT_WIDTH,
-            top: openToBottom ? bottom : top - pickerContainerHeight,
-            left,
+            width: pickerWidth,
+            top: pickerTop,
+            left: pickerLeft,
             position: 'absolute',
             borderRadius: vars.borderRadii.input,
-            overflow: 'hidden',
+            maxHeight: viewportHeight,
+            overflowX: 'hidden',
+            overflowY: 'auto',
+            visibility: pickerHeight > 0 ? 'visible' : 'hidden',
             boxShadow:
                 '0px 5px 5px -3px rgba(0,0,0,0.2), 0px 8px 10px 1px rgba(0,0,0,0.14), 0px 3px 14px 2px rgba(0,0,0,0.12)',
         };
@@ -164,21 +198,19 @@ const DateTimePicker = ({
                     disableScroll
                     style={{zIndex: 999}}
                 >
-                    <div
-                        ref={pickerContainerRef}
-                        style={getPickerContainerStyles()}
-                        className={styles.reactDatePicker}
-                    >
-                        <Datetime
-                            initialViewMode={mode === 'year-month' ? 'months' : undefined}
-                            dateFormat={mode === 'year-month' ? 'YYYY-MM' : undefined}
-                            timeFormat={withTime ? 'HH:mm' : false}
-                            initialValue={getValue()}
-                            locale={getLocaleForMoment(locale)}
-                            input={false}
-                            onChange={setValue}
-                            isValidDate={isValidDate}
-                        />
+                    <div style={getPickerContainerStyles()} className={styles.reactDatePicker}>
+                        <div ref={setPickerContent}>
+                            <Datetime
+                                initialViewMode={mode === 'year-month' ? 'months' : undefined}
+                                dateFormat={mode === 'year-month' ? 'YYYY-MM' : undefined}
+                                timeFormat={withTime ? 'HH:mm' : false}
+                                initialValue={getValue()}
+                                locale={getLocaleForMoment(locale)}
+                                input={false}
+                                onChange={setValue}
+                                isValidDate={isValidDate}
+                            />
+                        </div>
                     </div>
                 </Overlay>
             )}
