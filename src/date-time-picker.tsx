@@ -184,7 +184,10 @@ const DateTimePicker = ({
                     fieldRef.current = e;
                 }}
                 readOnly
-                onKeyDown={() => setShowPicker(true)}
+                onKeyDown={() => {
+                    // todo https://github.com/Telefonica/mistica-web/issues/1870 Close on Escape and restore focus to the field.
+                    setShowPicker(true);
+                }}
                 onClick={() => {
                     setShowPicker(true);
                 }}
