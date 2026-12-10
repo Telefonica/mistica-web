@@ -5,53 +5,57 @@ const LONG_TEXT = 'A long label that must remain fully readable even when the av
 const DEFAULT_ROOT_FONT_SIZE = 16;
 const DOUBLE_ROOT_FONT_SIZE = DEFAULT_ROOT_FONT_SIZE * 2;
 
-for (const {titleLength, titleText, expectedPosition} of [
-    {titleLength: 'short', titleText: 'Sheet title', expectedPosition: 'sticky'},
-    {titleLength: 'overflowing', titleText: `${LONG_TEXT} ${LONG_TEXT}`, expectedPosition: 'relative'},
-]) {
-    test(`Sheet ${titleLength} title stays ${expectedPosition} at 200%`, async () => {
-        await openStoryPage({
-            id: 'private-sheet-text-wrapping--default',
-            device: 'MOBILE_IOS_SMALL',
-            args: {title: titleText},
-        });
-        await setRootFontSize(DOUBLE_ROOT_FONT_SIZE);
-        await (await screen.findByRole('button', {name: 'Open sheet'})).click();
-
-        const title = await screen.findByRole('heading', {name: titleText});
-        const action = await screen.findByRole('button', {name: 'Continue'});
-        const footerTop = await action.evaluate((element) => element.getBoundingClientRect().top);
-        const titleBottom = await title.evaluate((element) => element.getBoundingClientRect().bottom);
-
-        if (expectedPosition === 'relative') {
-            expect(titleBottom).toBeGreaterThan(footerTop);
-
-            const dialog = await screen.findByRole('dialog');
-            await dialog.evaluate((element, distance) => {
-                element.scrollTop += distance;
-            }, titleBottom - footerTop);
-
-            await waitFor(async () => {
-                const visibleTitleBottom = await title.evaluate(
-                    (element) => element.getBoundingClientRect().bottom
-                );
-                expect(visibleTitleBottom).toBeLessThanOrEqual(footerTop);
-                expect(visibleTitleBottom).toBeGreaterThan(0);
-            });
-        } else {
-            const initialTop = await title.evaluate((element) => element.getBoundingClientRect().top);
-            const dialog = await screen.findByRole('dialog');
-            await dialog.evaluate((element) => {
-                element.scrollTop = element.clientHeight;
-            });
-
-            const scrolledTop = await title.evaluate((element) => element.getBoundingClientRect().top);
-            expect(scrolledTop).toBeCloseTo(initialTop);
-        }
-
-        await action.click();
+test('Sheet short title stays sticky at 200%', async () => {
+    const titleText = 'Sheet title';
+    await openStoryPage({
+        id: 'private-sheet-text-wrapping--default',
+        device: 'MOBILE_IOS_SMALL',
+        args: {title: titleText},
     });
-}
+    await setRootFontSize(DOUBLE_ROOT_FONT_SIZE);
+    await (await screen.findByRole('button', {name: 'Open sheet'})).click();
+
+    const title = await screen.findByRole('heading', {name: titleText});
+    const initialTop = await title.evaluate((element) => element.getBoundingClientRect().top);
+    const dialog = await screen.findByRole('dialog');
+    await dialog.evaluate((element) => {
+        element.scrollTop = element.clientHeight;
+    });
+
+    const scrolledTop = await title.evaluate((element) => element.getBoundingClientRect().top);
+    expect(scrolledTop).toBeCloseTo(initialTop);
+    await (await screen.findByRole('button', {name: 'Continue'})).click();
+});
+
+test('Sheet overflowing title scrolls above the footer at 200%', async () => {
+    const titleText = `${LONG_TEXT} ${LONG_TEXT}`;
+    await openStoryPage({
+        id: 'private-sheet-text-wrapping--default',
+        device: 'MOBILE_IOS_SMALL',
+        args: {title: titleText},
+    });
+    await setRootFontSize(DOUBLE_ROOT_FONT_SIZE);
+    await (await screen.findByRole('button', {name: 'Open sheet'})).click();
+
+    const title = await screen.findByRole('heading', {name: titleText});
+    const action = await screen.findByRole('button', {name: 'Continue'});
+    const footerTop = await action.evaluate((element) => element.getBoundingClientRect().top);
+    const titleBottom = await title.evaluate((element) => element.getBoundingClientRect().bottom);
+    expect(titleBottom).toBeGreaterThan(footerTop);
+
+    const dialog = await screen.findByRole('dialog');
+    await dialog.evaluate((element, distance) => {
+        element.scrollTop += distance;
+    }, titleBottom - footerTop);
+
+    await waitFor(async () => {
+        const visibleTitleBottom = await title.evaluate((element) => element.getBoundingClientRect().bottom);
+        expect(visibleTitleBottom).toBeLessThanOrEqual(footerTop);
+        expect(visibleTitleBottom).toBeGreaterThan(0);
+    });
+
+    await action.click();
+});
 
 test('Sheet releases a multiline title before it crowds out the body', async () => {
     const titleText = 'A medium title on several lines';
@@ -108,41 +112,53 @@ test('Snackbar keeps its long action usable at 200%', async () => {
     await action.click();
 });
 
-for (const mode of ['closable', 'navigable'] as const) {
-    test(`Chip remains usable with a long label at 200% in ${mode} mode`, async () => {
-        const page = await openStoryPage({
-            id: mode === 'navigable' ? 'components-chip--navigable-chip' : 'components-chip--default',
-            device: 'MOBILE_IOS_SMALL',
-            args: {
-                label: LONG_TEXT,
-                icon: true,
-                closable: mode === 'closable',
-            },
-        });
-        await setRootFontSize(DOUBLE_ROOT_FONT_SIZE);
-        const label = await screen.findByText(LONG_TEXT);
-        const labelRight = await label.evaluate((element) => {
-            const bounds = element.getBoundingClientRect();
-            return {right: bounds.right, viewportWidth: document.documentElement.clientWidth};
-        });
-        expect(labelRight.right).toBeLessThanOrEqual(labelRight.viewportWidth);
-
-        if (mode === 'closable') {
-            const closeButton = await screen.findByRole('button');
-            const closeLeft = await closeButton.evaluate((element) => element.getBoundingClientRect().left);
-            expect(closeLeft).toBeGreaterThanOrEqual(labelRight.right);
-            page.once('dialog', (dialog) => dialog.dismiss());
-            await closeButton.click();
-        } else {
-            await expect(await screen.findByRole('link', {name: LONG_TEXT})).toHaveAttribute(
-                'href',
-                'https://example.com'
-            );
-        }
+test('Closable Chip remains usable with a long label at 200%', async () => {
+    const page = await openStoryPage({
+        id: 'components-chip--default',
+        device: 'MOBILE_IOS_SMALL',
+        args: {label: LONG_TEXT, icon: true, closable: true},
     });
-}
+    await setRootFontSize(DOUBLE_ROOT_FONT_SIZE);
 
-for (const selection of ['single', 'multiple'] as const) {
+    const label = await screen.findByText(LONG_TEXT);
+    const labelBounds = await label.evaluate((element) => ({
+        right: element.getBoundingClientRect().right,
+        viewportWidth: document.documentElement.clientWidth,
+    }));
+    expect(labelBounds.right).toBeLessThanOrEqual(labelBounds.viewportWidth);
+
+    const closeButton = await screen.findByRole('button');
+    const closeLeft = await closeButton.evaluate((element) => element.getBoundingClientRect().left);
+    expect(closeLeft).toBeGreaterThanOrEqual(labelBounds.right);
+    page.once('dialog', (dialog) => dialog.dismiss());
+    await closeButton.click();
+});
+
+test('Navigable Chip retains its link with a long label at 200%', async () => {
+    await openStoryPage({
+        id: 'components-chip--navigable-chip',
+        device: 'MOBILE_IOS_SMALL',
+        args: {label: LONG_TEXT, icon: true},
+    });
+    await setRootFontSize(DOUBLE_ROOT_FONT_SIZE);
+
+    const label = await screen.findByText(LONG_TEXT);
+    const labelBounds = await label.evaluate((element) => ({
+        right: element.getBoundingClientRect().right,
+        viewportWidth: document.documentElement.clientWidth,
+    }));
+    expect(labelBounds.right).toBeLessThanOrEqual(labelBounds.viewportWidth);
+
+    await expect(await screen.findByRole('link', {name: LONG_TEXT})).toHaveAttribute(
+        'href',
+        'https://example.com'
+    );
+});
+
+for (const {selection, role} of [
+    {selection: 'single', role: 'radio'},
+    {selection: 'multiple', role: 'checkbox'},
+] as const) {
     test(`Chip supports ${selection} selection with long labels at 200%`, async () => {
         await openStoryPage({
             id: `components-chip--${selection}-selection`,
@@ -151,7 +167,7 @@ for (const selection of ['single', 'multiple'] as const) {
         });
         await setRootFontSize(DOUBLE_ROOT_FONT_SIZE);
 
-        const option = await screen.findByRole(selection === 'single' ? 'radio' : 'checkbox', {
+        const option = await screen.findByRole(role, {
             name: `${LONG_TEXT} 2`,
         });
         await option.click();
