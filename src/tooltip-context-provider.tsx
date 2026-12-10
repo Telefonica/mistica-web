@@ -5,9 +5,11 @@ type TooltipState = {
     openTooltipId: string | null;
 };
 
+export type TooltipSource = 'hover' | 'focus';
+
 type TooltipSetter = {
-    openTooltip: (tooltipId: string) => void;
-    closeTooltip: (tooltipId: string) => void;
+    openTooltip: (tooltipId: string, source: TooltipSource) => void;
+    closeTooltip: (tooltipId: string, source: TooltipSource) => void;
 };
 
 const TooltipStateContext = React.createContext<TooltipState>({openTooltipId: null});
@@ -28,19 +30,37 @@ const TooltipContextProvider = ({children}: {children: React.ReactNode}): JSX.El
      * reactive (i.e. trigger a re-render in each tooltip instance so that they can be opened/hidden accordingly).
      */
     const [openTooltipId, setOpenTooltipId] = React.useState<string | null>(null);
-    const openRef = React.useRef<string | null>(null);
+    const interactionsRef = React.useRef<Array<{tooltipId: string; source: TooltipSource}>>([]);
 
-    const openTooltip = React.useCallback((tooltipId: string) => {
-        openRef.current = tooltipId;
-        setOpenTooltipId(tooltipId);
+    /**
+     * The most recent interaction takes priority. When it ends, the previous interaction (if still active)
+     * determines which tooltip is shown.
+     */
+    const update = React.useCallback(() => {
+        const latestInteraction = interactionsRef.current[interactionsRef.current.length - 1];
+        setOpenTooltipId(latestInteraction?.tooltipId ?? null);
     }, []);
 
-    const closeTooltip = React.useCallback((tooltipId: string) => {
-        if (openRef.current === tooltipId) {
-            openRef.current = null;
-            setOpenTooltipId(null);
-        }
-    }, []);
+    const openTooltip = React.useCallback(
+        (tooltipId: string, source: TooltipSource) => {
+            interactionsRef.current = [
+                ...interactionsRef.current.filter((interaction) => interaction.source !== source),
+                {tooltipId, source},
+            ];
+            update();
+        },
+        [update]
+    );
+
+    const closeTooltip = React.useCallback(
+        (tooltipId: string, source: TooltipSource) => {
+            interactionsRef.current = interactionsRef.current.filter(
+                (interaction) => interaction.tooltipId !== tooltipId || interaction.source !== source
+            );
+            update();
+        },
+        [update]
+    );
 
     return (
         <TooltipStateContext.Provider value={{openTooltipId}}>

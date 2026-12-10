@@ -1,7 +1,9 @@
 import * as React from 'react';
 import {
     Align,
+    Box,
     ButtonPrimary,
+    ButtonSecondary,
     Popover,
     Stack,
     Text3,
@@ -248,3 +250,38 @@ GrowingContent.argTypes = {
     component: {options: ['Tooltip', 'Popover'], control: {type: 'select'}},
     open: {control: {type: 'boolean'}},
 };
+
+export const TouchFocus: StoryComponent = () => (
+    <div style={{padding: 32}}>
+        <Stack space={64}>
+            <Tooltip
+                target={<input aria-label="Text target" />}
+                description="Input help"
+                slot={<ButtonPrimary onPress={() => {}}>Tooltip action</ButtonPrimary>}
+                position="bottom"
+                delay={false}
+            />
+            <ButtonPrimary onPress={() => {}}>Next control</ButtonPrimary>
+        </Stack>
+    </div>
+);
+
+export const PlainTouchFocus: StoryComponent = () => (
+    <Box padding={32}>
+        <Stack space={64}>
+            <Tooltip
+                target={
+                    <input
+                        aria-label="Campo de prueba"
+                        placeholder="Haz clic o entra con Tab"
+                        style={{width: 240, height: 48, padding: 8}}
+                    />
+                }
+                description="Ayuda del campo"
+                position="bottom"
+                delay={false}
+            />
+            <ButtonSecondary onPress={() => {}}>Siguiente</ButtonSecondary>
+        </Stack>
+    </Box>
+);
