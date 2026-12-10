@@ -12,10 +12,10 @@ alwaysApply: false
 
 Load component specifications in order of precedence:
 
-1. **GitHub issue ticket** — requirements and context
-2. **Markdown specifications** — design team specs extracted from Figma; **overrides Figma** if conflicts
-   exist
-3. **Figma design** — original design file; can be superseded by markdown specs. For measurements, trust the
+1. **The user's prompt** — any other source or decision that the user gives for the task (a link, a file, a
+   note); it overrides the sources below
+2. **GitHub issue ticket** — requirements, scope, and context
+3. **Figma design** — the design file, usually linked from the issue. For measurements, trust the
    dimension-annotated images ("cotas", or images under "anatomy" with red labels measuring things), not the
    raw values a Figma MCP tool reports (see [Figma MCP usage](#figma-mcp-usage))
 
@@ -43,13 +43,16 @@ When component work is detected:
 
    - "Which component are you working on?"
    - "What's the GitHub issue number? (e.g., #1592)"
+   - "What's the Figma link?" — only if the issue has none
    - Or provide component name directly
 
-3. **Auto-fetch in parallel:**
+3. **Auto-fetch:**
 
-   - `gh issue view {issue} --json body --jq '.body'` → extract requirements and resource links
-   - `curl -s https://raw.githubusercontent.com/Telefonica/mistica-design/aweell-generate-figma-specs/specs/{name}.md`
-     → fetch full spec
+   - `gh issue view {issue} --json body --jq '.body'` → extract requirements and resource links, such as the
+     Figma link
+   - Figma design → read the frames that the issue or the prompt links (see
+     [Figma MCP usage](#figma-mcp-usage))
+   - Any other source that the prompt gives → read it
 
 4. **Extract and consolidate** key sections:
 
@@ -62,15 +65,15 @@ When component work is detected:
 
 5. **Present consolidated summary** with precedence notes:
 
-   - Highlight conflicts between sources (markdown takes precedence)
-   - Link to all three sources
+   - Highlight conflicts between sources (see [Specification Precedence](#specification-precedence))
+   - Link to every source
    - Extract actionable requirements
 
 6. **Save the spec** — When Claude Code memory is available, save it there as the primary store. Always also
    write `.component-specs/{name}.md` in the working tree, so tools without memory keep a usable fallback:
    - GitHub Issue link
-   - Specs Markdown link
    - Figma Design link
+   - Links to other sources from the prompt, if any
    - Key requirements
    - Design decisions
    - Development notes
@@ -87,8 +90,8 @@ fallback. For this skill the two stores are:
    Copilot, Cursor, …). The path is repo-relative, so any assistant reads and writes it with a normal file
    operation.
 
-The canonical sources stay the GitHub issue, the specs markdown, and Figma; both stores only cache the
-consolidation on your machine.
+The canonical sources stay the GitHub issue, Figma, and any source that the user gives; both stores only cache
+the consolidation on your machine.
 
 ## Spec File Format
 
@@ -100,11 +103,11 @@ metadata:
   type: project
 ---
 
-**GitHub Issue**: [#{issue}](url) **Specs**: [specs/{name}.md](url) **Figma**: [Design](url)
+**GitHub Issue**: [#{issue}](url) **Figma**: [Design](url) **Other sources**: [{source}](url)
 
 ## Requirements
 
-[From issue and specs]
+[From the issue and the prompt]
 
 ## Anatomy
 
@@ -131,16 +134,16 @@ metadata:
 
 If conflicts exist between sources:
 
-1. **Markdown specs** take precedence (design team canonical source)
-2. **GitHub issue** provides context and requirements
-3. **Figma design** is reference (can be superseded)
+1. **The user's prompt** takes precedence (a decision for this task)
+2. **GitHub issue** provides the requirements and the scope
+3. **Figma design** provides the visual design and the measurements
 
 Always note conflicts when found.
 
 ## Figma MCP usage
 
-Call a Figma MCP tool only when the markdown spec and the GitHub issue do not answer the question — each call
-has a real cost. Reduce the number of calls; do not skip Figma entirely.
+Figma is the only design source, so read it for every component. Each call has a real cost: read the frames
+that the issue or the prompt links first, and fetch more only when a question stays open.
 
 For **measurements**, do not trust the raw values that a Figma MCP tool returns (`get_design_context`,
 `get_metadata`). The design team can set a final measurement that differs from the raw Figma layout. Use the
@@ -167,7 +170,7 @@ For comprehensive specification gathering and analysis, use a general-purpose su
 ```
 /Agent
 description: Consolidate component specifications
-prompt: Use the read-component-specs skill to gather specifications for [component-name] (issue #[issue-number]). Fetch from GitHub issue, markdown specs, and Figma design. Provide a consolidated summary and highlight any conflicts or inconsistencies.
+prompt: Use the read-component-specs skill to gather specifications for [component-name] (issue #[issue-number]). Fetch from the GitHub issue, the Figma design, and any other source given in the prompt. Provide a consolidated summary and highlight any conflicts or inconsistencies.
 ```
 
 The subagent will fetch all three sources and synthesize them into an organized document.
@@ -175,6 +178,4 @@ The subagent will fetch all three sources and synthesize them into an organized 
 ## Example: Sidenav component
 
 - **Issue**: https://github.com/Telefonica/mistica-web/issues/1592
-- **Specs markdown**:
-  https://github.com/Telefonica/mistica-design/blob/aweell-generate-figma-specs/specs/sidenav.md
 - **Figma design**: https://www.figma.com/design/4woEBHpukbLVkmk9UJTGUD/%F0%9F%94%B8-Sidenav-Specs?m=dev

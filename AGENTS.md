@@ -45,8 +45,8 @@ states a present-day reason:
 
 ## Change a component
 
-1. Load the spec with [read-component-specs](./agents/skills/read-component-specs/SKILL.md): the issue, the
-   markdown spec, then Figma.
+1. Load the spec with [read-component-specs](./agents/skills/read-component-specs/SKILL.md): the issue, then
+   Figma.
 2. Write the code and the unit tests.
 3. Update the story. A new prop goes to `args` and `argTypes`. Demo UI uses Mística components, such as
    `Button` and `Text2`, not raw HTML.
