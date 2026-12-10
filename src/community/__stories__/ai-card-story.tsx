@@ -104,3 +104,9 @@ Default.argTypes = {
         control: {type: 'select'},
     },
 };
+
+export const StaticText: StoryComponent<Args> = (args) => <Default {...args} />;
+
+StaticText.storyName = 'AiCard with static text';
+StaticText.args = {...Default.args, words: []};
+StaticText.argTypes = Default.argTypes;
