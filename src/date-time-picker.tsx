@@ -116,7 +116,7 @@ const DateTimePicker = ({
             position: 'absolute',
             borderRadius: vars.borderRadii.input,
             maxHeight: viewportHeight,
-            overflowX: 'hidden',
+            overflowX: 'auto',
             overflowY: 'auto',
             visibility: pickerHeight > 0 ? 'visible' : 'hidden',
             boxShadow:

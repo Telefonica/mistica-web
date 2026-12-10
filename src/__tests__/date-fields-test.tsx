@@ -66,6 +66,13 @@ describe('DateTimePicker fallback', () => {
             expectedLeft: 0,
             expectedWidth: 280,
         },
+        {
+            position: 'in a viewport narrower than the calendar minimum width',
+            viewportWidth: 200,
+            fieldLeft: 80,
+            expectedLeft: 0,
+            expectedWidth: 200,
+        },
     ])(
         'calendar stays visible $position',
         async ({viewportWidth, fieldLeft, expectedLeft, expectedWidth}) => {
@@ -94,7 +101,11 @@ describe('DateTimePicker fallback', () => {
 
             // eslint-disable-next-line testing-library/no-node-access -- Positioning is applied to the third-party calendar's wrapper.
             const calendar = container.querySelector('.rdt')?.parentElement?.parentElement;
-            expect(calendar).toHaveStyle({left: `${expectedLeft}px`, width: `${expectedWidth}px`});
+            expect(calendar).toHaveStyle({
+                left: `${expectedLeft}px`,
+                width: `${expectedWidth}px`,
+                overflowX: 'auto',
+            });
         }
     );
 
