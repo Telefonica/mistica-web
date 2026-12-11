@@ -1,6 +1,6 @@
 import * as React from 'react';
 import {render, screen, within} from '@testing-library/react';
-import {ThemeContextProvider, Table} from '..';
+import {ThemeContextProvider, Table, Tag} from '..';
 import IconLightningRegular from '@telefonica/mistica-icons/icon-lightning-regular';
 import {makeTheme} from './test-utils';
 import userEvent from '@testing-library/user-event';
@@ -291,6 +291,19 @@ test('Disabled sort keeps the control focusable and ignores the keyboard', async
     expect(screen.getByRole('columnheader', {name: 'Calories'})).toHaveAttribute('aria-sort', 'ascending');
 });
 
+test('Default words: the action says "Ordenar ascendente" and the announcement "en orden ascendente"', async () => {
+    render(<SortableTable caloriesHeading={{title: 'Calories', sortable: true, sortTooltip: true}} />);
+
+    const caloriesButton = screen.getByRole('button', {name: 'Calories'});
+    const liveRegion = screen.getByText((_, element) => element?.getAttribute('aria-live') === 'polite');
+    expect(caloriesButton).toHaveAccessibleDescription('Ordenar ascendente');
+
+    await userEvent.click(caloriesButton);
+
+    expect(caloriesButton).toHaveAccessibleDescription('Ordenar descendente');
+    expect(liveRegion).toHaveTextContent('Ordenado por Calories, en orden ascendente');
+});
+
 test('Sort changes are announced, but the initial sort is not', async () => {
     render(<SortableTable initialSort={{column: 2, direction: 'ascending'}} />);
 
@@ -377,4 +390,218 @@ test('A sort change on a column without a text title is not announced', () => {
     expect(
         screen.getByText((_, element) => element?.getAttribute('aria-live') === 'polite')
     ).toBeEmptyDOMElement();
+});
+
+const getColumnTexts = (column: number) =>
+    screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => within(row).getAllByRole('cell')[column].textContent);
+
+test('compareRows="cells" orders text with numeric order, numbers before text, and empty cells last', () => {
+    const renderTable = (sort: TableSort | null) => (
+        <ThemeContextProvider theme={makeTheme()}>
+            <Table
+                heading={['Name', {title: 'Value', sortable: true}]}
+                content={[
+                    ['a', '120'],
+                    ['b', <Tag key="tag">Empty for the sort</Tag>],
+                    ['c', 7],
+                    ['d', '30'],
+                    ['e', ''],
+                    ['f', '30'],
+                ]}
+                sort={sort}
+                onSortChange={() => {}}
+                compareRows="cells"
+            />
+        </ThemeContextProvider>
+    );
+
+    const {rerender} = render(renderTable(null));
+    expect(getColumnTexts(0)).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
+
+    rerender(renderTable({column: 1, direction: 'ascending'}));
+    // "d" and "f" are equal, so they keep the order of content
+    expect(getColumnTexts(0)).toEqual(['c', 'd', 'f', 'a', 'b', 'e']);
+
+    rerender(renderTable({column: 1, direction: 'descending'}));
+    // The number 7 stays before the text cells, like the empty cells stay last
+    expect(getColumnTexts(0)).toEqual(['c', 'a', 'd', 'f', 'b', 'e']);
+});
+
+test('A compareRows function reads rowData and the Table never reverses its result', () => {
+    const rows = [
+        {id: 'pizza', name: 'Pizza', priority: 2},
+        {id: 'salad', name: 'Salad', priority: 1},
+        {id: 'cake', name: 'Cake', priority: 3},
+    ];
+    const compareRowsSpy = jest.fn(
+        (first: (typeof rows)[number], second: (typeof rows)[number]) => first.priority - second.priority
+    );
+
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Table
+                heading={[{title: 'Name', sortable: true}]}
+                content={rows.map((row) => ({id: row.id, cells: [row.name], rowData: row}))}
+                sort={{column: 0, direction: 'descending'}}
+                onSortChange={() => {}}
+                compareRows={compareRowsSpy}
+            />
+        </ThemeContextProvider>
+    );
+
+    expect(getColumnTexts(0)).toEqual(['Salad', 'Pizza', 'Cake']);
+    expect(compareRowsSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), {
+        column: 0,
+        direction: 'descending',
+    });
+});
+
+test('A press on a sortable header reorders the rows with compareRows', async () => {
+    const SortedTable = () => {
+        const [sort, setSort] = React.useState<TableSort | null>(null);
+        return (
+            <ThemeContextProvider theme={makeTheme()}>
+                <Table
+                    heading={['Name', {title: 'Calories', sortable: true}]}
+                    content={[
+                        {id: 'pizza', cells: ['Pizza', 450]},
+                        {id: 'salad', cells: ['Salad', 150]},
+                        {id: 'cake', cells: ['Cake', 500]},
+                    ]}
+                    sort={sort}
+                    onSortChange={setSort}
+                    compareRows="cells"
+                />
+            </ThemeContextProvider>
+        );
+    };
+    render(<SortedTable />);
+
+    const sortButton = screen.getByRole('button', {name: 'Calories'});
+
+    await userEvent.click(sortButton);
+    expect(getColumnTexts(0)).toEqual(['Salad', 'Pizza', 'Cake']);
+
+    await userEvent.click(sortButton);
+    expect(getColumnTexts(0)).toEqual(['Cake', 'Pizza', 'Salad']);
+
+    await userEvent.click(sortButton);
+    expect(getColumnTexts(0)).toEqual(['Pizza', 'Salad', 'Cake']);
+});
+
+test('compareRows="cells" keeps the order of content when no cell of the sorted column is a text or a number', () => {
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Table
+                heading={['Name', {title: 'Status', sortable: true}]}
+                content={[
+                    ['Salad', <Tag key="tag">Inactive</Tag>],
+                    ['Pizza', <Tag key="tag">Active</Tag>],
+                ]}
+                sort={{column: 1, direction: 'ascending'}}
+                onSortChange={() => {}}
+                compareRows="cells"
+            />
+        </ThemeContextProvider>
+    );
+
+    // Every Tag is an empty cell for the default sort: a sort on the Tag texts would put Pizza first
+    expect(getColumnTexts(0)).toEqual(['Salad', 'Pizza']);
+});
+
+test('Duplicated row ids log an error', () => {
+    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Table
+                content={[
+                    {id: 'pizza', cells: ['Pizza']},
+                    {id: 'pizza', cells: ['Another pizza']},
+                ]}
+            />
+        </ThemeContextProvider>
+    );
+
+    expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining('Duplicated ids: pizza'));
+
+    consoleErrorSpy.mockRestore();
+});
+
+test('compareRows="cells" treats whitespace, null, undefined and booleans as empty cells', () => {
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Table
+                heading={['Name', {title: 'Value', sortable: true}]}
+                content={[
+                    ['spaces', '   '],
+                    ['null', null],
+                    ['undefined', undefined],
+                    ['boolean', true],
+                    ['two', ' 2 '],
+                    ['one', 1],
+                ]}
+                sort={{column: 1, direction: 'descending'}}
+                onSortChange={() => {}}
+                compareRows="cells"
+            />
+        </ThemeContextProvider>
+    );
+
+    // The number 1 goes before the text " 2 " also when descending
+    expect(getColumnTexts(0)).toEqual(['one', 'two', 'spaces', 'null', 'undefined', 'boolean']);
+});
+
+test('compareRows="cells" compares text with the locale of the theme', () => {
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Table
+                heading={[{title: 'Name', sortable: true}]}
+                content={[['Zeta'], ['Ábaco'], ['Bote']]}
+                sort={{column: 0, direction: 'ascending'}}
+                onSortChange={() => {}}
+                compareRows="cells"
+            />
+        </ThemeContextProvider>
+    );
+
+    // A comparison of code points would put "Ábaco" after "Zeta"
+    expect(getColumnTexts(0)).toEqual(['Ábaco', 'Bote', 'Zeta']);
+});
+
+test('Rows keep the order of content while unsorted, or when the Table has no compareRows', () => {
+    const compareRowsSpy = jest.fn(() => 1);
+    const content = [
+        {id: 'b', cells: ['B'], rowData: 'B'},
+        {id: 'a', cells: ['A'], rowData: 'A'},
+    ];
+
+    const {unmount} = render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Table
+                heading={['Name']}
+                content={content}
+                sort={null}
+                onSortChange={() => {}}
+                compareRows={compareRowsSpy}
+            />
+        </ThemeContextProvider>
+    );
+    expect(getColumnTexts(0)).toEqual(['B', 'A']);
+    expect(compareRowsSpy).not.toHaveBeenCalled();
+    unmount();
+
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Table
+                heading={['Name']}
+                content={content}
+                sort={{column: 0, direction: 'ascending'}}
+                onSortChange={() => {}}
+            />
+        </ThemeContextProvider>
+    );
+    expect(getColumnTexts(0)).toEqual(['B', 'A']);
 });

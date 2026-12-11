@@ -60,21 +60,27 @@ type Args = {
     sortTooltip: boolean;
     sortDisabled: boolean;
     priceTitleNode: boolean;
+    compareRows: 'cells' | 'function' | 'none';
 };
 
 const SORTABLE_COLUMNS = [1, 2, 3];
 
-// The Table does not reorder the rows yet, so the story sorts them, like a server would
-const sortFoodList = (list: typeof foodList, sort: TableSort | null) => {
-    if (!sort) {
-        return list;
+/** The number in each cell ("5,00€" is 5, "95%" is 95), or NaN when the cell has no number */
+type FoodRowData = Array<number>;
+
+const getFoodRowData = (row: (typeof foodList)[number]): FoodRowData =>
+    row.map((cell) => (typeof cell === 'string' ? parseFloat(cell.replace(',', '.')) : NaN));
+
+// The product decides the order: numbers by value, and cells with no number last in both directions
+const compareFoodRows = (first: FoodRowData, second: FoodRowData, sort: TableSort): number => {
+    const firstValue = first[sort.column];
+    const secondValue = second[sort.column];
+
+    if (Number.isNaN(firstValue) || Number.isNaN(secondValue)) {
+        return Number(Number.isNaN(firstValue)) - Number(Number.isNaN(secondValue));
     }
 
-    const getValue = (row: (typeof foodList)[number]) =>
-        parseFloat(String(row[sort.column]).replace(',', '.'));
-    const direction = sort.direction === 'ascending' ? 1 : -1;
-
-    return [...list].sort((first, second) => direction * (getValue(first) - getValue(second)));
+    return (sort.direction === 'ascending' ? 1 : -1) * (firstValue - secondValue);
 };
 
 const caloriesHeaderSlot = (
@@ -109,6 +115,7 @@ export const Default: StoryComponent<Args> = ({
     sortTooltip,
     sortDisabled,
     priceTitleNode,
+    compareRows,
 }) => {
     const [sort, setSort] = React.useState<TableSort | null>(null);
 
@@ -163,18 +170,19 @@ export const Default: StoryComponent<Args> = ({
         columnWidth,
         rowVerticalAlign,
         rowHeaderIndex: rowHeader ? rowHeaderIndex : undefined,
-        content: sortFoodList(foodList.slice(0, numItems), sortable ? sort : null).map((row, index) => {
+        // The id keeps the actions of each row with it when the Table sorts the rows
+        content: foodList.slice(0, numItems).map((row, index) => {
             const actionsCount = actions ? (index + 1) % 3 : 0;
-            return actionsCount === 0
-                ? row
-                : {
-                      cells: row,
-                      actions: Array.from({length: actionsCount}, (_, id) => ({
-                          onPress: () => {},
-                          Icon: IconLightningRegular,
-                          label: `row-${index}-action-${id}`,
-                      })),
-                  };
+            return {
+                id: String(row[0]),
+                cells: row,
+                actions: Array.from({length: actionsCount}, (_, id) => ({
+                    onPress: () => {},
+                    Icon: IconLightningRegular,
+                    label: `row-${index}-action-${id}`,
+                })),
+                rowData: getFoodRowData(row),
+            };
         }),
         emptyCase,
         scrollOverResponsiveLayout,
@@ -185,16 +193,33 @@ export const Default: StoryComponent<Args> = ({
         <ResponsiveLayout variant={variantOutside}>
             <Box paddingY={24}>
                 {/* Without sortable, the story keeps a Table with no sort props */}
-                {sortable ? (
+                {!sortable && <Table {...tableProps} heading={getHeadings(getNonSortableHeading)} />}
+                {sortable && compareRows !== 'none' && (
                     <Table
                         {...tableProps}
                         heading={getHeadings(getSortableHeading)}
                         sort={sort}
                         onSortChange={setSort}
                         sortDisabled={sortDisabled}
+                        compareRows={compareRows === 'cells' ? 'cells' : compareFoodRows}
                     />
-                ) : (
-                    <Table {...tableProps} heading={getHeadings(getNonSortableHeading)} />
+                )}
+                {/* Without compareRows, the content comes already sorted, as a server would send it */}
+                {sortable && compareRows === 'none' && (
+                    <Table
+                        {...tableProps}
+                        content={
+                            sort
+                                ? [...tableProps.content].sort((first, second) =>
+                                      compareFoodRows(first.rowData, second.rowData, sort)
+                                  )
+                                : tableProps.content
+                        }
+                        heading={getHeadings(getSortableHeading)}
+                        sort={sort}
+                        onSortChange={setSort}
+                        sortDisabled={sortDisabled}
+                    />
                 )}
             </Box>
         </ResponsiveLayout>
@@ -223,6 +248,7 @@ Default.args = {
     sortTooltip: false,
     sortDisabled: false,
     priceTitleNode: false,
+    compareRows: 'cells',
 };
 Default.argTypes = {
     variantOutside: {
@@ -251,6 +277,13 @@ Default.argTypes = {
     sortable: {description: 'Calories, Tasty Factor and Average Price get a sort control'},
     sortTooltip: {if: {arg: 'sortable'}},
     sortDisabled: {if: {arg: 'sortable'}},
+    compareRows: {
+        description:
+            'cells: the default sort of the Table. function: a compareRows function on rowData. none: the story sorts the content, as a server would',
+        options: ['cells', 'function', 'none'],
+        control: {type: 'select'},
+        if: {arg: 'sortable'},
+    },
     priceTitleNode: {
         description:
             'Average Price gets a node title with an icon. When sortable, its columnName names it in the sort announcement',

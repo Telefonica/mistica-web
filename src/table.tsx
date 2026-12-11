@@ -14,10 +14,12 @@ import {TableActionsHeader} from './table-actions-header';
 import TableCellText from './table-cell-text';
 import {TableCardColumnLabel, TableHeaderCell, TableSortLiveRegion} from './table-header-cell';
 import {isSortableHeading} from './table-heading';
+import {TableSortedRows} from './table-sorted-rows';
 
 import type {TableHeaderCellSortProps} from './table-header-cell';
 import type {TableHeading, TableNonSortableHeading} from './table-heading';
 import type {TableSort} from './table-sort';
+import type {TableCompareCells, TableCompareRowsFunction, TableSortableRow} from './table-sorted-rows';
 import type {ExclusifyUnion} from './utils/utility-types';
 import type {CardAction} from './card-internal';
 import type {DataAttributes} from './utils/types';
@@ -32,20 +34,84 @@ const BORDER_SIZE = '1px';
 type TextAlign = 'left' | 'right' | 'center';
 type VerticalAlign = 'top' | 'middle';
 
-type TableRowObject = {
+type TableRowObject<Data> = {
     /**
-     * Stable identity of the row, used as its React key. Set it when the rows are sorted or filtered,
-     * so focus and the state inside the cells follow the row
+     * Stable and unique identity of the row, used as its React key. Set it when the rows are sorted or
+     * filtered, so focus and the state inside the cells follow the row
      */
     id?: string;
     cells: Array<React.ReactNode>;
     actions?: ReadonlyArray<CardAction | React.ReactElement>;
+    /** Plain values of the row, read by a `compareRows` function. The Table never renders them */
+    rowData?: Data;
 };
 
-type TableRow = Array<React.ReactNode> | TableRowObject;
+export type TableRow<Data = unknown> = Array<React.ReactNode> | TableRowObject<Data>;
+
+/**
+ * A row that a `compareRows` function can read: `rowData` is required, and so is `id`. Without it the
+ * key is the index in `content`, and the state inside the cells moves to another row when the product
+ * deletes, inserts or reorders rows. Ids must be unique: the Table logs an error in development when two
+ * rows share one
+ */
+export type TableDataRow<Data> = TableRowObject<Data> & {id: string; rowData: Data};
 
 const getRowKey = (row: TableRow, rowIndex: number): string | number =>
     !Array.isArray(row) && row.id !== undefined ? `id:${row.id}` : rowIndex;
+
+// The Table cannot use an effect (it has no "use client"), so it remembers what it logged during render
+const loggedDuplicatedIdsMessages = new Set<string>();
+
+const logDuplicatedRowIds = (content: ReadonlyArray<TableRow>) => {
+    const seenIds = new Set<string>();
+    const duplicatedIds = new Set<string>();
+
+    for (const row of content) {
+        if (Array.isArray(row) || row.id === undefined) {
+            continue;
+        }
+
+        if (seenIds.has(row.id)) {
+            duplicatedIds.add(row.id);
+        }
+        seenIds.add(row.id);
+    }
+
+    if (duplicatedIds.size === 0) {
+        return;
+    }
+
+    const message = `Table: every row id must be unique. Duplicated ids: ${[...duplicatedIds].join(', ')}`;
+    if (loggedDuplicatedIdsMessages.has(message)) {
+        return;
+    }
+
+    loggedDuplicatedIdsMessages.add(message);
+    console.error(message);
+};
+
+type TableRowDataProps<Data> =
+    | {
+          content?: Array<TableRow<Data>>;
+          /** `"cells"`: the default sort on the text and numbers of the cells (see TableCompareCells) */
+          compareRows?: TableCompareCells;
+      }
+    | {
+          content: Array<TableDataRow<Data>>;
+          /**
+           * `"cells"`: the default sort on the text and numbers of the cells (see TableCompareCells).
+           * A function: called during render, while `sort` is not null, to order the rows. Return a
+           * negative number when `first` goes before `second`, a positive number when it goes after, and
+           * 0 to keep the order of `content`. The result already includes the direction: the Table never
+           * reverses it, so the product decides, for example, where empty values go.
+           * Leave it out when `content` is already sorted, for example by the server.
+           * Like `onSortChange`, a function needs a client component as the parent of the Table
+           */
+          compareRows?: TableCompareCells | TableCompareRowsFunction<Data>;
+      };
+
+// compareRows only works with a sort state. A plain union: ExclusifyUnion would forbid it in both branches
+type TableCompareRowsNeedsSort = {sort: TableSort | null; compareRows?: unknown} | {compareRows?: undefined};
 
 type TableSortingProps = ExclusifyUnion<
     | {
@@ -55,8 +121,8 @@ type TableSortingProps = ExclusifyUnion<
            */
           heading?: Array<TableHeading>;
           /**
-           * The sorted column, or null. The Table does not reorder the rows: `content` must come already
-           * sorted, for example from the server
+           * The sorted column, or null. The Table reorders the rows only with `compareRows`; without it,
+           * `content` must come already sorted, for example from the server
            */
           sort: TableSort | null;
           /** Called with the next state by the header sort controls */
@@ -72,8 +138,7 @@ type TableSortingProps = ExclusifyUnion<
       }
 >;
 
-type TableProps = {
-    content?: Array<TableRow>;
+export type TableProps<Data = unknown> = {
     boxed?: boolean;
     emptyCase?: React.ReactNode;
     /**
@@ -108,7 +173,9 @@ type TableProps = {
     'aria-label'?: string;
     'aria-labelledby'?: string;
     'aria-describedby'?: string;
-} & TableSortingProps;
+} & TableSortingProps &
+    TableRowDataProps<Data> &
+    TableCompareRowsNeedsSort;
 
 const CellActionIconButton = (props: CardAction) => {
     // We render IconButton if Icon prop was passed. Otherwise, ToggleIconButton will be used
@@ -143,7 +210,7 @@ const CellActionIconButton = (props: CardAction) => {
 };
 
 const defaultTextAlign = 'left';
-export const Table = React.forwardRef(
+const TableWithRef = React.forwardRef(
     (
         {
             dataAttributes,
@@ -163,6 +230,7 @@ export const Table = React.forwardRef(
             sort,
             onSortChange,
             sortDisabled,
+            compareRows,
             ...otherProps
         }: TableProps,
         ref: React.Ref<HTMLDivElement>
@@ -186,6 +254,35 @@ export const Table = React.forwardRef(
         const hideHeadersInDesktop = hideHeaders === true || hideHeaders === 'desktop';
 
         const hasActionsColumn = content.some((row) => !Array.isArray(row) && !!row.actions?.length);
+
+        if (process.env.NODE_ENV !== 'production') {
+            logDuplicatedRowIds(content);
+        }
+
+        // Without compareRows, the rows keep the order of `content` and the tbody needs no client code
+        const orderRows = (rowElements: Array<React.ReactElement>) => {
+            if (!compareRows || sort === undefined) {
+                return rowElements;
+            }
+
+            const sortableRows: Array<TableSortableRow> = content.map((row, rowIndex) => {
+                const rowCells = Array.isArray(row) ? row : row.cells;
+                return {
+                    element: rowElements[rowIndex],
+                    sortedCell: sort ? rowCells[sort.column] : undefined,
+                    // "cells" never reads rowData, so it does not travel to the client component
+                    rowData: compareRows === 'cells' || Array.isArray(row) ? undefined : row.rowData,
+                };
+            });
+
+            return (
+                <TableSortedRows
+                    rows={sortableRows}
+                    sort={sort}
+                    compareRows={compareRows as TableCompareCells | TableCompareRowsFunction<unknown>}
+                />
+            );
+        };
 
         const table = (
             <table
@@ -234,151 +331,154 @@ export const Table = React.forwardRef(
                 )}
                 <tbody>
                     {content.length > 0 ? (
-                        content.map((row, rowIdx) => {
-                            const rowCells = !Array.isArray(row) ? row.cells : row;
-                            const rowActionsList = !Array.isArray(row) ? row.actions ?? [] : [];
+                        orderRows(
+                            content.map((row, rowIdx) => {
+                                const rowCells = !Array.isArray(row) ? row.cells : row;
+                                const rowActionsList = !Array.isArray(row) ? row.actions ?? [] : [];
 
-                            const actions = (
-                                <Inline space={16}>
-                                    {rowActionsList.map((action, index) => {
-                                        if ('Icon' in action || 'checkedProps' in action) {
-                                            // action is a CellAction object
-                                            return <CellActionIconButton key={index} {...action} />;
-                                        }
-                                        // action is a React.ReactElement
-                                        return <React.Fragment key={index}>{action}</React.Fragment>;
-                                    })}
-                                </Inline>
-                            );
+                                const actions = (
+                                    <Inline space={16}>
+                                        {rowActionsList.map((action, index) => {
+                                            if ('Icon' in action || 'checkedProps' in action) {
+                                                // action is a CellAction object
+                                                return <CellActionIconButton key={index} {...action} />;
+                                            }
+                                            // action is a React.ReactElement
+                                            return <React.Fragment key={index}>{action}</React.Fragment>;
+                                        })}
+                                    </Inline>
+                                );
 
-                            // buttons + inline space
-                            const actionsElementWidth = rowActionsList.length
-                                ? `calc(${iconContainerSize.small} * ${rowActionsList.length} + 16px * ${
-                                      rowActionsList.length - 1
-                                  })`
-                                : '0px';
+                                // buttons + inline space
+                                const actionsElementWidth = rowActionsList.length
+                                    ? `calc(${iconContainerSize.small} * ${rowActionsList.length} + 16px * ${
+                                          rowActionsList.length - 1
+                                      })`
+                                    : '0px';
 
-                            return (
-                                // Add position relative because in collapse-rows mode, actions are positioned absolutely in the row
-                                <tr key={getRowKey(row, rowIdx)} style={{position: 'relative'}}>
-                                    {rowCells.map((cell, idx) => {
-                                        const isCollapsedRowsLastItem =
-                                            rowHeaderIndex === rowCells.length - 1
-                                                ? idx === rowCells.length - 2 || rowCells.length === 1
-                                                : idx === rowCells.length - 1;
+                                return (
+                                    // Add position relative because in collapse-rows mode, actions are positioned absolutely in the row
+                                    <tr key={getRowKey(row, rowIdx)} style={{position: 'relative'}}>
+                                        {rowCells.map((cell, idx) => {
+                                            const isCollapsedRowsLastItem =
+                                                rowHeaderIndex === rowCells.length - 1
+                                                    ? idx === rowCells.length - 2 || rowCells.length === 1
+                                                    : idx === rowCells.length - 1;
 
-                                        const CellComponent = idx === rowHeaderIndex ? 'th' : 'td';
+                                            const CellComponent = idx === rowHeaderIndex ? 'th' : 'td';
 
-                                        return (
-                                            <CellComponent
-                                                key={idx}
+                                            return (
+                                                <CellComponent
+                                                    key={idx}
+                                                    className={classNames(
+                                                        styles.verticalAlign[rowVerticalAlign],
+                                                        {
+                                                            [styles.rowFirstItem]: idx === 0,
+                                                            [styles.rowLastItem]:
+                                                                idx === rowCells.length - 1 &&
+                                                                !hasActionsColumn,
+                                                            [styles.rowLastCollapsedItem]:
+                                                                isCollapsedRowsLastItem && collapsedRowsMode,
+                                                            [styles.collapsedRowHeaderItem]:
+                                                                idx === rowHeaderIndex && collapsedRowsMode,
+                                                        }
+                                                    )}
+                                                    style={{
+                                                        // add space between top actions and content
+                                                        marginRight:
+                                                            collapsedRowsMode && rowActionsList.length
+                                                                ? `calc(${actionsElementWidth} + 8px)`
+                                                                : undefined,
+                                                    }}
+                                                    scope={idx === rowHeaderIndex ? 'row' : undefined}
+                                                >
+                                                    {/**
+                                                     * In collapsedRowsMode, we render the row heading text before every cell content, except for the first cell
+                                                     * of every row, which is rendered with a medium weight font, as it's the row title.
+                                                     * */}
+                                                    {idx !== rowHeaderIndex &&
+                                                        collapsedRowsMode &&
+                                                        heading[idx] &&
+                                                        !hideHeadersInMobile && (
+                                                            <TableCardColumnLabel heading={heading[idx]} />
+                                                        )}
+
+                                                    <TableCellText
+                                                        isCollapsedRowTitle={
+                                                            idx === rowHeaderIndex && collapsedRowsMode
+                                                        }
+                                                    >
+                                                        <div
+                                                            className={classNames(
+                                                                styles.cellTextAlign[getColumnTextAlign(idx)],
+                                                                {
+                                                                    [styles.collapsedRowTitle]:
+                                                                        idx === rowHeaderIndex &&
+                                                                        collapsedRowsMode,
+                                                                }
+                                                            )}
+                                                        >
+                                                            {cell}
+                                                        </div>
+                                                    </TableCellText>
+                                                </CellComponent>
+                                            );
+                                        })}
+
+                                        {rowActionsList.length > 0 ? (
+                                            <td
                                                 className={classNames(
                                                     styles.verticalAlign[rowVerticalAlign],
+                                                    styles.actionsTableCell,
+                                                    styles.rowLastItem,
                                                     {
-                                                        [styles.rowFirstItem]: idx === 0,
-                                                        [styles.rowLastItem]:
-                                                            idx === rowCells.length - 1 && !hasActionsColumn,
-                                                        [styles.rowLastCollapsedItem]:
-                                                            isCollapsedRowsLastItem && collapsedRowsMode,
-                                                        [styles.collapsedRowHeaderItem]:
-                                                            idx === rowHeaderIndex && collapsedRowsMode,
+                                                        [styles.rowFirstItem]: rowCells.length === 0,
                                                     }
                                                 )}
-                                                style={{
-                                                    // add space between top actions and content
-                                                    marginRight:
-                                                        collapsedRowsMode && rowActionsList.length
-                                                            ? `calc(${actionsElementWidth} + 8px)`
-                                                            : undefined,
-                                                }}
-                                                scope={idx === rowHeaderIndex ? 'row' : undefined}
-                                            >
-                                                {/**
-                                                 * In collapsedRowsMode, we render the row heading text before every cell content, except for the first cell
-                                                 * of every row, which is rendered with a medium weight font, as it's the row title.
-                                                 * */}
-                                                {idx !== rowHeaderIndex &&
-                                                    collapsedRowsMode &&
-                                                    heading[idx] &&
-                                                    !hideHeadersInMobile && (
-                                                        <TableCardColumnLabel heading={heading[idx]} />
-                                                    )}
-
-                                                <TableCellText
-                                                    isCollapsedRowTitle={
-                                                        idx === rowHeaderIndex && collapsedRowsMode
-                                                    }
-                                                >
-                                                    <div
-                                                        className={classNames(
-                                                            styles.cellTextAlign[getColumnTextAlign(idx)],
-                                                            {
-                                                                [styles.collapsedRowTitle]:
-                                                                    idx === rowHeaderIndex &&
-                                                                    collapsedRowsMode,
-                                                            }
-                                                        )}
-                                                    >
-                                                        {cell}
-                                                    </div>
-                                                </TableCellText>
-                                            </CellComponent>
-                                        );
-                                    })}
-
-                                    {rowActionsList.length > 0 ? (
-                                        <td
-                                            className={classNames(
-                                                styles.verticalAlign[rowVerticalAlign],
-                                                styles.actionsTableCell,
-                                                styles.rowLastItem,
-                                                {
-                                                    [styles.rowFirstItem]: rowCells.length === 0,
-                                                }
-                                            )}
-                                            align="right"
-                                            // add cell's left padding
-                                            style={{width: `calc(${actionsElementWidth} + 12px)`}}
-                                        >
-                                            {actions}
-                                        </td>
-                                    ) : (
-                                        hasActionsColumn && <td className={styles.actionsTableCell} />
-                                    )}
-
-                                    {/**
-                                     * mistica.css styles are usually not loaded for unit tests in projects that use Mistica.
-                                     * The row's top actions are hidden by using display: none, but if mistica.css is not used,
-                                     * the buttons will be rendered twice. This can cause issues when using functions like
-                                     * queryBy/findBy, because of finding multiple buttons with the same name.
-                                     * In order to avoid this issue, we don't render the copy of actions in test environment.
-                                     */}
-                                    {process.env.NODE_ENV !== 'test' &&
-                                        collapsedRowsMode &&
-                                        rowActionsList.length > 0 && (
-                                            <td
-                                                className={styles.topActions}
-                                                style={{
-                                                    position: 'absolute',
-                                                    top: `calc(${
-                                                        boxed
-                                                            ? TOP_ACTIONS_PADDING.boxed
-                                                            : TOP_ACTIONS_PADDING.default
-                                                    } - ${BORDER_SIZE} + (${iconContainerSize.small} - ${
-                                                        iconSize.small
-                                                    }) / 2)`,
-                                                    right: boxed
-                                                        ? `calc(${TOP_ACTIONS_PADDING.boxed} - ${BORDER_SIZE})`
-                                                        : 0,
-                                                    width: actionsElementWidth,
-                                                }}
+                                                align="right"
+                                                // add cell's left padding
+                                                style={{width: `calc(${actionsElementWidth} + 12px)`}}
                                             >
                                                 {actions}
                                             </td>
+                                        ) : (
+                                            hasActionsColumn && <td className={styles.actionsTableCell} />
                                         )}
-                                </tr>
-                            );
-                        })
+
+                                        {/**
+                                         * mistica.css styles are usually not loaded for unit tests in projects that use Mistica.
+                                         * The row's top actions are hidden by using display: none, but if mistica.css is not used,
+                                         * the buttons will be rendered twice. This can cause issues when using functions like
+                                         * queryBy/findBy, because of finding multiple buttons with the same name.
+                                         * In order to avoid this issue, we don't render the copy of actions in test environment.
+                                         */}
+                                        {process.env.NODE_ENV !== 'test' &&
+                                            collapsedRowsMode &&
+                                            rowActionsList.length > 0 && (
+                                                <td
+                                                    className={styles.topActions}
+                                                    style={{
+                                                        position: 'absolute',
+                                                        top: `calc(${
+                                                            boxed
+                                                                ? TOP_ACTIONS_PADDING.boxed
+                                                                : TOP_ACTIONS_PADDING.default
+                                                        } - ${BORDER_SIZE} + (${iconContainerSize.small} - ${
+                                                            iconSize.small
+                                                        }) / 2)`,
+                                                        right: boxed
+                                                            ? `calc(${TOP_ACTIONS_PADDING.boxed} - ${BORDER_SIZE})`
+                                                            : 0,
+                                                        width: actionsElementWidth,
+                                                    }}
+                                                >
+                                                    {actions}
+                                                </td>
+                                            )}
+                                    </tr>
+                                );
+                            })
+                        )
                     ) : (
                         <tr>
                             <td
@@ -450,3 +550,11 @@ export const Table = React.forwardRef(
         );
     }
 );
+
+/**
+ * forwardRef loses the generic parameter, so the cast gives it back: TypeScript infers `Data` from the
+ * `rowData` of `content`, and checks a `compareRows` function against it
+ */
+export const Table = TableWithRef as <Data = unknown>(
+    props: TableProps<Data> & React.RefAttributes<HTMLDivElement>
+) => JSX.Element;
