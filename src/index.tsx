@@ -86,6 +86,8 @@ export {default as CoverHero} from './cover-hero';
 export {Table} from './table';
 export type {TableHeading, TableHeadingCell, TableNonSortableHeading} from './table-heading';
 export type {TableSort, TableSortDirection, TableSortLabels} from './table-sort';
+export type {TableDataRow, TableProps, TableRow} from './table';
+export type {TableCompareCells} from './table-sorted-rows';
 export {default as Divider} from './divider';
 export {Menu, MenuItem, MenuSection} from './menu';
 export {default as EmptyState} from './empty-state';

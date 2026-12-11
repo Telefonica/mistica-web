@@ -1,5 +1,6 @@
 import * as React from 'react';
 import {Table} from '../table';
+import Tag from '../tag';
 
 import type {TableHeading, TableNonSortableHeading} from '../table-heading';
 
@@ -47,6 +48,9 @@ const onSortChange = () => {};
 // @ts-expect-error sortLabels needs a sortable column
 <Table heading={[{title: 'Name', sortLabels: {ascending: 'A-Z', descending: 'Z-A'}}]} />;
 
+// @ts-expect-error sortTooltip needs a sortable column
+<Table heading={[{title: 'Name', sortTooltip: true}]} />;
+
 const headings: Array<TableHeading> = [{title: 'Name', sortable: true}];
 <Table heading={headings} sort={null} onSortChange={onSortChange} />;
 // @ts-expect-error an array that can hold a sortable column needs the sort props
@@ -54,3 +58,68 @@ const headings: Array<TableHeading> = [{title: 'Name', sortable: true}];
 
 const nonSortableHeadings: Array<TableNonSortableHeading> = ['Name', {title: 'Calories'}];
 <Table heading={nonSortableHeadings} />;
+
+// Row order: compareRows and rowData
+
+type Row = {id: string; name: string; calories: number};
+declare const ROWS: ReadonlyArray<Row>;
+
+// The usage before sorting still compiles
+<Table heading={['A']} content={[{cells: ['a1'], actions: []}]} emptyCase="Empty" />;
+<Table heading={[{title: 'A', slot: <Tag>New</Tag>}]} content={[{id: '1', cells: ['a1']}]} />;
+
+// Sort state without compareRows: the rows come already sorted, for example from the server
+<Table
+    heading={[{title: 'Name', sortable: true}]}
+    content={[['a1']]}
+    sort={null}
+    onSortChange={onSortChange}
+/>;
+
+// The default sort on the cells needs no rowData
+<Table
+    heading={['Name', {title: 'Calories', sortable: true}]}
+    content={[['Banana', 89], {id: 'apple', cells: ['Apple', 52]}]}
+    sort={{column: 1, direction: 'ascending'}}
+    onSortChange={onSortChange}
+    compareRows="cells"
+/>;
+
+// rowData gets the product type by inference: `first.calories` is a number
+<Table
+    heading={['Name', {title: 'Calories', sortable: true}]}
+    content={ROWS.map((row) => ({id: row.id, cells: [row.name, String(row.calories)], rowData: row}))}
+    sort={{column: 1, direction: 'descending'}}
+    onSortChange={onSortChange}
+    compareRows={(first, second, {direction}) =>
+        (direction === 'ascending' ? 1 : -1) * (first.calories - second.calories)
+    }
+/>;
+
+// Rows with rowData and no compareRows function: allowed, for example when the server sorts
+<Table content={ROWS.map((row) => ({cells: [row.name], rowData: row}))} />;
+
+// @ts-expect-error compareRows needs sort and onSortChange
+<Table content={[['a1']]} compareRows="cells" />;
+
+// @ts-expect-error compareRows accepts only "cells" or a function
+<Table content={[['a1']]} sort={null} onSortChange={onSortChange} compareRows="text" />;
+
+// @ts-expect-error a compareRows function needs rowData on every row
+<Table content={[{id: '1', cells: ['a1']}]} sort={null} onSortChange={onSortChange} compareRows={() => 0} />;
+
+// @ts-expect-error a compareRows function needs an id on every row
+<Table
+    content={ROWS.map((row) => ({cells: [row.name], rowData: row}))}
+    sort={null}
+    onSortChange={onSortChange}
+    compareRows={() => 0}
+/>;
+
+<Table
+    content={ROWS.map((row) => ({id: row.id, cells: [row.name], rowData: row}))}
+    sort={null}
+    onSortChange={onSortChange}
+    // @ts-expect-error rowData is a Row, so `first.missing` does not exist
+    compareRows={(first, second) => first.missing - second.missing}
+/>;

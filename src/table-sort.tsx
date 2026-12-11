@@ -50,6 +50,20 @@ export const useTableSortTexts = (): TableSortTexts => {
             : texts.tableSortDescendingLabel || t(tokens.tableSortDescendingLabel);
     };
 
+    /**
+     * The default words of the action are a separate pair: Spanish says "Ordenado por Calories, en orden
+     * ascendente", but "Ordenar ascendente". The sortLabels of the product fit both sentences
+     */
+    const getActionWords = (direction: TableSortDirection, sortLabels?: TableSortLabels) => {
+        if (sortLabels) {
+            return sortLabels[direction];
+        }
+
+        return direction === 'ascending'
+            ? texts.tableSortAscendingAction || t(tokens.tableSortAscendingAction)
+            : texts.tableSortDescendingAction || t(tokens.tableSortDescendingAction);
+    };
+
     const getNextActionText = (nextSort: TableSort | null, sortLabels?: TableSortLabels) => {
         if (!nextSort) {
             return texts.tableRemoveSortAction || t(tokens.tableRemoveSortAction);
@@ -57,7 +71,7 @@ export const useTableSortTexts = (): TableSortTexts => {
 
         return t(
             texts.tableSortAction || tokens.tableSortAction,
-            getDirectionWords(nextSort.direction, sortLabels)
+            getActionWords(nextSort.direction, sortLabels)
         );
     };
 

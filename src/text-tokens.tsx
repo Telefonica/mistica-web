@@ -89,6 +89,8 @@ export type Dictionary = {
     tableActionsHeaderLabel: string;
     tableSortAscendingLabel: string;
     tableSortDescendingLabel: string;
+    tableSortAscendingAction: string;
+    tableSortDescendingAction: string;
     tableSortAction: string;
     tableRemoveSortAction: string;
     tableSortedAnnouncement: string;
@@ -717,6 +719,20 @@ export const tableSortAscendingLabel: TextToken = {
 
 export const tableSortDescendingLabel: TextToken = {
     es: 'en orden descendente',
+    en: 'descending',
+    de: 'absteigend',
+    pt: 'em ordem decrescente',
+};
+
+export const tableSortAscendingAction: TextToken = {
+    es: 'ascendente',
+    en: 'ascending',
+    de: 'aufsteigend',
+    pt: 'em ordem crescente',
+};
+
+export const tableSortDescendingAction: TextToken = {
+    es: 'descendente',
     en: 'descending',
     de: 'absteigend',
     pt: 'em ordem decrescente',

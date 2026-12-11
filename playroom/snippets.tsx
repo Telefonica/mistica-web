@@ -795,15 +795,30 @@ const tableSnippets: Array<Snippet> = [
                 columnTextAlign={["left", "right", "right"]}
                 sort={getState("sort", null)}
                 onSortChange={setState("sort")}
+                compareRows="cells"
                 content={[
-                    ['Slice of pizza', 450, 5],
-                    ['Hamburger', 350, 3.5],
-                    ['Salad', 150, 4],
-                ].sort((first, second) => {
-                    const sort = getState("sort", null);
-                    if (!sort) return 0;
-                    return (sort.direction === 'ascending' ? 1 : -1) * (first[sort.column] - second[sort.column]);
-                })}
+                    {id: 'pizza', cells: ['Slice of pizza', 450, '5,00€']},
+                    {id: 'hamburger', cells: ['Hamburger', 350, '3,50€']},
+                    {id: 'salad', cells: ['Salad', 150, '4,00€']},
+                ]}
+            />`,
+    },
+    {
+        group: 'Table',
+        name: 'Table with a custom sort',
+        code: `
+            <Table
+                heading={['Task', {title: 'Priority', sortable: true}]}
+                sort={getState("sort", null)}
+                onSortChange={setState("sort")}
+                compareRows={(first, second, sort) =>
+                    (sort.direction === 'ascending' ? 1 : -1) * (first.priority - second.priority)
+                }
+                content={[
+                    {id: '1', cells: ['Fix the login', <Tag type="error">High</Tag>], rowData: {priority: 1}},
+                    {id: '2', cells: ['Update the docs', <Tag type="info">Low</Tag>], rowData: {priority: 3}},
+                    {id: '3', cells: ['Review the PR', <Tag type="warning">Medium</Tag>], rowData: {priority: 2}},
+                ]}
             />`,
     },
     {
@@ -848,15 +863,12 @@ const tableSnippets: Array<Snippet> = [
                 columnTextAlign={["left", "right", "right"]}
                 sort={getState("sort", null)}
                 onSortChange={setState("sort")}
+                compareRows="cells"
                 content={[
-                    ['Slice of pizza', 450, 5],
-                    ['Hamburger', 350, 3.5],
-                    ['Salad', 150, 4],
-                ].sort((first, second) => {
-                    const sort = getState("sort", null);
-                    if (!sort) return 0;
-                    return (sort.direction === 'ascending' ? 1 : -1) * (first[sort.column] - second[sort.column]);
-                })}
+                    {id: 'pizza', cells: ['Slice of pizza', 450, '5,00€']},
+                    {id: 'hamburger', cells: ['Hamburger', 350, '3,50€']},
+                    {id: 'salad', cells: ['Salad', 150, '4,00€']},
+                ]}
             />`,
     },
 ];
