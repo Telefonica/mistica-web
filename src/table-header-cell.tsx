@@ -19,6 +19,7 @@ import {
     useTableSortAnnouncementText,
     useTableSortTexts,
 } from './table-sort';
+import {isSortableHeading, isTableHeadingCell} from './table-heading';
 
 import type {TableSort, TableSortLabels} from './table-sort';
 import type {ExclusifyUnion} from './utils/utility-types';
@@ -72,13 +73,7 @@ export type TableHeading = React.ReactNode | TableHeadingCell;
 /** The heading of a Table with no `sort` and `onSortChange` props, where no column can be sortable */
 export type TableNonSortableHeading = React.ReactNode | Extract<TableHeadingCell, {sortable?: false}>;
 
-type SortableHeadingCell = Extract<TableHeadingCell, {sortable: true}>;
-
-const isTableHeadingCell = (heading: TableHeading): heading is TableHeadingCell =>
-    typeof heading === 'object' && heading !== null && !React.isValidElement(heading) && 'title' in heading;
-
-export const isSortableHeading = (heading: TableHeading): heading is SortableHeadingCell =>
-    isTableHeadingCell(heading) && heading.sortable === true;
+export type SortableHeadingCell = Extract<TableHeadingCell, {sortable: true}>;
 
 const getHeadingTitle = (heading: TableHeading): React.ReactNode =>
     isTableHeadingCell(heading) ? heading.title : heading;
@@ -263,6 +258,38 @@ export const TableHeaderCell = ({
         </div>
     );
 
+    const hasVisibleTooltip = !!heading.sortTooltip && isDesktopOrBigger;
+
+    const cellContent = (
+        <div
+            className={classNames(
+                styles.headerCell,
+                styles.headerCellAlign[textAlign],
+                styles.headerCellVerticalAlign[verticalAlign],
+                {
+                    // A press on the title reaches the ::after of the button, which covers the cell
+                    [styles.headerCellClickThrough]: isFullCellButton,
+                }
+            )}
+        >
+            <span id={titleId} className={styles.headerTitle}>
+                {title}
+            </span>
+            {slot && <div className={styles.headerSlot}>{slot}</div>}
+            <div
+                className={classNames(styles.headerControls, {
+                    [styles.headerControlsAtEnd]: textAlign === 'left',
+                })}
+            >
+                {hasVisibleTooltip && !isFullCellButton ? (
+                    <Tooltip description={nextActionText} target={sortControl} />
+                ) : (
+                    sortControl
+                )}
+            </div>
+        </div>
+    );
+
     return (
         <th
             scope="col"
@@ -274,33 +301,20 @@ export const TableHeaderCell = ({
             })}
             style={{...style, minWidth: getSortableMinWidth(columnWidth)}}
         >
-            <div
-                className={classNames(
-                    styles.headerCell,
-                    styles.headerCellAlign[textAlign],
-                    styles.headerCellVerticalAlign[verticalAlign],
-                    {
-                        // A press on the title reaches the ::after of the button, which covers the cell
-                        [styles.headerCellClickThrough]: isFullCellButton,
-                    }
-                )}
-            >
-                <span id={titleId} className={styles.headerTitle}>
-                    {title}
-                </span>
-                {slot && <div className={styles.headerSlot}>{slot}</div>}
-                <div
-                    className={classNames(styles.headerControls, {
-                        [styles.headerControlsAtEnd]: textAlign === 'left',
-                    })}
-                >
-                    {heading.sortTooltip && isDesktopOrBigger ? (
-                        <Tooltip description={nextActionText} target={sortControl} />
-                    ) : (
-                        sortControl
-                    )}
-                </div>
-            </div>
+            {hasVisibleTooltip && isFullCellButton ? (
+                /**
+                 * Figma: when the whole cell is the sort button, the tooltip points to the middle of the
+                 * cell, not to the icon. The wrapper lets the presses through to the ::after of the
+                 * button, and the hover and focus events of the button still bubble up to it
+                 */
+                <Tooltip
+                    description={nextActionText}
+                    target={cellContent}
+                    targetStyle={{pointerEvents: 'none'}}
+                />
+            ) : (
+                cellContent
+            )}
             {describedBy && (
                 <span id={describedBy} hidden>
                     {nextActionText}

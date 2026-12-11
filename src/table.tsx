@@ -12,12 +12,8 @@ import {IconButton, ToggleIconButton} from './icon-button';
 import {iconContainerSize, iconSize} from './icon-button.css';
 import {TableActionsHeader} from './table-actions-header';
 import TableCellText from './table-cell-text';
-import {
-    TableCardColumnLabel,
-    TableHeaderCell,
-    TableSortLiveRegion,
-    isSortableHeading,
-} from './table-header-cell';
+import {TableCardColumnLabel, TableHeaderCell, TableSortLiveRegion} from './table-header-cell';
+import {isSortableHeading} from './table-heading';
 
 import type {TableHeaderCellSortProps, TableHeading, TableNonSortableHeading} from './table-header-cell';
 import type {TableSort} from './table-sort';
