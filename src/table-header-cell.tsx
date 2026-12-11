@@ -21,59 +21,9 @@ import {
 } from './table-sort';
 import {isSortableHeading, isTableHeadingCell} from './table-heading';
 
-import type {TableSort, TableSortLabels} from './table-sort';
+import type {SortableHeadingCell, TableHeading} from './table-heading';
+import type {TableSort} from './table-sort';
 import type {ExclusifyUnion} from './utils/utility-types';
-
-type TableSortableHeadingSettings = {
-    /**
-     * Renders the sort control of this column. A press goes ascending, descending, unsorted.
-     * Needs the `sort` and `onSortChange` props of the Table
-     */
-    sortable: true;
-    /** Desktop tooltip with the next action, on hover and on focus. Not shown by default */
-    sortTooltip?: boolean;
-    /** Default: "en orden ascendente" and "en orden descendente", translated into each language */
-    sortLabels?: TableSortLabels;
-};
-
-type TableHeadingSorting = ExclusifyUnion<
-    | {
-          title: React.ReactNode;
-          /** Columns are not sortable by default */
-          sortable?: false;
-      }
-    | ({
-          title: string;
-          /** Name of the column in the sort announcement. Default: the title */
-          columnName?: string;
-      } & TableSortableHeadingSettings)
-    | ({
-          /**
-           * With a node title, only the sort icon button sorts, not the whole cell. The title is also the name
-           * of the sort button, so interactive content goes in the slot
-           */
-          title: Exclude<React.ReactNode, string>;
-          /** Name of the column in the sort announcement, because a node title has no text to read */
-          columnName: string;
-      } & TableSortableHeadingSettings)
->;
-
-export type TableHeadingCell = {
-    /**
-     * Custom content next to the title, in the header cell and next to the column label of every
-     * collapse-rows card. Its accessibility belongs to the product. In collapse-rows mode every card
-     * renders its own copy, so a test that looks for the slot must scope the query to a columnheader
-     * or a row
-     */
-    slot?: React.ReactNode;
-} & TableHeadingSorting;
-
-export type TableHeading = React.ReactNode | TableHeadingCell;
-
-/** The heading of a Table with no `sort` and `onSortChange` props, where no column can be sortable */
-export type TableNonSortableHeading = React.ReactNode | Extract<TableHeadingCell, {sortable?: false}>;
-
-export type SortableHeadingCell = Extract<TableHeadingCell, {sortable: true}>;
 
 const getHeadingTitle = (heading: TableHeading): React.ReactNode =>
     isTableHeadingCell(heading) ? heading.title : heading;

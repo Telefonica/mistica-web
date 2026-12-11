@@ -1,7 +1,7 @@
 import * as React from 'react';
 import {Table} from '../table';
 
-import type {TableHeading, TableNonSortableHeading} from '../table-header-cell';
+import type {TableHeading, TableNonSortableHeading} from '../table-heading';
 
 const onSortChange = () => {};
 

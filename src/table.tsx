@@ -15,7 +15,8 @@ import TableCellText from './table-cell-text';
 import {TableCardColumnLabel, TableHeaderCell, TableSortLiveRegion} from './table-header-cell';
 import {isSortableHeading} from './table-heading';
 
-import type {TableHeaderCellSortProps, TableHeading, TableNonSortableHeading} from './table-header-cell';
+import type {TableHeaderCellSortProps} from './table-header-cell';
+import type {TableHeading, TableNonSortableHeading} from './table-heading';
 import type {TableSort} from './table-sort';
 import type {ExclusifyUnion} from './utils/utility-types';
 import type {CardAction} from './card-internal';

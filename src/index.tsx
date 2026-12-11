@@ -84,7 +84,7 @@ export {default as StackingGroup} from './stacking-group';
 export {default as Hero} from './hero';
 export {default as CoverHero} from './cover-hero';
 export {Table} from './table';
-export type {TableHeading, TableHeadingCell, TableNonSortableHeading} from './table-header-cell';
+export type {TableHeading, TableHeadingCell, TableNonSortableHeading} from './table-heading';
 export type {TableSort, TableSortDirection, TableSortLabels} from './table-sort';
 export {default as Divider} from './divider';
 export {Menu, MenuItem, MenuSection} from './menu';
