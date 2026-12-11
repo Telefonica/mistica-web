@@ -12,9 +12,16 @@ import {IconButton, ToggleIconButton} from './icon-button';
 import {iconContainerSize, iconSize} from './icon-button.css';
 import {TableActionsHeader} from './table-actions-header';
 import TableCellText from './table-cell-text';
-import {TableCardColumnLabel, TableHeaderCell} from './table-header-cell';
+import {
+    TableCardColumnLabel,
+    TableHeaderCell,
+    TableSortLiveRegion,
+    isSortableHeading,
+} from './table-header-cell';
 
-import type {TableHeading} from './table-header-cell';
+import type {TableHeaderCellSortProps, TableHeading, TableNonSortableHeading} from './table-header-cell';
+import type {TableSort} from './table-sort';
+import type {ExclusifyUnion} from './utils/utility-types';
 import type {CardAction} from './card-internal';
 import type {DataAttributes} from './utils/types';
 
@@ -43,12 +50,32 @@ type TableRow = Array<React.ReactNode> | TableRowObject;
 const getRowKey = (row: TableRow, rowIndex: number): string | number =>
     !Array.isArray(row) && row.id !== undefined ? `id:${row.id}` : rowIndex;
 
+type TableSortingProps = ExclusifyUnion<
+    | {
+          /**
+           * Every item can be a plain node or an object with a `title`, an optional `slot`, and the sort
+           * settings of the column
+           */
+          heading?: Array<TableHeading>;
+          /**
+           * The sorted column, or null. The Table does not reorder the rows: `content` must come already
+           * sorted, for example from the server
+           */
+          sort: TableSort | null;
+          /** Called with the next state by the header sort controls */
+          onSortChange: (sort: TableSort | null) => void;
+          /** Disables the sort controls while the content loads. The sorted column and direction are kept */
+          sortDisabled?: boolean;
+      }
+    | {
+          /** A sortable column needs the `sort` and `onSortChange` props */
+          heading?: Array<TableNonSortableHeading>;
+          sort?: undefined;
+          onSortChange?: undefined;
+      }
+>;
+
 type TableProps = {
-    /**
-     * Every item can be a plain node or an object with a `title` and an optional `slot`, which renders
-     * custom content next to the title
-     */
-    heading?: Array<TableHeading>;
     content?: Array<TableRow>;
     boxed?: boolean;
     emptyCase?: React.ReactNode;
@@ -84,7 +111,7 @@ type TableProps = {
     'aria-label'?: string;
     'aria-labelledby'?: string;
     'aria-describedby'?: string;
-};
+} & TableSortingProps;
 
 const CellActionIconButton = (props: CardAction) => {
     // We render IconButton if Icon prop was passed. Otherwise, ToggleIconButton will be used
@@ -136,6 +163,9 @@ export const Table = React.forwardRef(
             hideHeaders,
             scrollOverResponsiveLayout,
             rowHeaderIndex,
+            sort,
+            onSortChange,
+            sortDisabled,
             ...otherProps
         }: TableProps,
         ref: React.Ref<HTMLDivElement>
@@ -146,6 +176,13 @@ export const Table = React.forwardRef(
             }
             return columnTextAlign;
         };
+
+        // The types already forbid a sortable heading without the sort props, but a JavaScript consumer can still send one.
+        // onSortChange comes first: after `sort !== undefined` TypeScript considers it always defined
+        const getHeaderCellSortProps = (header: TableHeading): TableHeaderCellSortProps =>
+            isSortableHeading(header) && onSortChange && sort !== undefined
+                ? {heading: header, sort, onSortChange, sortDisabled}
+                : {heading: header, sort};
 
         const collapsedRowsMode = responsive === 'collapse-rows';
         const hideHeadersInMobile = hideHeaders === true || hideHeaders === 'mobile';
@@ -178,7 +215,6 @@ export const Table = React.forwardRef(
                             {heading.map((header, idx) => (
                                 <TableHeaderCell
                                     key={idx}
-                                    heading={header}
                                     textAlign={getColumnTextAlign(idx)}
                                     verticalAlign={rowVerticalAlign}
                                     className={classNames(
@@ -190,7 +226,9 @@ export const Table = React.forwardRef(
                                                 idx === heading.length - 1 && !hasActionsColumn,
                                         }
                                     )}
-                                    style={{minWidth: columnWidth?.[idx], width: columnWidth?.[idx]}}
+                                    columnWidth={columnWidth?.[idx]}
+                                    column={idx}
+                                    {...getHeaderCellSortProps(header)}
                                 />
                             ))}
                             {hasActionsColumn && <TableActionsHeader />}
@@ -366,6 +404,8 @@ export const Table = React.forwardRef(
             </table>
         );
 
+        const sortLiveRegion = sort !== undefined && <TableSortLiveRegion heading={heading} sort={sort} />;
+
         const getScrollContainerStyles = (overResponsiveLayout = false) => {
             return {
                 className: classNames(styles.scrollContainer, {
@@ -393,7 +433,10 @@ export const Table = React.forwardRef(
                     ref={ref}
                     dataAttributes={{testid: 'Table', ...dataAttributes}}
                 >
-                    <div {...getScrollContainerStyles()}>{table}</div>
+                    <div {...getScrollContainerStyles()}>
+                        {table}
+                        {sortLiveRegion}
+                    </div>
                 </InternalBoxed>
             );
         }
@@ -405,6 +448,7 @@ export const Table = React.forwardRef(
                 {...getScrollContainerStyles(scrollOverResponsiveLayout)}
             >
                 {table}
+                {sortLiveRegion}
             </div>
         );
     }

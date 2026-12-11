@@ -1,9 +1,11 @@
 import * as React from 'react';
-import {ResponsiveLayout, Box, Table, Tag, Tooltip, Touchable} from '..';
+import {ResponsiveLayout, Box, Inline, Table, Tag, Tooltip, Touchable} from '..';
 import IconLightningRegular from '@telefonica/mistica-icons/icon-lightning-regular';
 import IconInformationRegular from '@telefonica/mistica-icons/icon-information-regular';
+import IconEuroSymbolRegular from '@telefonica/mistica-icons/icon-euro-symbol-regular';
 
 import type {Variant} from '../theme-variant-context';
+import type {TableHeading, TableNonSortableHeading, TableSort} from '..';
 
 export default {
     title: 'Components/Table',
@@ -54,6 +56,25 @@ type Args = {
     rowHeader: boolean;
     rowHeaderIndex: number;
     headerSlot: boolean;
+    sortable: boolean;
+    sortTooltip: boolean;
+    sortDisabled: boolean;
+    priceTitleNode: boolean;
+};
+
+const SORTABLE_COLUMNS = [1, 2, 3];
+
+// The Table does not reorder the rows yet, so the story sorts them, like a server would
+const sortFoodList = (list: typeof foodList, sort: TableSort | null) => {
+    if (!sort) {
+        return list;
+    }
+
+    const getValue = (row: (typeof foodList)[number]) =>
+        parseFloat(String(row[sort.column]).replace(',', '.'));
+    const direction = sort.direction === 'ascending' ? 1 : -1;
+
+    return [...list].sort((first, second) => direction * (getValue(first) - getValue(second)));
 };
 
 const caloriesHeaderSlot = (
@@ -84,48 +105,97 @@ export const Default: StoryComponent<Args> = ({
     rowHeader,
     rowHeaderIndex,
     headerSlot,
+    sortable,
+    sortTooltip,
+    sortDisabled,
+    priceTitleNode,
 }) => {
+    const [sort, setSort] = React.useState<TableSort | null>(null);
+
+    type ColumnHeading = {title: string; column: number; slot?: React.ReactNode; titleNode?: React.ReactNode};
+
+    const getNonSortableHeading = ({title, slot, titleNode}: ColumnHeading): TableNonSortableHeading => {
+        if (titleNode) {
+            return {title: titleNode, slot};
+        }
+
+        return slot ? {title, slot} : title;
+    };
+
+    const getSortableHeading = (columnHeading: ColumnHeading): TableHeading => {
+        const {title, column, slot, titleNode} = columnHeading;
+        if (!SORTABLE_COLUMNS.includes(column)) {
+            return getNonSortableHeading(columnHeading);
+        }
+
+        // A node title has no text, so columnName names the column in the sort announcement
+        return titleNode
+            ? {title: titleNode, columnName: title, slot, sortable: true, sortTooltip}
+            : {title, slot, sortable: true, sortTooltip};
+    };
+
+    const getHeadings = <Heading,>(
+        getHeading: (columnHeading: ColumnHeading) => Heading
+    ): Array<Heading | string> => [
+        'Type of food',
+        getHeading({title: 'Calories', column: 1, slot: headerSlot ? caloriesHeaderSlot : undefined}),
+        getHeading({title: 'Tasty Factor', column: 2}),
+        getHeading({
+            title: 'Average Price',
+            column: 3,
+            titleNode: priceTitleNode ? (
+                <Inline space={4} alignItems="center">
+                    <IconEuroSymbolRegular size={16} />
+                    Price
+                </Inline>
+            ) : undefined,
+        }),
+        'Rarity',
+        'Average Rating',
+    ];
+
+    const tableProps = {
+        fullWidth,
+        maxHeight,
+        responsive,
+        boxed,
+        columnTextAlign,
+        columnWidth,
+        rowVerticalAlign,
+        rowHeaderIndex: rowHeader ? rowHeaderIndex : undefined,
+        content: sortFoodList(foodList.slice(0, numItems), sortable ? sort : null).map((row, index) => {
+            const actionsCount = actions ? (index + 1) % 3 : 0;
+            return actionsCount === 0
+                ? row
+                : {
+                      cells: row,
+                      actions: Array.from({length: actionsCount}, (_, id) => ({
+                          onPress: () => {},
+                          Icon: IconLightningRegular,
+                          label: `row-${index}-action-${id}`,
+                      })),
+                  };
+        }),
+        emptyCase,
+        scrollOverResponsiveLayout,
+        hideHeaders: hideHeaders === 'true' || hideHeaders === 'false' ? hideHeaders === 'true' : hideHeaders,
+    };
+
     return (
         <ResponsiveLayout variant={variantOutside}>
             <Box paddingY={24}>
-                <Table
-                    fullWidth={fullWidth}
-                    maxHeight={maxHeight}
-                    responsive={responsive}
-                    boxed={boxed}
-                    heading={[
-                        'Type of food',
-                        headerSlot ? {title: 'Calories', slot: caloriesHeaderSlot} : 'Calories',
-                        'Tasty Factor',
-                        'Average Price',
-                        'Rarity',
-                        'Average Rating',
-                    ]}
-                    columnTextAlign={columnTextAlign}
-                    columnWidth={columnWidth}
-                    rowVerticalAlign={rowVerticalAlign}
-                    rowHeaderIndex={rowHeader ? rowHeaderIndex : undefined}
-                    content={foodList.slice(0, numItems).map((row, index) => {
-                        const actionsCount = actions ? (index + 1) % 3 : 0;
-                        return actionsCount === 0
-                            ? row
-                            : {
-                                  cells: row,
-                                  actions: Array.from({length: actionsCount}, (_, id) => ({
-                                      onPress: () => {},
-                                      Icon: IconLightningRegular,
-                                      label: `row-${index}-action-${id}`,
-                                  })),
-                              };
-                    })}
-                    emptyCase={emptyCase}
-                    scrollOverResponsiveLayout={scrollOverResponsiveLayout}
-                    hideHeaders={
-                        hideHeaders === 'true' || hideHeaders === 'false'
-                            ? hideHeaders === 'true'
-                            : hideHeaders
-                    }
-                />
+                {/* Without sortable, the story keeps a Table with no sort props */}
+                {sortable ? (
+                    <Table
+                        {...tableProps}
+                        heading={getHeadings(getSortableHeading)}
+                        sort={sort}
+                        onSortChange={setSort}
+                        sortDisabled={sortDisabled}
+                    />
+                ) : (
+                    <Table {...tableProps} heading={getHeadings(getNonSortableHeading)} />
+                )}
             </Box>
         </ResponsiveLayout>
     );
@@ -149,6 +219,10 @@ Default.args = {
     rowHeader: false,
     rowHeaderIndex: 0,
     headerSlot: false,
+    sortable: false,
+    sortTooltip: false,
+    sortDisabled: false,
+    priceTitleNode: false,
 };
 Default.argTypes = {
     variantOutside: {
@@ -174,4 +248,11 @@ Default.argTypes = {
         control: {type: 'select'},
     },
     rowHeaderIndex: {if: {arg: 'rowHeader'}},
+    sortable: {description: 'Calories, Tasty Factor and Average Price get a sort control'},
+    sortTooltip: {if: {arg: 'sortable'}},
+    sortDisabled: {if: {arg: 'sortable'}},
+    priceTitleNode: {
+        description:
+            'Average Price gets a node title with an icon. When sortable, its columnName names it in the sort announcement',
+    },
 };

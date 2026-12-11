@@ -87,6 +87,12 @@ export type Dictionary = {
     timerDisplayMinutesLabel: string;
     timerDisplaySecondsLabel: string;
     tableActionsHeaderLabel: string;
+    tableSortAscendingLabel: string;
+    tableSortDescendingLabel: string;
+    tableSortAction: string;
+    tableRemoveSortAction: string;
+    tableSortedAnnouncement: string;
+    tableUnsortedAnnouncement: string;
     ratingVeryBadLabel: string;
     ratingBadLabel: string;
     ratingRegularLabel: string;
@@ -700,6 +706,48 @@ export const tableActionsHeaderLabel: TextToken = {
     en: 'Actions',
     de: 'Aktionen',
     pt: 'Ações',
+};
+
+export const tableSortAscendingLabel: TextToken = {
+    es: 'en orden ascendente',
+    en: 'ascending',
+    de: 'aufsteigend',
+    pt: 'em ordem crescente',
+};
+
+export const tableSortDescendingLabel: TextToken = {
+    es: 'en orden descendente',
+    en: 'descending',
+    de: 'absteigend',
+    pt: 'em ordem decrescente',
+};
+
+export const tableSortAction: TextToken = {
+    es: 'Ordenar 1$s',
+    en: 'Sort 1$s',
+    de: '1$s sortieren',
+    pt: 'Ordenar 1$s',
+};
+
+export const tableRemoveSortAction: TextToken = {
+    es: 'Quitar orden',
+    en: 'Remove sorting',
+    de: 'Sortierung entfernen',
+    pt: 'Remover ordenação',
+};
+
+export const tableSortedAnnouncement: TextToken = {
+    es: 'Ordenado por 1$s, 2$s',
+    en: 'Sorted by 1$s, 2$s',
+    de: 'Sortiert nach 1$s, 2$s',
+    pt: 'Ordenado por 1$s, 2$s',
+};
+
+export const tableUnsortedAnnouncement: TextToken = {
+    es: 'Tabla sin ordenar',
+    en: 'Table not sorted',
+    de: 'Tabelle nicht sortiert',
+    pt: 'Tabela sem ordenação',
 };
 
 export const ratingVeryBadLabel: TextToken = {
