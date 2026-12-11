@@ -733,6 +733,37 @@ const tableSnippets: Array<Snippet> = [
                 ]}
             />`,
     },
+    {
+        group: 'Table',
+        name: 'Table with header slot',
+        code: `
+            <Table
+                heading={[
+                    'Type of food',
+                    {
+                        title: 'Calories',
+                        slot: (
+                            <Tooltip
+                                description="Kilocalories per serving"
+                                target={
+                                    <Touchable onPress={() => {}} aria-label="Calories info">
+                                        <IconInformationRegular size={16} style={{display: 'block'}} />
+                                    </Touchable>
+                                }
+                            />
+                        ),
+                    },
+                    'Tasty Factor',
+                    'Average Price',
+                ]}
+                columnTextAlign={["left", "right", "right", "right"]}
+                content={[
+                    ['Slice of pizza', '450', '95%', '5,00€'],
+                    ['Hamburger', '350', '87%', '3,50€'],
+                    ['Salad', '150', '70%', '4,00€'],
+                ]}
+            />`,
+    },
 ];
 
 const listSnippets: Array<Snippet> = [

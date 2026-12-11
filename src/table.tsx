@@ -12,7 +12,9 @@ import {IconButton, ToggleIconButton} from './icon-button';
 import {iconContainerSize, iconSize} from './icon-button.css';
 import {TableActionsHeader} from './table-actions-header';
 import TableCellText from './table-cell-text';
+import {TableCardColumnLabel, TableHeaderCell} from './table-header-cell';
 
+import type {TableHeading} from './table-header-cell';
 import type {CardAction} from './card-internal';
 import type {DataAttributes} from './utils/types';
 
@@ -26,12 +28,28 @@ const BORDER_SIZE = '1px';
 type TextAlign = 'left' | 'right' | 'center';
 type VerticalAlign = 'top' | 'middle';
 
+type TableRowObject = {
+    /**
+     * Stable identity of the row, used as its React key. Set it when the rows are sorted or filtered,
+     * so focus and the state inside the cells follow the row
+     */
+    id?: string;
+    cells: Array<React.ReactNode>;
+    actions?: ReadonlyArray<CardAction | React.ReactElement>;
+};
+
+type TableRow = Array<React.ReactNode> | TableRowObject;
+
+const getRowKey = (row: TableRow, rowIndex: number): string | number =>
+    !Array.isArray(row) && row.id !== undefined ? `id:${row.id}` : rowIndex;
+
 type TableProps = {
-    heading?: Array<React.ReactNode>;
-    content?: Array<
-        | Array<React.ReactNode>
-        | {cells: Array<React.ReactNode>; actions: ReadonlyArray<CardAction | React.ReactElement>}
-    >;
+    /**
+     * Every item can be a plain node or an object with a `title` and an optional `slot`, which renders
+     * custom content next to the title
+     */
+    heading?: Array<TableHeading>;
+    content?: Array<TableRow>;
     boxed?: boolean;
     emptyCase?: React.ReactNode;
     /**
@@ -133,7 +151,7 @@ export const Table = React.forwardRef(
         const hideHeadersInMobile = hideHeaders === true || hideHeaders === 'mobile';
         const hideHeadersInDesktop = hideHeaders === true || hideHeaders === 'desktop';
 
-        const hasActionsColumn = content.some((row) => !Array.isArray(row) && row.actions.length > 0);
+        const hasActionsColumn = content.some((row) => !Array.isArray(row) && !!row.actions?.length);
 
         const table = (
             <table
@@ -158,9 +176,11 @@ export const Table = React.forwardRef(
                             wordBreak={false}
                         >
                             {heading.map((header, idx) => (
-                                <th
-                                    scope="col"
+                                <TableHeaderCell
                                     key={idx}
+                                    heading={header}
+                                    textAlign={getColumnTextAlign(idx)}
+                                    verticalAlign={rowVerticalAlign}
                                     className={classNames(
                                         styles.cellTextAlign[getColumnTextAlign(idx)],
                                         styles.verticalAlign[rowVerticalAlign],
@@ -171,9 +191,7 @@ export const Table = React.forwardRef(
                                         }
                                     )}
                                     style={{minWidth: columnWidth?.[idx], width: columnWidth?.[idx]}}
-                                >
-                                    {header}
-                                </th>
+                                />
                             ))}
                             {hasActionsColumn && <TableActionsHeader />}
                         </Text1>
@@ -207,7 +225,7 @@ export const Table = React.forwardRef(
 
                             return (
                                 // Add position relative because in collapse-rows mode, actions are positioned absolutely in the row
-                                <tr key={rowIdx} style={{position: 'relative'}}>
+                                <tr key={getRowKey(row, rowIdx)} style={{position: 'relative'}}>
                                     {rowCells.map((cell, idx) => {
                                         const isCollapsedRowsLastItem =
                                             rowHeaderIndex === rowCells.length - 1
@@ -248,12 +266,7 @@ export const Table = React.forwardRef(
                                                     collapsedRowsMode &&
                                                     heading[idx] &&
                                                     !hideHeadersInMobile && (
-                                                        // this is aria-hidden because screen readers already read the column heading from the th
-                                                        <div className={styles.mobileCellHeading} aria-hidden>
-                                                            <Text1 medium color={vars.colors.textSecondary}>
-                                                                {heading[idx]}
-                                                            </Text1>
-                                                        </div>
+                                                        <TableCardColumnLabel heading={heading[idx]} />
                                                     )}
 
                                                 <TableCellText
