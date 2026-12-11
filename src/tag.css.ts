@@ -11,6 +11,8 @@ const tagCommon = style([
     }),
     {
         verticalAlign: 'middle',
+        maxWidth: '100%',
+        boxSizing: 'border-box',
         borderRadius: vars.borderRadii.tag,
     },
 ]);
@@ -40,3 +42,5 @@ export const smallTag = style([
 export const icon = sprinkles({display: 'block'});
 
 export const badge = sprinkles({display: 'inline-flex', paddingLeft: 4});
+
+export const iconContainer = style({flexShrink: 0});

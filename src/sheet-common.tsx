@@ -11,7 +11,14 @@ import classnames from 'classnames';
 import * as React from 'react';
 import * as styles from './sheet-common.css';
 import FocusTrap from './focus-trap';
-import {useDisableBodyScroll, useIsInViewport, useIsWithinIFrame, useScreenSize, useTheme} from './hooks';
+import {
+    useDisableBodyScroll,
+    useElementDimensions,
+    useIsInViewport,
+    useIsWithinIFrame,
+    useScreenSize,
+    useTheme,
+} from './hooks';
 import {useSetModalStateEffect} from './modal-context-provider';
 import {Portal} from './portal';
 import {Text2, Text3, Text5} from './text';
@@ -291,6 +298,8 @@ type SheetBodyProps = {
     children?: React.ReactNode;
 };
 
+const MAX_STICKY_TITLE_HEIGHT_RATIO = 0.5;
+
 export const SheetBody = ({
     title,
     subtitle,
@@ -309,6 +318,10 @@ export const SheetBody = ({
         desktop: 40,
     } as const;
 
+    const {height: titleHeight, ref: titleRef} = useElementDimensions();
+    const {height: buttonsHeight, ref: buttonsRef} = useElementDimensions();
+    const {height: availableHeight, ref: scrollableParentDimensionsRef} = useElementDimensions();
+
     const topScrollSignalRef = React.useRef<HTMLDivElement>(null);
     const bottomScrollSignalRef = React.useRef<HTMLDivElement>(null);
     const scrollableParentRef = React.useRef<HTMLElement | null>(null);
@@ -316,8 +329,9 @@ export const SheetBody = ({
     React.useEffect(() => {
         if (bottomScrollSignalRef.current) {
             scrollableParentRef.current = getScrollableParentElement(bottomScrollSignalRef.current);
+            scrollableParentDimensionsRef(scrollableParentRef.current);
         }
-    }, []);
+    }, [scrollableParentDimensionsRef]);
 
     const showTitleDivider = !useIsInViewport(topScrollSignalRef, true, {
         root: scrollableParentRef.current,
@@ -328,13 +342,24 @@ export const SheetBody = ({
     });
 
     const hasButtons = !!button || !!secondaryButton || !!link;
+    const contentHeightWithoutButtons = Math.max(0, availableHeight - buttonsHeight);
+    const canStickTitle = titleHeight <= contentHeightWithoutButtons * MAX_STICKY_TITLE_HEIGHT_RATIO;
+
     return (
         <>
             <div ref={topScrollSignalRef} />
-            <div className={styles.stickyTitle}>
+            <div
+                ref={titleRef}
+                className={classnames(styles.stickyTitle, {[styles.scrollingTitle]: !canStickTitle})}
+            >
                 {title ? (
-                    <Box paddingBottom={8} paddingTop={{mobile: 0, desktop: 40}} paddingX={paddingX}>
-                        <Text5 as="h2" id={modalTitleId} truncate>
+                    <Box
+                        className={styles.title}
+                        paddingBottom={8}
+                        paddingTop={{mobile: 0, desktop: 40}}
+                        paddingX={paddingX}
+                    >
+                        <Text5 as="h2" id={modalTitleId}>
                             {title}
                         </Text5>
                     </Box>
@@ -383,7 +408,7 @@ export const SheetBody = ({
                 </Box>
             </div>
             {hasButtons && (
-                <div className={styles.stickyButtons}>
+                <div ref={buttonsRef} className={styles.stickyButtons}>
                     {showButtonsDivider && <Divider />}
                     <Box paddingY={{mobile: 16, desktop: 40}} paddingX={paddingX}>
                         <ButtonLayout
