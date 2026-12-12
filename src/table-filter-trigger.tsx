@@ -3,9 +3,9 @@ import * as React from 'react';
 import IconControlsRegular from '@telefonica/mistica-icons/icon-controls-regular';
 import IconControlsFilled from '@telefonica/mistica-icons/icon-controls-filled';
 import {InternalIconButton} from './icon-button';
-import {combineRefs} from './utils/common';
 import {useTheme} from './hooks';
 import * as tokens from './text-tokens';
+import {combineRefs} from './utils/common';
 
 import type {TableHeadingFilter} from './table-heading';
 import type {TouchableElement} from './touchable';
@@ -55,7 +55,9 @@ export type TableFilterRenderProps = {
 };
 
 type TableFilterTriggerElementProps = Omit<TableFilterTriggerProps, 'ref'> & {
-    filter: TableHeadingFilter;
+    /** undefined for the single trigger of the collapse-rows Controls area: "Filtrar", translated */
+    'aria-label': TableHeadingFilter['aria-label'] | undefined;
+    active: TableHeadingFilter['active'];
     /** headerControlsDisabled of the Table: aria-disabled keeps the trigger focusable, like the sort control */
     disabled?: boolean;
 };
@@ -65,7 +67,17 @@ type TableFilterTriggerElementProps = Omit<TableFilterTriggerProps, 'ref'> & {
  * Mística Menu needs it to anchor itself
  */
 export const TableFilterTrigger = React.forwardRef<TouchableElement, TableFilterTriggerElementProps>(
-    ({onPress, 'aria-haspopup': ariaHasPopup, 'aria-expanded': ariaExpanded, filter, disabled}, ref) => {
+    (
+        {
+            onPress,
+            'aria-haspopup': ariaHasPopup,
+            'aria-expanded': ariaExpanded,
+            'aria-label': ariaLabel,
+            active,
+            disabled,
+        },
+        ref
+    ) => {
         const triggerRef = React.useRef<TouchableElement | null>(null);
         const activeDescriptionId = React.useId();
         const {texts, t} = useTheme();
@@ -87,19 +99,19 @@ export const TableFilterTrigger = React.forwardRef<TouchableElement, TableFilter
             <>
                 <InternalIconButton
                     ref={combineRefs<TouchableElement>(triggerRef, ref)}
-                    Icon={filter.active ? IconControlsFilled : IconControlsRegular}
+                    Icon={active ? IconControlsFilled : IconControlsRegular}
                     small
                     bleedY
                     type="neutral"
                     backgroundType="transparent"
-                    aria-label={filter['aria-label']}
-                    aria-describedby={filter.active ? activeDescriptionId : undefined}
+                    aria-label={ariaLabel ?? (texts.tableFilterLabel || t(tokens.tableFilterLabel))}
+                    aria-describedby={active ? activeDescriptionId : undefined}
                     aria-disabled={disabled}
                     aria-haspopup={ariaHasPopup}
                     aria-expanded={ariaHasPopup ? ariaExpanded : undefined}
                     onPress={handlePress}
                 />
-                {filter.active && (
+                {active && (
                     <span id={activeDescriptionId} hidden>
                         {texts.tableFilterActive || t(tokens.tableFilterActive)}
                     </span>
