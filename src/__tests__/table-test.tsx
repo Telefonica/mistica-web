@@ -1,11 +1,11 @@
 import * as React from 'react';
-import {render, screen, within} from '@testing-library/react';
-import {ThemeContextProvider, Table} from '..';
+import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
+import {ThemeContextProvider, Menu, MenuItem, Table} from '..';
 import IconLightningRegular from '@telefonica/mistica-icons/icon-lightning-regular';
 import {makeTheme} from './test-utils';
 import userEvent from '@testing-library/user-event';
 
-import type {TableHeadingCell, TableSort} from '..';
+import type {TableFilterRenderProps, TableHeadingCell, TableSort} from '..';
 
 test('Row actions in collapsed-rows mode are accessible', async () => {
     const firstActionClickSpy = jest.fn();
@@ -169,7 +169,7 @@ test('Rows without actions do not render the actions column', () => {
 
 type SortableTableProps = {
     initialSort?: TableSort | null;
-    caloriesHeading?: TableHeadingCell;
+    caloriesHeading?: TableHeadingCell & {filter?: undefined};
     sortDisabled?: boolean;
     onSortChange?: (sort: TableSort | null) => void;
 };
@@ -408,4 +408,159 @@ test('A sort change on a column without a text title is not announced', () => {
     expect(
         screen.getByText((_, element) => element?.getAttribute('aria-live') === 'polite')
     ).toBeEmptyDOMElement();
+});
+
+type FilterableTableProps = {
+    renderFilter: (props: TableFilterRenderProps) => React.ReactNode;
+    caloriesHeading?: TableHeadingCell;
+    onSortChange?: (sort: TableSort | null) => void;
+};
+
+const FilterableTable = ({
+    renderFilter,
+    caloriesHeading = {title: 'Calories', sortable: true, filter: {'aria-label': 'Filter calories'}},
+    onSortChange = () => {},
+}: FilterableTableProps) => (
+    <ThemeContextProvider theme={makeTheme()}>
+        <Table
+            heading={[
+                'Type of food',
+                caloriesHeading,
+                {title: 'Rarity', filter: {'aria-label': 'Filter rarity', active: true}},
+                'Price',
+            ]}
+            content={[['Slice of pizza', '450', 'Common', '5,00€']]}
+            sort={null}
+            onSortChange={onSortChange}
+            renderFilter={renderFilter}
+        />
+    </ThemeContextProvider>
+);
+
+test('renderFilter is called for every column with filter, and a null result renders no trigger', () => {
+    const renderedColumns: Array<number | undefined> = [];
+    render(
+        <FilterableTable
+            renderFilter={({column, renderTrigger}) => {
+                renderedColumns.push(column);
+                return column === 1 ? renderTrigger({onPress: () => {}}) : null;
+            }}
+        />
+    );
+
+    expect(new Set(renderedColumns)).toEqual(new Set([1, 2]));
+    expect(screen.getByRole('button', {name: 'Filter calories'})).toBeInTheDocument();
+    expect(screen.queryByRole('button', {name: 'Filter rarity'})).not.toBeInTheDocument();
+});
+
+test('Without renderFilter, a column with filter renders no trigger', () => {
+    // @ts-expect-error a filter needs renderFilter, but a JavaScript consumer can still send one
+    const table = <Table heading={[{title: 'Calories', filter: {'aria-label': 'Filter calories'}}]} />;
+    render(<ThemeContextProvider theme={makeTheme()}>{table}</ThemeContextProvider>);
+
+    expect(screen.queryByRole('button', {name: 'Filter calories'})).not.toBeInTheDocument();
+});
+
+test('The filter trigger is not part of the column name', () => {
+    render(<FilterableTable renderFilter={({renderTrigger}) => renderTrigger({onPress: () => {}})} />);
+
+    const caloriesHeader = screen.getByRole('columnheader', {name: 'Calories'});
+    const rarityHeader = screen.getByRole('columnheader', {name: 'Rarity'});
+
+    expect(within(caloriesHeader).getByRole('button', {name: 'Filter calories'})).toBeInTheDocument();
+    expect(within(rarityHeader).getByRole('button', {name: 'Filter rarity'})).toBeInTheDocument();
+});
+
+test('A press on the filter trigger focuses it, gives it to onPress, and does not sort', () => {
+    const onSortChangeSpy = jest.fn();
+    const focusedElements: Array<Element | null> = [];
+    const onPressSpy = jest.fn((trigger: HTMLElement) => {
+        focusedElements.push(trigger.matches(':focus') ? trigger : null);
+    });
+
+    render(
+        <FilterableTable
+            onSortChange={onSortChangeSpy}
+            renderFilter={({column, renderTrigger}) =>
+                column === 1 ? renderTrigger({onPress: onPressSpy}) : null
+            }
+        />
+    );
+
+    const trigger = screen.getByRole('button', {name: 'Filter calories'});
+    // fireEvent and not userEvent: userEvent focuses the button itself, like Chrome, but Safari does not
+    fireEvent.click(trigger);
+
+    expect(onPressSpy).toHaveBeenCalledWith(trigger);
+    expect(focusedElements).toEqual([trigger]);
+    expect(onSortChangeSpy).not.toHaveBeenCalled();
+});
+
+test('A dialog trigger gets aria-haspopup, and aria-expanded from isOpen', () => {
+    const renderTable = (isOpen: boolean) => (
+        <FilterableTable
+            renderFilter={({column, renderTrigger}) =>
+                column === 1 ? renderTrigger({onPress: () => {}, 'aria-haspopup': 'dialog', isOpen}) : null
+            }
+        />
+    );
+
+    const {rerender} = render(renderTable(false));
+    const trigger = screen.getByRole('button', {name: 'Filter calories'});
+    expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+    rerender(renderTable(true));
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('A trigger with no popup gets no aria-haspopup and no aria-expanded', () => {
+    render(<FilterableTable renderFilter={({renderTrigger}) => renderTrigger({onPress: () => {}})} />);
+
+    const trigger = screen.getByRole('button', {name: 'Filter calories'});
+    expect(trigger).not.toHaveAttribute('aria-haspopup');
+    expect(trigger).not.toHaveAttribute('aria-expanded');
+});
+
+test('A Menu takes renderTrigger as its target: it opens, closes with Escape and returns the focus', async () => {
+    render(
+        <FilterableTable
+            renderFilter={({column, renderTrigger}) =>
+                column === 1 ? (
+                    <Menu
+                        renderTarget={renderTrigger}
+                        renderMenu={({ref, className}) => (
+                            <div ref={ref} className={className}>
+                                <MenuItem label="Up to 300 kcal" onPress={() => {}} />
+                            </div>
+                        )}
+                    />
+                ) : null
+            }
+        />
+    );
+
+    const trigger = screen.getByRole('button', {name: 'Filter calories'});
+    expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.click(trigger);
+
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('menuitem', {name: 'Up to 300 kcal'})).toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+
+    await waitFor(() => {
+        expect(screen.queryByRole('menuitem', {name: 'Up to 300 kcal'})).not.toBeInTheDocument();
+    });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).toHaveFocus();
+});
+
+test('A column with the sort and the filter controls is at least 104px wide, with only a filter 56px', () => {
+    render(<FilterableTable renderFilter={({renderTrigger}) => renderTrigger({onPress: () => {}})} />);
+
+    expect(screen.getByRole('columnheader', {name: 'Calories'})).toHaveStyle({minWidth: '104px'});
+    expect(screen.getByRole('columnheader', {name: 'Rarity'})).toHaveStyle({minWidth: '56px'});
 });

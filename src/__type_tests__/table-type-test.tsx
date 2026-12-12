@@ -1,7 +1,8 @@
 import * as React from 'react';
 import {Table} from '../table';
+import {Menu} from '../menu';
 
-import type {TableHeading, TableNonSortableHeading} from '../table-heading';
+import type {TableHeading, TableNonFilterableHeading, TableNonSortableHeading} from '../table-heading';
 
 const onSortChange = () => {};
 
@@ -47,10 +48,74 @@ const onSortChange = () => {};
 // @ts-expect-error sortLabels needs a sortable column
 <Table heading={[{title: 'Name', sortLabels: {ascending: 'A-Z', descending: 'Z-A'}}]} />;
 
-const headings: Array<TableHeading> = [{title: 'Name', sortable: true}];
-<Table heading={headings} sort={null} onSortChange={onSortChange} />;
+const sortableHeadings: Array<TableNonFilterableHeading> = [{title: 'Name', sortable: true}];
+<Table heading={sortableHeadings} sort={null} onSortChange={onSortChange} />;
 // @ts-expect-error an array that can hold a sortable column needs the sort props
-<Table heading={headings} />;
+<Table heading={sortableHeadings} />;
 
-const nonSortableHeadings: Array<TableNonSortableHeading> = ['Name', {title: 'Calories'}];
-<Table heading={nonSortableHeadings} />;
+const filterableHeadings: Array<TableNonSortableHeading> = ['Name', {title: 'Calories'}];
+<Table heading={filterableHeadings} renderFilter={() => null} />;
+// @ts-expect-error an array that can hold a column with filter needs renderFilter
+<Table heading={filterableHeadings} />;
+
+const allHeadings: Array<TableHeading> = [{title: 'Name', sortable: true}];
+<Table heading={allHeadings} sort={null} onSortChange={onSortChange} renderFilter={() => null} />;
+// @ts-expect-error an array that can hold a column with filter needs renderFilter
+<Table heading={allHeadings} sort={null} onSortChange={onSortChange} />;
+
+const plainHeadings: Array<TableNonSortableHeading & TableNonFilterableHeading> = [
+    'Name',
+    {title: 'Calories'},
+];
+<Table heading={plainHeadings} />;
+
+const filter = {'aria-label': 'Filter calories', active: true};
+
+<Table
+    heading={['Name', {title: 'Calories', filter}]}
+    renderFilter={({column, renderTrigger}) => (column === 1 ? renderTrigger({onPress: () => {}}) : null)}
+/>;
+<Table
+    heading={[{title: 'Name', sortable: true, filter}]}
+    sort={null}
+    onSortChange={onSortChange}
+    renderFilter={({renderTrigger}) => (
+        <Menu
+            renderTarget={renderTrigger}
+            renderMenu={({ref, className}) => <div ref={ref} className={className} />}
+        />
+    )}
+/>;
+<Table
+    heading={[{title: 'Calories', filter}]}
+    renderFilter={({renderTrigger}) =>
+        renderTrigger({onPress: (trigger: HTMLElement) => trigger.focus(), 'aria-haspopup': 'dialog'})
+    }
+/>;
+<Table
+    heading={[{title: 'Calories', filter}]}
+    renderFilter={({renderTrigger}) =>
+        renderTrigger({onPress: () => {}, 'aria-haspopup': 'listbox', isOpen: false})
+    }
+/>;
+
+// @ts-expect-error a column with filter needs renderFilter
+<Table heading={[{title: 'Calories', filter}]} />;
+
+// @ts-expect-error a column with filter needs renderFilter, also in a sortable Table
+<Table heading={[{title: 'Calories', sortable: true, filter}]} sort={null} onSortChange={onSortChange} />;
+
+// @ts-expect-error a filter needs an aria-label for its trigger
+<Table heading={[{title: 'Calories', filter: {active: true}}]} />;
+
+<Table
+    heading={[{title: 'Calories', filter}]}
+    // @ts-expect-error a popup that is not a Mística Menu must give isOpen
+    renderFilter={({renderTrigger}) => renderTrigger({onPress: () => {}, 'aria-haspopup': 'listbox'})}
+/>;
+
+<Table
+    heading={[{title: 'Calories', filter}]}
+    // @ts-expect-error isOpen needs aria-haspopup
+    renderFilter={({renderTrigger}) => renderTrigger({onPress: () => {}, isOpen: true})}
+/>;

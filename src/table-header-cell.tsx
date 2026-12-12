@@ -40,16 +40,20 @@ const getHeadingColumnName = (heading: TableHeading): string | undefined => {
 const getHeadingSlot = (heading: TableHeading): React.ReactNode =>
     isTableHeadingCell(heading) ? heading.slot : undefined;
 
-// Figma: the sort control is 32 px wide and the cell keeps 12 px of padding on each side
-const SORTABLE_COLUMN_MIN_WIDTH = '56px';
+// Figma 2904:7730: 56 px with one control (12 + 32 + 12), 104 px with the sort and the filter controls
+const COLUMN_WITH_ONE_CONTROL_MIN_WIDTH = '56px';
+const COLUMN_WITH_TWO_CONTROLS_MIN_WIDTH = '104px';
 
-const getSortableMinWidth = (columnWidth: number | string | undefined) => {
+const getControlsMinWidth = (columnWidth: number | string | undefined, controlsCount: 1 | 2) => {
+    const minWidth =
+        controlsCount === 2 ? COLUMN_WITH_TWO_CONTROLS_MIN_WIDTH : COLUMN_WITH_ONE_CONTROL_MIN_WIDTH;
+
     // max() accepts only lengths: a keyword such as "auto" would make the whole declaration invalid
     if (columnWidth === undefined || (typeof columnWidth === 'string' && /^[a-z-]+$/i.test(columnWidth))) {
-        return SORTABLE_COLUMN_MIN_WIDTH;
+        return minWidth;
     }
 
-    return `max(${SORTABLE_COLUMN_MIN_WIDTH}, ${typeof columnWidth === 'number' ? `${columnWidth}px` : columnWidth})`;
+    return `max(${minWidth}, ${typeof columnWidth === 'number' ? `${columnWidth}px` : columnWidth})`;
 };
 
 const getSortIcon = (direction: TableSort['direction'] | undefined) => {
@@ -82,6 +86,8 @@ type TableHeaderCellProps = {
     textAlign: 'left' | 'right' | 'center';
     verticalAlign: 'top' | 'middle';
     className: string;
+    /** What the renderFilter prop of the Table returned for this column */
+    filterTrigger?: React.ReactNode;
 } & TableHeaderCellSortProps;
 
 /**
@@ -98,6 +104,7 @@ export const TableHeaderCell = ({
     textAlign,
     verticalAlign,
     className,
+    filterTrigger,
 }: TableHeaderCellProps): JSX.Element => {
     const titleId = React.useId();
     const descriptionId = React.useId();
@@ -112,8 +119,18 @@ export const TableHeaderCell = ({
     const direction = sort?.column === column ? sort.direction : undefined;
     const style = {minWidth: columnWidth, width: columnWidth};
 
+    // renderFilter can return null for a column: then the cell has no filter control
+    const filterControl =
+        filterTrigger === null || filterTrigger === undefined ? null : (
+            <div className={styles.filterTrigger}>{filterTrigger}</div>
+        );
+
+    const controlsClassName = classNames(styles.headerControls, {
+        [styles.headerControlsAtEnd]: textAlign === 'left',
+    });
+
     if (!onSortChange) {
-        if (!slot) {
+        if (!slot && !filterControl) {
             return (
                 <th scope="col" aria-sort={direction} className={className} style={style}>
                     {title}
@@ -122,13 +139,13 @@ export const TableHeaderCell = ({
         }
 
         return (
-            // Without aria-labelledby, the slot content would be part of the name of the column
+            // Without aria-labelledby, the slot content and the trigger name would be part of the name of the column
             <th
                 scope="col"
                 aria-sort={direction}
                 aria-labelledby={titleId}
                 className={className}
-                style={style}
+                style={filterControl ? {...style, minWidth: getControlsMinWidth(columnWidth, 1)} : style}
             >
                 <div
                     className={classNames(
@@ -140,7 +157,8 @@ export const TableHeaderCell = ({
                     <span id={titleId} className={styles.headerTitle}>
                         {title}
                     </span>
-                    <div className={styles.headerSlot}>{slot}</div>
+                    {slot && <div className={styles.headerSlot}>{slot}</div>}
+                    {filterControl && <div className={controlsClassName}>{filterControl}</div>}
                 </div>
             </th>
         );
@@ -209,6 +227,12 @@ export const TableHeaderCell = ({
     );
 
     const hasVisibleTooltip = !!heading.sortTooltip && isDesktopOrBigger;
+    /**
+     * Figma: when the whole cell is the sort button, the tooltip points to the middle of the cell. With a
+     * filter trigger in the cell, the tooltip goes on the sort control instead: the Tooltip opens on the
+     * hover and the focus events that bubble from its target, so a cell target would open it on the trigger
+     */
+    const hasCellTooltip = hasVisibleTooltip && isFullCellButton && !filterControl;
 
     const cellContent = (
         <div
@@ -226,16 +250,13 @@ export const TableHeaderCell = ({
                 {title}
             </span>
             {slot && <div className={styles.headerSlot}>{slot}</div>}
-            <div
-                className={classNames(styles.headerControls, {
-                    [styles.headerControlsAtEnd]: textAlign === 'left',
-                })}
-            >
-                {hasVisibleTooltip && !isFullCellButton ? (
+            <div className={controlsClassName}>
+                {hasVisibleTooltip && !hasCellTooltip ? (
                     <Tooltip description={nextActionText} target={sortControl} />
                 ) : (
                     sortControl
                 )}
+                {filterControl}
             </div>
         </div>
     );
@@ -249,13 +270,12 @@ export const TableHeaderCell = ({
                 [styles.fullCellSortHeader]: isFullCellButton,
                 [styles.fullCellSortHeaderBrand]: isFullCellButton && themeVariant === 'brand',
             })}
-            style={{...style, minWidth: getSortableMinWidth(columnWidth)}}
+            style={{...style, minWidth: getControlsMinWidth(columnWidth, filterControl ? 2 : 1)}}
         >
-            {hasVisibleTooltip && isFullCellButton ? (
+            {hasCellTooltip ? (
                 /**
-                 * Figma: when the whole cell is the sort button, the tooltip points to the middle of the
-                 * cell, not to the icon. The wrapper lets the presses through to the ::after of the
-                 * button, and the hover and focus events of the button still bubble up to it
+                 * The wrapper lets the presses through to the ::after of the button, and the hover and
+                 * focus events of the button still bubble up to it
                  */
                 <Tooltip
                     description={nextActionText}

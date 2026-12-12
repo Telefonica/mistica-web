@@ -1,11 +1,25 @@
 import * as React from 'react';
-import {ResponsiveLayout, Box, Inline, Table, Tag, Tooltip, Touchable} from '..';
+import {
+    ResponsiveLayout,
+    Box,
+    Drawer,
+    Inline,
+    Menu,
+    MenuItem,
+    RadioButton,
+    RadioGroup,
+    Stack,
+    Table,
+    Tag,
+    Tooltip,
+    Touchable,
+} from '..';
 import IconLightningRegular from '@telefonica/mistica-icons/icon-lightning-regular';
 import IconInformationRegular from '@telefonica/mistica-icons/icon-information-regular';
 import IconEuroSymbolRegular from '@telefonica/mistica-icons/icon-euro-symbol-regular';
 
 import type {Variant} from '../theme-variant-context';
-import type {TableHeading, TableNonSortableHeading, TableSort} from '..';
+import type {TableFilterRenderProps, TableHeading, TableNonSortableHeading, TableSort} from '..';
 
 export default {
     title: 'Components/Table',
@@ -60,6 +74,7 @@ type Args = {
     sortTooltip: boolean;
     sortDisabled: boolean;
     priceTitleNode: boolean;
+    filterable: boolean;
 };
 
 const SORTABLE_COLUMNS = [1, 2, 3];
@@ -76,6 +91,27 @@ const sortFoodList = (list: typeof foodList, sort: TableSort | null) => {
 
     return [...list].sort((first, second) => direction * (getValue(first) - getValue(second)));
 };
+
+type CaloriesFilter = '' | 'light' | 'heavy';
+type RarityFilter = '' | 'Common' | 'Rare';
+
+const CALORIES_FILTER_LIMIT = 300;
+
+const getRarity = (row: (typeof foodList)[number]) =>
+    (row[4] as React.ReactElement<{children: string}>).props.children;
+
+// The Table does not filter the rows, so the story filters them, like a server would
+const filterFoodList = (list: typeof foodList, caloriesFilter: CaloriesFilter, rarityFilter: RarityFilter) =>
+    list.filter((row) => {
+        const calories = Number(row[1]);
+        const matchesCalories =
+            !caloriesFilter ||
+            (caloriesFilter === 'light'
+                ? calories <= CALORIES_FILTER_LIMIT
+                : calories > CALORIES_FILTER_LIMIT);
+
+        return matchesCalories && (!rarityFilter || getRarity(row) === rarityFilter);
+    });
 
 const caloriesHeaderSlot = (
     <Tooltip
@@ -109,17 +145,72 @@ export const Default: StoryComponent<Args> = ({
     sortTooltip,
     sortDisabled,
     priceTitleNode,
+    filterable,
 }) => {
     const [sort, setSort] = React.useState<TableSort | null>(null);
+    const [caloriesFilter, setCaloriesFilter] = React.useState<CaloriesFilter>('');
+    const [rarityFilter, setRarityFilter] = React.useState<RarityFilter>('');
+    const [isRarityDrawerOpen, setIsRarityDrawerOpen] = React.useState(false);
+
+    const caloriesFilterHeading = filterable
+        ? {filter: {'aria-label': 'Filter calories', active: !!caloriesFilter}}
+        : {};
+    const rarityHeading: TableNonSortableHeading = filterable
+        ? {title: 'Rarity', filter: {'aria-label': 'Filter rarity', active: !!rarityFilter}}
+        : 'Rarity';
+
+    // A Menu for Calories and a Drawer for Rarity: each filter chooses its own container
+    const renderFilter = ({column, renderTrigger}: TableFilterRenderProps) => {
+        if (column === 1) {
+            return (
+                <Menu
+                    renderTarget={renderTrigger}
+                    renderMenu={({ref, className, close}) => (
+                        <div ref={ref} className={className}>
+                            {(
+                                [
+                                    ['', 'All'],
+                                    ['light', `Up to ${CALORIES_FILTER_LIMIT} kcal`],
+                                    ['heavy', `More than ${CALORIES_FILTER_LIMIT} kcal`],
+                                ] as const
+                            ).map(([value, label]) => (
+                                <MenuItem
+                                    key={value}
+                                    label={label}
+                                    controlType="checkbox"
+                                    checked={caloriesFilter === value}
+                                    onPress={() => {
+                                        setCaloriesFilter(value);
+                                        close();
+                                    }}
+                                />
+                            ))}
+                        </div>
+                    )}
+                />
+            );
+        }
+
+        return renderTrigger({
+            onPress: () => setIsRarityDrawerOpen(true),
+            'aria-haspopup': 'dialog',
+            isOpen: isRarityDrawerOpen,
+        });
+    };
 
     type ColumnHeading = {title: string; column: number; slot?: React.ReactNode; titleNode?: React.ReactNode};
 
-    const getNonSortableHeading = ({title, slot, titleNode}: ColumnHeading): TableNonSortableHeading => {
+    const getNonSortableHeading = ({
+        title,
+        column,
+        slot,
+        titleNode,
+    }: ColumnHeading): TableNonSortableHeading => {
         if (titleNode) {
             return {title: titleNode, slot};
         }
 
-        return slot ? {title, slot} : title;
+        return slot || column === 1 ? {title, slot, ...caloriesFilterHeading} : title;
     };
 
     const getSortableHeading = (columnHeading: ColumnHeading): TableHeading => {
@@ -128,15 +219,17 @@ export const Default: StoryComponent<Args> = ({
             return getNonSortableHeading(columnHeading);
         }
 
+        const filterHeading = column === 1 ? caloriesFilterHeading : {};
+
         // A node title has no text, so columnName names the column in the sort announcement
         return titleNode
-            ? {title: titleNode, columnName: title, slot, sortable: true, sortTooltip}
-            : {title, slot, sortable: true, sortTooltip};
+            ? {title: titleNode, columnName: title, slot, sortable: true, sortTooltip, ...filterHeading}
+            : {title, slot, sortable: true, sortTooltip, ...filterHeading};
     };
 
     const getHeadings = <Heading,>(
         getHeading: (columnHeading: ColumnHeading) => Heading
-    ): Array<Heading | string> => [
+    ): Array<Heading | TableNonSortableHeading> => [
         'Type of food',
         getHeading({title: 'Calories', column: 1, slot: headerSlot ? caloriesHeaderSlot : undefined}),
         getHeading({title: 'Tasty Factor', column: 2}),
@@ -150,7 +243,7 @@ export const Default: StoryComponent<Args> = ({
                 </Inline>
             ) : undefined,
         }),
-        'Rarity',
+        rarityHeading,
         'Average Rating',
     ];
 
@@ -163,7 +256,10 @@ export const Default: StoryComponent<Args> = ({
         columnWidth,
         rowVerticalAlign,
         rowHeaderIndex: rowHeader ? rowHeaderIndex : undefined,
-        content: sortFoodList(foodList.slice(0, numItems), sortable ? sort : null).map((row, index) => {
+        content: sortFoodList(
+            filterFoodList(foodList.slice(0, numItems), caloriesFilter, rarityFilter),
+            sortable ? sort : null
+        ).map((row, index) => {
             const actionsCount = actions ? (index + 1) % 3 : 0;
             return actionsCount === 0
                 ? row
@@ -179,6 +275,7 @@ export const Default: StoryComponent<Args> = ({
         emptyCase,
         scrollOverResponsiveLayout,
         hideHeaders: hideHeaders === 'true' || hideHeaders === 'false' ? hideHeaders === 'true' : hideHeaders,
+        renderFilter,
     };
 
     return (
@@ -195,6 +292,26 @@ export const Default: StoryComponent<Args> = ({
                     />
                 ) : (
                     <Table {...tableProps} heading={getHeadings(getNonSortableHeading)} />
+                )}
+                {isRarityDrawerOpen && (
+                    <Drawer
+                        title="Filter rarity"
+                        onClose={() => setIsRarityDrawerOpen(false)}
+                        onDismiss={() => {}}
+                    >
+                        <RadioGroup
+                            name="rarity"
+                            aria-label="Rarity"
+                            value={rarityFilter}
+                            onChange={(value) => setRarityFilter(value as RarityFilter)}
+                        >
+                            <Stack space={16}>
+                                <RadioButton value="">All</RadioButton>
+                                <RadioButton value="Common">Common</RadioButton>
+                                <RadioButton value="Rare">Rare</RadioButton>
+                            </Stack>
+                        </RadioGroup>
+                    </Drawer>
                 )}
             </Box>
         </ResponsiveLayout>
@@ -223,6 +340,7 @@ Default.args = {
     sortTooltip: false,
     sortDisabled: false,
     priceTitleNode: false,
+    filterable: false,
 };
 Default.argTypes = {
     variantOutside: {
@@ -254,5 +372,9 @@ Default.argTypes = {
     priceTitleNode: {
         description:
             'Average Price gets a node title with an icon. When sortable, its columnName names it in the sort announcement',
+    },
+    filterable: {
+        description:
+            'Calories gets a filter trigger that opens a Menu, Rarity one that opens a Drawer. The story filters the rows',
     },
 };

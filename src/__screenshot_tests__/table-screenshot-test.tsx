@@ -390,3 +390,41 @@ test('Table desktop sortable with tooltip, hover', async () => {
 
     await expectScreenshot(page, {fullPage: false});
 });
+
+test('Table desktop filterable, regular triggers', async () => {
+    const page = await openStoryPage({
+        id: 'components-table--default',
+        device: 'DESKTOP',
+        args: {filterable: true},
+    });
+
+    await expectScreenshot(page, {fullPage: false});
+});
+
+test('Table desktop sortable and filterable, active filter', async () => {
+    const page = await openSortableTable({filterable: true});
+
+    await (await screen.findByRole('button', {name: 'Filter calories'})).click();
+    await (await screen.findByRole('menuitemcheckbox', {name: 'Up to 300 kcal'})).click();
+    await page.mouse.move(0, 0);
+
+    await expectScreenshot(page, {fullPage: false});
+});
+
+test('Table desktop sortable and filterable, Menu open', async () => {
+    const page = await openSortableTable({filterable: true});
+
+    await (await screen.findByRole('button', {name: 'Filter calories'})).click();
+    await screen.findByRole('menuitemcheckbox', {name: 'All'});
+
+    await expectScreenshot(page, {fullPage: false});
+});
+
+test('Table desktop sortable with tooltip and filterable, hover on the filter trigger', async () => {
+    const page = await openSortableTable({filterable: true, sortTooltip: true});
+
+    // Neither the sort hover background nor the sort tooltip shows on the filter trigger
+    await (await screen.findByRole('button', {name: 'Filter calories'})).hover();
+
+    await expectScreenshot(page, {fullPage: false});
+});

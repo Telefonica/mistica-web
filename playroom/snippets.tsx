@@ -859,6 +859,73 @@ const tableSnippets: Array<Snippet> = [
                 })}
             />`,
     },
+    {
+        group: 'Table',
+        name: 'Table with filters',
+        code: `
+            <>
+                <Table
+                    heading={[
+                        'Type of food',
+                        {
+                            title: 'Calories',
+                            sortable: true,
+                            filter: {'aria-label': 'Filter calories', active: !!getState('calories')},
+                        },
+                        {title: 'Rarity', filter: {'aria-label': 'Filter rarity', active: !!getState('rarity')}},
+                    ]}
+                    columnTextAlign={['left', 'right', 'left']}
+                    sort={getState('sort', null)}
+                    onSortChange={setState('sort')}
+                    emptyCase="No food matches the filters"
+                    renderFilter={({column, renderTrigger}) =>
+                        column === 1 ? (
+                            <Menu
+                                renderTarget={renderTrigger}
+                                renderMenu={({ref, className, close}) => (
+                                    <div ref={ref} className={className}>
+                                        <MenuItem label="All" onPress={() => { setState('calories', ''); close(); }} />
+                                        <MenuItem label="Up to 300 kcal" onPress={() => { setState('calories', 'light'); close(); }} />
+                                    </div>
+                                )}
+                            />
+                        ) : (
+                            renderTrigger({
+                                onPress: () => setState('rarityDrawer', true),
+                                'aria-haspopup': 'dialog',
+                                isOpen: getState('rarityDrawer', false),
+                            })
+                        )
+                    }
+                    content={[
+                        ['Slice of pizza', 450, 'Common'],
+                        ['Sushi', 200, 'Rare'],
+                        ['Salad', 150, 'Common'],
+                    ]
+                        .filter(
+                            (row) =>
+                                (!getState('calories') || row[1] <= 300) &&
+                                (!getState('rarity') || row[2] === getState('rarity'))
+                        )
+                        .sort((first, second) => {
+                            const sort = getState('sort', null);
+                            if (!sort) return 0;
+                            return (sort.direction === 'ascending' ? 1 : -1) * (first[1] - second[1]);
+                        })}
+                />
+                {getState('rarityDrawer', false) && (
+                    <Drawer title="Filter rarity" onClose={() => setState('rarityDrawer', false)} onDismiss={() => {}}>
+                        <RadioGroup name="rarity" aria-label="Rarity" value={getState('rarity', '')} onChange={setState('rarity')}>
+                            <Stack space={16}>
+                                <RadioButton value="">All</RadioButton>
+                                <RadioButton value="Common">Common</RadioButton>
+                                <RadioButton value="Rare">Rare</RadioButton>
+                            </Stack>
+                        </RadioGroup>
+                    </Drawer>
+                )}
+            </>`,
+    },
 ];
 
 const listSnippets: Array<Snippet> = [
