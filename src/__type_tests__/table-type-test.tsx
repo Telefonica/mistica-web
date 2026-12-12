@@ -119,3 +119,18 @@ const filter = {'aria-label': 'Filter calories', active: true};
     // @ts-expect-error isOpen needs aria-haspopup
     renderFilter={({renderTrigger}) => renderTrigger({onPress: () => {}, isOpen: true})}
 />;
+
+// The excess property check must work in every combination of the sort and filter props
+// @ts-expect-error a misspelled key in a heading item, no sort props and no renderFilter
+<Table heading={[{title: 'Calories', fliter: filter}]} />;
+// @ts-expect-error a misspelled key in a heading item, with the sort props
+<Table heading={[{title: 'Calories', sortabel: true}]} sort={null} onSortChange={onSortChange} />;
+// @ts-expect-error a misspelled key in a heading item, with renderFilter
+<Table heading={[{title: 'Calories', fliter: filter}]} renderFilter={() => null} />;
+<Table
+    // @ts-expect-error a misspelled key in a heading item, with the sort props and renderFilter
+    heading={[{title: 'Calories', sortabel: true}]}
+    sort={null}
+    onSortChange={onSortChange}
+    renderFilter={() => null}
+/>;
