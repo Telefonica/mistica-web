@@ -95,6 +95,9 @@ export type Dictionary = {
     tableRemoveSortAction: string;
     tableSortedAnnouncement: string;
     tableUnsortedAnnouncement: string;
+    tableSortByLabel: string;
+    tableUnsortedOption: string;
+    tableFilterLabel: string;
     ratingVeryBadLabel: string;
     ratingBadLabel: string;
     ratingRegularLabel: string;
@@ -764,6 +767,27 @@ export const tableUnsortedAnnouncement: TextToken = {
     en: 'Table not sorted',
     de: 'Tabelle nicht sortiert',
     pt: 'Tabela sem ordenação',
+};
+
+export const tableSortByLabel: TextToken = {
+    es: 'Ordenar por',
+    en: 'Sort by',
+    de: 'Sortieren nach',
+    pt: 'Ordenar por',
+};
+
+export const tableUnsortedOption: TextToken = {
+    es: 'Sin ordenar',
+    en: 'Unsorted',
+    de: 'Unsortiert',
+    pt: 'Sem ordenação',
+};
+
+export const tableFilterLabel: TextToken = {
+    es: 'Filtrar',
+    en: 'Filter',
+    de: 'Filtern',
+    pt: 'Filtrar',
 };
 
 export const ratingVeryBadLabel: TextToken = {

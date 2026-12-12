@@ -2,7 +2,7 @@ import {createVar, fallbackVar, globalStyle, style, styleVariants} from '@vanill
 import * as mq from './media-queries.css';
 import {vars as skinVars} from './skins/skin-contract.css';
 import {vars as responsiveLayoutVars} from './responsive-layout.css';
-import {iconContainerSize} from './icon-button.css';
+import {bleedArea, iconContainerSize} from './icon-button.css';
 import {browserDefaultFocusOutline} from './text-field-components.css';
 
 const responsiveLayoutSideMargin = fallbackVar(responsiveLayoutVars.sideMargin, '0px');
@@ -89,8 +89,61 @@ export const scrollOverResponsiveLayout = style({
             boxSizing: 'content-box', // because we need the padding to be included in the width (we need width: fit-content + paddings)
             margin: `0 calc(${responsiveLayoutSideMargin} * -1)`,
             padding: `0 ${responsiveLayoutSideMargin}`,
+            selectors: {
+                // The Controls area goes above the cards, not next to them
+                [`${collapsedRowsInMobile}&`]: {
+                    flexDirection: 'column',
+                },
+            },
         },
     },
+});
+
+// Figma 2938:47902: 16 px between the Select, the direction button and the filter trigger
+const CONTROLS_SPACE = 16;
+
+/** Figma 2936:47447: only in collapse-rows on mobile, where the header is hidden */
+export const controls = style({
+    display: 'none',
+    '@media': {
+        [mq.tabletOrSmaller]: {
+            display: 'flex',
+            alignItems: 'center',
+            gap: CONTROLS_SPACE,
+            paddingTop: 16,
+            paddingBottom: 16,
+        },
+    },
+});
+
+// Figma "Filtrado" (194:13941): with only the filter trigger, 8 px below
+export const controlsFilterOnly = style({
+    '@media': {
+        [mq.tabletOrSmaller]: {
+            paddingBottom: 8,
+        },
+    },
+});
+
+// Figma 2938:47902: the Select takes the width that the buttons leave
+export const controlsSelect = style({
+    flex: 1,
+    minWidth: 0,
+});
+
+export const controlsFilterTrigger = style({
+    display: 'flex',
+    marginLeft: 'auto',
+});
+
+// A Mística Menu wraps the trigger in a block div, which would give the inline-flex IconButton a line box
+globalStyle(`${controlsFilterTrigger} > *`, {
+    display: 'flex',
+});
+
+// Figma: the last icon button bleeds to the right, so its icon lines up with the edge of the cards
+globalStyle(`${controls} > :last-child`, {
+    marginRight: `calc(-1 * ${bleedArea.small})`,
 });
 
 export const verticalAlign = styleVariants({

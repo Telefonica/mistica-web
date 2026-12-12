@@ -3,6 +3,8 @@ import * as React from 'react';
 import IconControlsRegular from '@telefonica/mistica-icons/icon-controls-regular';
 import IconControlsFilled from '@telefonica/mistica-icons/icon-controls-filled';
 import {InternalIconButton} from './icon-button';
+import {useTheme} from './hooks';
+import * as tokens from './text-tokens';
 import {combineRefs} from './utils/common';
 
 import type {TableHeadingFilter} from './table-heading';
@@ -53,7 +55,9 @@ export type TableFilterRenderProps = {
 };
 
 type TableFilterTriggerElementProps = Omit<TableFilterTriggerProps, 'ref'> & {
-    filter: TableHeadingFilter;
+    /** undefined for the single trigger of the collapse-rows Controls area: "Filtrar", translated */
+    'aria-label': TableHeadingFilter['aria-label'] | undefined;
+    active: TableHeadingFilter['active'];
 };
 
 /**
@@ -61,8 +65,9 @@ type TableFilterTriggerElementProps = Omit<TableFilterTriggerProps, 'ref'> & {
  * Mística Menu needs it to anchor itself
  */
 export const TableFilterTrigger = React.forwardRef<TouchableElement, TableFilterTriggerElementProps>(
-    ({onPress, 'aria-haspopup': ariaHasPopup, isOpen, filter}, ref) => {
+    ({onPress, 'aria-haspopup': ariaHasPopup, isOpen, 'aria-label': ariaLabel, active}, ref) => {
         const triggerRef = React.useRef<TouchableElement | null>(null);
+        const {texts, t} = useTheme();
 
         const handlePress = () => {
             const trigger = triggerRef.current;
@@ -78,12 +83,12 @@ export const TableFilterTrigger = React.forwardRef<TouchableElement, TableFilter
         return (
             <InternalIconButton
                 ref={combineRefs<TouchableElement>(triggerRef, ref)}
-                Icon={filter.active ? IconControlsFilled : IconControlsRegular}
+                Icon={active ? IconControlsFilled : IconControlsRegular}
                 small
                 bleedY
                 type="neutral"
                 backgroundType="transparent"
-                aria-label={filter['aria-label']}
+                aria-label={ariaLabel ?? (texts.tableFilterLabel || t(tokens.tableFilterLabel))}
                 aria-haspopup={ariaHasPopup}
                 aria-expanded={ariaHasPopup ? isOpen : undefined}
                 onPress={handlePress}

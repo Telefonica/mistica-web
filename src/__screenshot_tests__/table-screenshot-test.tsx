@@ -428,3 +428,36 @@ test('Table desktop sortable with tooltip and filterable, hover on the filter tr
 
     await expectScreenshot(page, {fullPage: false});
 });
+
+const openCollapsedTable = (args: Record<string, unknown> = {}) =>
+    openStoryPage({
+        id: 'components-table--default',
+        device: 'MOBILE_IOS',
+        args: {responsive: 'collapse-rows', numItems: 3, ...args},
+    });
+
+test('Table mobile collapse-rows Controls, sortable and filterable, unsorted', async () => {
+    const page = await openCollapsedTable({sortable: true, filterable: true});
+
+    await expectScreenshot(page, {fullPage: false});
+});
+
+test('Table mobile collapse-rows Controls, sorted descending with an active filter', async () => {
+    const page = await openCollapsedTable({sortable: true, filterable: true});
+
+    await (await screen.findByRole('combobox', {name: 'Ordenar por'})).selectOption({label: 'Calories'});
+    await (await screen.findByRole('button', {name: 'Ordenar descendente'})).click();
+
+    await (await screen.findByRole('button', {name: 'Filters'})).click();
+    await (await screen.findByRole('radio', {name: 'Up to 300 kcal'})).click();
+    await page.keyboard.press('Escape');
+    await screen.findByRole('button', {name: 'Filters, 1 applied'});
+
+    await expectScreenshot(page, {fullPage: false});
+});
+
+test('Table mobile collapse-rows Controls, filterable only', async () => {
+    const page = await openCollapsedTable({filterable: true});
+
+    await expectScreenshot(page, {fullPage: false});
+});

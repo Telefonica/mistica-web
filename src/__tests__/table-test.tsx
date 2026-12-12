@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
+import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {ThemeContextProvider, Menu, MenuItem, Table} from '..';
 import IconLightningRegular from '@telefonica/mistica-icons/icon-lightning-regular';
 import {makeTheme} from './test-utils';
@@ -564,4 +564,169 @@ test('A column with the sort and the filter controls is at least 104px wide, wit
 
     expect(screen.getByRole('columnheader', {name: 'Calories'})).toHaveStyle({minWidth: '104px'});
     expect(screen.getByRole('columnheader', {name: 'Rarity'})).toHaveStyle({minWidth: '56px'});
+});
+
+type CollapsedTableProps = {
+    initialSort?: TableSort | null;
+    sortDisabled?: boolean;
+    withSort?: boolean;
+    renderFilter?: (props: TableFilterRenderProps) => React.ReactNode;
+    filterLabel?: string;
+};
+
+const CollapsedTable = ({
+    initialSort = null,
+    sortDisabled,
+    withSort = true,
+    renderFilter = () => null,
+    filterLabel,
+}: CollapsedTableProps) => {
+    const [sort, setSort] = React.useState<TableSort | null>(initialSort);
+    const heading = [
+        'Type of food',
+        {
+            title: 'Calories',
+            sortable: true as const,
+            sortLabels: {ascending: 'de menor a mayor', descending: 'de mayor a menor'},
+            filter: {'aria-label': 'Filter calories'},
+        },
+        {title: 'Price', sortable: true as const, filter: {'aria-label': 'Filter price', active: true}},
+    ];
+
+    return (
+        <ThemeContextProvider theme={makeTheme()}>
+            {withSort ? (
+                <Table
+                    responsive="collapse-rows"
+                    heading={heading}
+                    content={[['Slice of pizza', '450', '5,00€']]}
+                    sort={sort}
+                    sortDisabled={sortDisabled}
+                    onSortChange={setSort}
+                    renderFilter={renderFilter}
+                    filterLabel={filterLabel}
+                />
+            ) : (
+                <Table
+                    responsive="collapse-rows"
+                    heading={['Type of food', {title: 'Calories', filter: {'aria-label': 'Filter calories'}}]}
+                    content={[['Slice of pizza', '450']]}
+                    renderFilter={renderFilter}
+                    filterLabel={filterLabel}
+                />
+            )}
+        </ThemeContextProvider>
+    );
+};
+
+// jsdom applies no media query, so the Controls area keeps its desktop style (display: none): hidden: true
+const getControls = () => within(screen.getByTestId('TableControls'));
+
+test('The Controls Select sorts: a column gives ascending, "Sin ordenar" removes the sort', async () => {
+    render(<CollapsedTable />);
+
+    const select = getControls().getByRole('combobox', {name: 'Ordenar por', hidden: true});
+    const columnHeader = screen.getByRole('columnheader', {name: 'Calories'});
+    expect(select).toHaveValue('');
+
+    await userEvent.selectOptions(select, 'Calories');
+    expect(select).toHaveValue('1');
+    expect(columnHeader).toHaveAttribute('aria-sort', 'ascending');
+
+    await userEvent.selectOptions(select, 'Sin ordenar');
+    expect(select).toHaveValue('');
+    expect(columnHeader).not.toHaveAttribute('aria-sort');
+});
+
+test('The Controls Select lists "Sin ordenar" and the sortable columns', () => {
+    render(<CollapsedTable />);
+
+    const options = getControls().getAllByRole('option', {hidden: true});
+    expect(options.map((option) => option.textContent)).toEqual(['Sin ordenar', 'Calories', 'Price']);
+});
+
+test('The Controls direction button toggles the direction, never removes the sort, and uses the sortLabels', async () => {
+    render(<CollapsedTable />);
+
+    // Unsorted: no column, so the button uses the default words
+    const directionButton = getControls().getByRole('button', {name: 'Ordenar ascendente', hidden: true});
+    expect(directionButton).toHaveAttribute('aria-disabled', 'true');
+
+    await userEvent.selectOptions(getControls().getByRole('combobox', {hidden: true}), 'Calories');
+    expect(directionButton).not.toHaveAttribute('aria-disabled');
+    expect(directionButton).toHaveAccessibleName('Ordenar de mayor a menor');
+
+    fireEvent.click(directionButton);
+    expect(screen.getByRole('columnheader', {name: 'Calories'})).toHaveAttribute('aria-sort', 'descending');
+    expect(directionButton).toHaveAccessibleName('Ordenar de menor a mayor');
+
+    fireEvent.click(directionButton);
+    expect(screen.getByRole('columnheader', {name: 'Calories'})).toHaveAttribute('aria-sort', 'ascending');
+});
+
+test('While sortDisabled, the Controls Select keeps the current sort and the direction button does nothing', async () => {
+    render(<CollapsedTable initialSort={{column: 1, direction: 'ascending'}} sortDisabled />);
+
+    const select = getControls().getByRole('combobox', {hidden: true});
+    await userEvent.selectOptions(select, 'Price');
+    expect(select).toHaveValue('1');
+
+    const directionButton = getControls().getByRole('button', {
+        name: 'Ordenar de mayor a menor',
+        hidden: true,
+    });
+    expect(directionButton).toHaveAttribute('aria-disabled', 'true');
+    // The focus leaves the Select, which updates its state
+    act(() => directionButton.focus());
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('columnheader', {name: 'Calories'})).toHaveAttribute('aria-sort', 'ascending');
+});
+
+test('The Controls filter trigger: renderFilter with column undefined, named by filterLabel, filled when any filter is active', () => {
+    const renderedColumns: Array<number | undefined> = [];
+    render(
+        <CollapsedTable
+            filterLabel="Filters, 1 applied"
+            renderFilter={({column, renderTrigger}) => {
+                renderedColumns.push(column);
+                return renderTrigger({onPress: () => {}});
+            }}
+        />
+    );
+
+    expect(renderedColumns).toContain(undefined);
+    expect(getControls().getByRole('button', {name: 'Filters, 1 applied', hidden: true})).toBeInTheDocument();
+});
+
+test('The Controls filter trigger is named "Filtrar" by default', () => {
+    render(
+        <CollapsedTable
+            withSort={false}
+            renderFilter={({renderTrigger}) => renderTrigger({onPress: () => {}})}
+        />
+    );
+
+    expect(getControls().getByRole('button', {name: 'Filtrar', hidden: true})).toBeInTheDocument();
+    expect(getControls().queryByRole('combobox', {hidden: true})).not.toBeInTheDocument();
+});
+
+test('Without sortable columns and without a filter trigger, there is no Controls area', () => {
+    render(<CollapsedTable withSort={false} />);
+
+    expect(screen.queryByTestId('TableControls')).not.toBeInTheDocument();
+});
+
+test('renderFilter is not called with column undefined outside collapse-rows', () => {
+    const renderedColumns: Array<number | undefined> = [];
+    render(
+        <FilterableTable
+            renderFilter={({column, renderTrigger}) => {
+                renderedColumns.push(column);
+                return renderTrigger({onPress: () => {}});
+            }}
+        />
+    );
+
+    expect(renderedColumns).not.toContain(undefined);
+    expect(screen.queryByTestId('TableControls')).not.toBeInTheDocument();
 });
