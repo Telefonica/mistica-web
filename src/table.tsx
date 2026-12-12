@@ -18,7 +18,12 @@ import {getHeadingFilter, isSortableHeading} from './table-heading';
 
 import type {TableFilterRenderProps} from './table-filter-trigger';
 import type {TableHeaderCellSortProps} from './table-header-cell';
-import type {TableHeading, TableNonFilterableHeading, TableNonSortableHeading} from './table-heading';
+import type {
+    TableHeading,
+    TableHeadingCell,
+    TableNonFilterableHeading,
+    TableNonSortableHeading,
+} from './table-heading';
 import type {TableSort} from './table-sort';
 import type {ExclusifyUnion} from './utils/utility-types';
 import type {CardAction} from './card-internal';
@@ -92,54 +97,74 @@ const logDuplicatedRowIds = (content: ReadonlyArray<TableRow>) => {
     console.error(message);
 };
 
-type TableSortingProps = ExclusifyUnion<
-    | {
+type TableSortProps = {
+    /**
+     * The sorted column, or null. The Table does not reorder the rows: `content` must come already sorted,
+     * for example from the server
+     */
+    sort: TableSort | null;
+    /** Called with the next state by the header sort controls */
+    onSortChange: (sort: TableSort | null) => void;
+    /**
+     * Disables the controls of the header while the content loads, for example while the server answers.
+     * The sorted column and direction stay visible, and the controls keep the focus
+     */
+    headerControlsDisabled?: boolean;
+};
+
+type TableFilterProps = {
+    /**
+     * Called during render for every column with `filter`. Return `renderTrigger(...)`, alone or as the
+     * `renderTarget` of a Menu, or null for no trigger. The product filters `content` itself. Keep it pure:
+     * side effects go in `onPress`. Like `onSortChange`, it needs a client component as the parent of the
+     * Table
+     */
+    renderFilter: (props: TableFilterRenderProps) => React.ReactNode;
+};
+
+type TableNoSortProps = {sort?: undefined; onSortChange?: undefined};
+type TableNoFilterProps = {renderFilter?: undefined};
+
+// A plain object type, not the intersection of the two "non" heading types: it keeps the excess property check
+type TablePlainHeading =
+    | React.ReactNode
+    | (Extract<TableHeadingCell, {sortable?: false}> & {filter?: undefined});
+
+/**
+ * One union with `heading` in every branch. Two unions that both declare `heading` would make its type an
+ * intersection of two array types, and TypeScript skips the excess property check on such a type: a
+ * misspelled key in a heading item would compile
+ */
+type TableHeadingProps = ExclusifyUnion<
+    | ({
           /**
-           * Every item can be a plain node or an object with a `title`, an optional `slot`, and the sort
-           * settings of the column
+           * Every item can be a plain node or an object with a `title`, an optional `slot`, and the sort and
+           * filter settings of the column
            */
           heading?: Array<TableHeading>;
           /** Every row needs an `id`, because the product reorders the rows */
           content?: Array<TableIdentifiedRow>;
-          /**
-           * The sorted column, or null. The Table does not reorder the rows: `content` must come already
-           * sorted, for example from the server
-           */
-          sort: TableSort | null;
-          /** Called with the next state by the header sort controls */
-          onSortChange: (sort: TableSort | null) => void;
-          /**
-           * Disables the controls of the header while the content loads, for example while the server answers.
-           * The sorted column and direction stay visible, and the controls keep the focus
-           */
-          headerControlsDisabled?: boolean;
-      }
-    | {
+      } & TableSortProps &
+          TableFilterProps)
+    | ({
+          /** A column with `filter` needs the `renderFilter` prop */
+          heading?: Array<TableNonFilterableHeading>;
+          /** Every row needs an `id`, because the product reorders the rows */
+          content?: Array<TableIdentifiedRow>;
+      } & TableSortProps &
+          TableNoFilterProps)
+    | ({
           /** A sortable column needs the `sort` and `onSortChange` props */
           heading?: Array<TableNonSortableHeading>;
           content?: Array<TableRow>;
-          sort?: undefined;
-          onSortChange?: undefined;
-      }
->;
-
-// heading is in the sort union too, so every heading item must satisfy both unions
-type TableFilteringProps = ExclusifyUnion<
-    | {
-          heading?: Array<TableHeading>;
-          /**
-           * Called during render for every column with `filter`. Return `renderTrigger(...)`, alone or as
-           * the `renderTarget` of a Menu, or null for no trigger. The product filters `content` itself. Keep
-           * it pure: side effects go in `onPress`. Like `onSortChange`, it needs a client component as the
-           * parent of the Table
-           */
-          renderFilter: (props: TableFilterRenderProps) => React.ReactNode;
-      }
-    | {
-          /** A column with `filter` needs the `renderFilter` prop */
-          heading?: Array<TableNonFilterableHeading>;
-          renderFilter?: undefined;
-      }
+      } & TableNoSortProps &
+          TableFilterProps)
+    | ({
+          /** A sortable column needs the `sort` and `onSortChange` props, a column with `filter` the `renderFilter` prop */
+          heading?: Array<TablePlainHeading>;
+          content?: Array<TableRow>;
+      } & TableNoSortProps &
+          TableNoFilterProps)
 >;
 
 type TableProps = {
@@ -177,8 +202,7 @@ type TableProps = {
     'aria-label'?: string;
     'aria-labelledby'?: string;
     'aria-describedby'?: string;
-} & TableSortingProps &
-    TableFilteringProps;
+} & TableHeadingProps;
 
 const CellActionIconButton = (props: CardAction) => {
     // We render IconButton if Icon prop was passed. Otherwise, ToggleIconButton will be used
@@ -238,7 +262,7 @@ export const Table = React.forwardRef(
         }: TableProps,
         ref: React.Ref<HTMLDivElement>
     ) => {
-        // heading is in the sort union and in the filter union, so its type is an intersection of two array types
+        // Every branch of the props has its own heading type: one wide type for the code below
         const heading: ReadonlyArray<TableHeading> = headingProp ?? [];
 
         const getColumnTextAlign = (column: number) => {
