@@ -139,6 +139,24 @@ test('Rows with id keep the state of their cells when the order changes', async 
     expect(screen.getByRole('textbox', {name: 'Salad note'})).toHaveValue('');
 });
 
+test('Duplicated row ids log an error', () => {
+    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Table
+                content={[
+                    {id: 'pizza', cells: ['Pizza']},
+                    {id: 'pizza', cells: ['Another pizza']},
+                ]}
+            />
+        </ThemeContextProvider>
+    );
+
+    expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining('Duplicated ids: pizza'));
+
+    consoleErrorSpy.mockRestore();
+});
+
 test('Rows without actions do not render the actions column', () => {
     render(
         <ThemeContextProvider theme={makeTheme()}>

@@ -34,8 +34,8 @@ type VerticalAlign = 'top' | 'middle';
 
 type TableRowObject = {
     /**
-     * Stable identity of the row, used as its React key. Set it when the rows are sorted or filtered,
-     * so focus and the state inside the cells follow the row
+     * Stable and unique identity of the row, used as its React key. Set it when the rows are sorted or
+     * filtered, so focus and the state inside the cells follow the row
      */
     id?: string;
     cells: Array<React.ReactNode>;
@@ -46,6 +46,37 @@ type TableRow = Array<React.ReactNode> | TableRowObject;
 
 const getRowKey = (row: TableRow, rowIndex: number): string | number =>
     !Array.isArray(row) && row.id !== undefined ? `id:${row.id}` : rowIndex;
+
+// The Table cannot use an effect (it has no "use client"), so it remembers what it logged during render
+const loggedDuplicatedIdsMessages = new Set<string>();
+
+const logDuplicatedRowIds = (content: ReadonlyArray<TableRow>) => {
+    const seenIds = new Set<string>();
+    const duplicatedIds = new Set<string>();
+
+    for (const row of content) {
+        if (Array.isArray(row) || row.id === undefined) {
+            continue;
+        }
+
+        if (seenIds.has(row.id)) {
+            duplicatedIds.add(row.id);
+        }
+        seenIds.add(row.id);
+    }
+
+    if (duplicatedIds.size === 0) {
+        return;
+    }
+
+    const message = `Table: every row id must be unique. Duplicated ids: ${[...duplicatedIds].join(', ')}`;
+    if (loggedDuplicatedIdsMessages.has(message)) {
+        return;
+    }
+
+    loggedDuplicatedIdsMessages.add(message);
+    console.error(message);
+};
 
 type TableSortingProps = ExclusifyUnion<
     | {
@@ -186,6 +217,10 @@ export const Table = React.forwardRef(
         const hideHeadersInDesktop = hideHeaders === true || hideHeaders === 'desktop';
 
         const hasActionsColumn = content.some((row) => !Array.isArray(row) && !!row.actions?.length);
+
+        if (process.env.NODE_ENV !== 'production') {
+            logDuplicatedRowIds(content);
+        }
 
         const table = (
             <table
