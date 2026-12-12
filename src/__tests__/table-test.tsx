@@ -5,6 +5,8 @@ import IconLightningRegular from '@telefonica/mistica-icons/icon-lightning-regul
 import {makeTheme} from './test-utils';
 import userEvent from '@testing-library/user-event';
 
+import type {TableHeadingCell, TableSort} from '..';
+
 test('Row actions in collapsed-rows mode are accessible', async () => {
     const firstActionClickSpy = jest.fn();
     const secondActionClickSpy = jest.fn();
@@ -137,6 +139,24 @@ test('Rows with id keep the state of their cells when the order changes', async 
     expect(screen.getByRole('textbox', {name: 'Salad note'})).toHaveValue('');
 });
 
+test('Duplicated row ids log an error', () => {
+    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Table
+                content={[
+                    {id: 'pizza', cells: ['Pizza']},
+                    {id: 'pizza', cells: ['Another pizza']},
+                ]}
+            />
+        </ThemeContextProvider>
+    );
+
+    expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining('Duplicated ids: pizza'));
+
+    consoleErrorSpy.mockRestore();
+});
+
 test('Rows without actions do not render the actions column', () => {
     render(
         <ThemeContextProvider theme={makeTheme()}>
@@ -145,4 +165,247 @@ test('Rows without actions do not render the actions column', () => {
     );
 
     expect(screen.getAllByRole('columnheader')).toHaveLength(2);
+});
+
+type SortableTableProps = {
+    initialSort?: TableSort | null;
+    caloriesHeading?: TableHeadingCell;
+    sortDisabled?: boolean;
+    onSortChange?: (sort: TableSort | null) => void;
+};
+
+const SortableTable = ({
+    initialSort = null,
+    caloriesHeading = {title: 'Calories', sortable: true},
+    sortDisabled,
+    onSortChange,
+}: SortableTableProps) => {
+    const [sort, setSort] = React.useState<TableSort | null>(initialSort);
+
+    return (
+        <ThemeContextProvider theme={makeTheme()}>
+            <Table
+                heading={['Type of food', caloriesHeading, {title: 'Price', sortable: true}]}
+                content={[['Slice of pizza', '450', '5,00€']]}
+                sort={sort}
+                sortDisabled={sortDisabled}
+                onSortChange={(nextSort) => {
+                    setSort(nextSort);
+                    onSortChange?.(nextSort);
+                }}
+            />
+        </ThemeContextProvider>
+    );
+};
+
+test('Sortable header goes ascending, descending and unsorted', async () => {
+    const onSortChangeSpy = jest.fn();
+    render(<SortableTable onSortChange={onSortChangeSpy} />);
+
+    const caloriesHeader = screen.getByRole('columnheader', {name: 'Calories'});
+    const sortButton = within(caloriesHeader).getByRole('button', {name: 'Calories'});
+    expect(caloriesHeader).not.toHaveAttribute('aria-sort');
+
+    await userEvent.click(sortButton);
+    expect(onSortChangeSpy).toHaveBeenLastCalledWith({column: 1, direction: 'ascending'});
+    expect(caloriesHeader).toHaveAttribute('aria-sort', 'ascending');
+
+    await userEvent.click(sortButton);
+    expect(onSortChangeSpy).toHaveBeenLastCalledWith({column: 1, direction: 'descending'});
+    expect(caloriesHeader).toHaveAttribute('aria-sort', 'descending');
+
+    await userEvent.click(sortButton);
+    expect(onSortChangeSpy).toHaveBeenLastCalledWith(null);
+    expect(caloriesHeader).not.toHaveAttribute('aria-sort');
+});
+
+test('Sorting another column starts at ascending and removes the previous sort', async () => {
+    render(<SortableTable initialSort={{column: 1, direction: 'descending'}} />);
+
+    await userEvent.click(screen.getByRole('button', {name: 'Price'}));
+
+    expect(screen.getByRole('columnheader', {name: 'Price'})).toHaveAttribute('aria-sort', 'ascending');
+    expect(screen.getByRole('columnheader', {name: 'Calories'})).not.toHaveAttribute('aria-sort');
+});
+
+test('Sort tooltip describes the next action with the default or the custom words', async () => {
+    render(
+        <SortableTable
+            caloriesHeading={{
+                title: 'Calories',
+                sortable: true,
+                sortTooltip: true,
+                sortLabels: {ascending: 'de menor a mayor', descending: 'de mayor a menor'},
+            }}
+        />
+    );
+
+    const caloriesButton = screen.getByRole('button', {name: 'Calories'});
+    expect(caloriesButton).toHaveAccessibleDescription('Ordenar de menor a mayor');
+    expect(screen.getByRole('button', {name: 'Price'})).not.toHaveAccessibleDescription();
+
+    await userEvent.click(caloriesButton);
+    expect(caloriesButton).toHaveAccessibleDescription('Ordenar de mayor a menor');
+
+    await userEvent.click(caloriesButton);
+    expect(caloriesButton).toHaveAccessibleDescription('Quitar orden');
+});
+
+test('Default words: the action says "Ordenar ascendente" and the announcement "en orden ascendente"', async () => {
+    render(<SortableTable caloriesHeading={{title: 'Calories', sortable: true, sortTooltip: true}} />);
+
+    const caloriesButton = screen.getByRole('button', {name: 'Calories'});
+    const liveRegion = screen.getByText((_, element) => element?.getAttribute('aria-live') === 'polite');
+    expect(caloriesButton).toHaveAccessibleDescription('Ordenar ascendente');
+
+    await userEvent.click(caloriesButton);
+
+    expect(caloriesButton).toHaveAccessibleDescription('Ordenar descendente');
+    expect(liveRegion).toHaveTextContent('Ordenado por Calories, en orden ascendente');
+});
+
+test('Sort control with a slot is an icon button named by the column title', async () => {
+    const onSortChangeSpy = jest.fn();
+    render(
+        <SortableTable
+            onSortChange={onSortChangeSpy}
+            caloriesHeading={{
+                title: 'Calories',
+                sortable: true,
+                slot: <button type="button">Calories info</button>,
+            }}
+        />
+    );
+
+    const caloriesHeader = screen.getByRole('columnheader', {name: 'Calories'});
+    await userEvent.click(within(caloriesHeader).getByRole('button', {name: 'Calories'}));
+
+    expect(onSortChangeSpy).toHaveBeenCalledWith({column: 1, direction: 'ascending'});
+    expect(within(caloriesHeader).getByRole('button', {name: 'Calories info'})).toBeInTheDocument();
+});
+
+test('Sort control with a node title is an icon button, and a press on the title does not sort', async () => {
+    const onSortChangeSpy = jest.fn();
+    render(
+        <SortableTable
+            onSortChange={onSortChangeSpy}
+            caloriesHeading={{title: <b>kcal</b>, columnName: 'Calories', sortable: true}}
+        />
+    );
+
+    await userEvent.click(screen.getByText('kcal'));
+    expect(onSortChangeSpy).not.toHaveBeenCalled();
+
+    const caloriesHeader = screen.getByRole('columnheader', {name: 'kcal'});
+    await userEvent.click(within(caloriesHeader).getByRole('button', {name: 'kcal'}));
+    expect(onSortChangeSpy).toHaveBeenCalledWith({column: 1, direction: 'ascending'});
+});
+
+test('Disabled sort keeps the control focusable and ignores the keyboard', async () => {
+    const onSortChangeSpy = jest.fn();
+    render(
+        <SortableTable
+            initialSort={{column: 1, direction: 'ascending'}}
+            sortDisabled
+            onSortChange={onSortChangeSpy}
+        />
+    );
+
+    const sortButton = screen.getByRole('button', {name: 'Calories'});
+    expect(sortButton).toHaveAttribute('aria-disabled', 'true');
+
+    sortButton.focus();
+    await userEvent.keyboard('{Enter}');
+
+    expect(sortButton).toHaveFocus();
+    expect(onSortChangeSpy).not.toHaveBeenCalled();
+    expect(screen.getByRole('columnheader', {name: 'Calories'})).toHaveAttribute('aria-sort', 'ascending');
+});
+
+test('Sort changes are announced, but the initial sort is not', async () => {
+    render(<SortableTable initialSort={{column: 2, direction: 'ascending'}} />);
+
+    const liveRegion = screen.getByText((_, element) => element?.getAttribute('aria-live') === 'polite');
+    expect(liveRegion).toBeEmptyDOMElement();
+
+    await userEvent.click(screen.getByRole('button', {name: 'Calories'}));
+    expect(liveRegion).toHaveTextContent('Ordenado por Calories, en orden ascendente');
+
+    await userEvent.click(screen.getByRole('button', {name: 'Calories'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Calories'}));
+    expect(liveRegion).toHaveTextContent('Tabla sin ordenar');
+});
+
+test('A sortable column with a node title is announced with its columnName', async () => {
+    render(
+        <SortableTable
+            caloriesHeading={{
+                title: <b>kcal</b>,
+                columnName: 'Calories',
+                sortable: true,
+            }}
+        />
+    );
+
+    await userEvent.click(screen.getByRole('button', {name: 'kcal'}));
+
+    expect(
+        screen.getByText((_, element) => element?.getAttribute('aria-live') === 'polite')
+    ).toHaveTextContent('Ordenado por Calories, en orden ascendente');
+});
+
+test('A column sorted from outside gets aria-sort even without a sort control', () => {
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Table
+                heading={['Type of food', 'Calories']}
+                content={[['Slice of pizza', '450']]}
+                sort={{column: 1, direction: 'descending'}}
+                onSortChange={() => {}}
+            />
+        </ThemeContextProvider>
+    );
+
+    expect(screen.getByRole('columnheader', {name: 'Calories'})).toHaveAttribute('aria-sort', 'descending');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+});
+
+test('A sortable column is at least 56px wide, also with a keyword column width', () => {
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Table
+                heading={[
+                    {title: 'Calories', sortable: true},
+                    {title: 'Price', sortable: true},
+                ]}
+                columnWidth={['auto']}
+                content={[['450', '5,00€']]}
+                sort={null}
+                onSortChange={() => {}}
+            />
+        </ThemeContextProvider>
+    );
+
+    expect(screen.getByRole('columnheader', {name: 'Calories'})).toHaveStyle({minWidth: '56px'});
+    expect(screen.getByRole('columnheader', {name: 'Price'})).toHaveStyle({minWidth: '56px'});
+});
+
+test('A sort change on a column without a text title is not announced', () => {
+    const renderTable = (sort: TableSort | null) => (
+        <ThemeContextProvider theme={makeTheme()}>
+            <Table
+                heading={['Type of food', <span key="calories">Calories</span>]}
+                content={[['Slice of pizza', '450']]}
+                sort={sort}
+                onSortChange={() => {}}
+            />
+        </ThemeContextProvider>
+    );
+
+    const {rerender} = render(renderTable(null));
+    rerender(renderTable({column: 1, direction: 'ascending'}));
+
+    expect(
+        screen.getByText((_, element) => element?.getAttribute('aria-live') === 'polite')
+    ).toBeEmptyDOMElement();
 });

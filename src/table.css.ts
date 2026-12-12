@@ -2,6 +2,8 @@ import {createVar, fallbackVar, globalStyle, style, styleVariants} from '@vanill
 import * as mq from './media-queries.css';
 import {vars as skinVars} from './skins/skin-contract.css';
 import {vars as responsiveLayoutVars} from './responsive-layout.css';
+import {iconContainerSize} from './icon-button.css';
+import {browserDefaultFocusOutline} from './text-field-components.css';
 
 const responsiveLayoutSideMargin = fallbackVar(responsiveLayoutVars.sideMargin, '0px');
 
@@ -221,22 +223,150 @@ export const cardSlot = style({
     maxWidth: CARD_SLOT_MAX_WIDTH,
 });
 
-// A visually hidden header must not keep a reachable slot, which can hold a focusable element
-globalStyle(`${hiddenHeadersInDesktop} thead ${headerSlot}`, {
+/**
+ * The content of the cell sits above the ::after of the sort button, so it lets the presses through.
+ * The button itself takes them again (fullCellSortButton)
+ */
+export const headerCellClickThrough = style({
+    pointerEvents: 'none',
+});
+
+export const headerControls = style({
+    display: 'flex',
+    flexShrink: 0,
+    alignItems: 'center',
+});
+
+// Figma: in a left aligned column the title and the slot stay together, and the controls go to the end
+export const headerControlsAtEnd = style({
+    marginLeft: 'auto',
+});
+
+export const sortableHeader = style({});
+
+const sortHoverBackground = createVar();
+
+/**
+ * Without a slot, the whole cell is the sort button: the ::after of the button covers the th, so it gets
+ * the press, the hover background and the focus ring. The th is the stacking context, so the ::after
+ * stays under the title
+ */
+export const fullCellSortHeader = style({
+    position: 'relative',
+    zIndex: 0,
+    vars: {
+        // todo https://github.com/Telefonica/mistica-web/issues/1804 confirm the hover token with the designers
+        [sortHoverBackground]: skinVars.colors.backgroundContainerHover,
+    },
+});
+
+export const fullCellSortHeaderBrand = style({
+    vars: {
+        [sortHoverBackground]: skinVars.colors.backgroundContainerBrandHover,
+    },
+});
+
+// The same width as a small IconButton, so both kinds of sort control end at the same place
+export const fullCellSortButtonContainer = style({
+    display: 'flex',
+    justifyContent: 'center',
+    flexShrink: 0,
+    width: iconContainerSize.small,
+});
+
+// A block parent would give the inline-flex IconButton a line box, which makes the header taller
+export const iconButtonSortControl = style({
+    display: 'flex',
+});
+
+// BaseTouchable only resets the cursor and the font, so the native button look goes away here
+export const fullCellSortButton = style({
+    display: 'flex',
+    border: 'none',
+    padding: 0,
+    background: 'transparent',
+    color: 'inherit',
+    // The parent lets the presses through. With aria-disabled, BaseTouchable sets "none" inline, which wins
+    pointerEvents: 'auto',
+});
+
+export const fullCellSortIcon = style({
+    display: 'flex',
+});
+
+// Figma comment 2028366975: a disabled control has 50% opacity
+export const sortIconDisabled = style({
+    opacity: 0.5,
+});
+
+globalStyle(`${fullCellSortButton}::after`, {
+    content: '""',
+    position: 'absolute',
+    inset: 0,
+    zIndex: -1,
+});
+
+globalStyle(`${fullCellSortHeader}:hover ${fullCellSortButton}:not([aria-disabled])::after`, {
     '@media': {
-        [mq.desktopOrBigger]: {
-            display: 'none',
+        [mq.supportsHover]: {
+            background: sortHoverBackground,
         },
     },
 });
 
-globalStyle(`${hiddenHeadersInMobile} thead ${headerSlot}`, {
+globalStyle(`${fullCellSortButton}:focus-visible`, {
+    outline: 'none',
+});
+
+globalStyle(`${fullCellSortButton}:focus-visible::after`, {
+    outline: browserDefaultFocusOutline,
+    outlineOffset: -2,
+});
+
+/**
+ * The icon of an unsorted column shows on hover and on keyboard focus; on a touch screen it always
+ * shows. Only :focus-visible counts: after a press the button keeps the focus, and the icon must go away
+ * when the pointer leaves
+ */
+export const sortIconHiddenUntilInteraction = style({
     '@media': {
-        [mq.tabletOrSmaller]: {
-            display: 'none',
+        [mq.supportsHover]: {
+            opacity: 0,
+            selectors: {
+                [`${sortableHeader}:hover &, ${fullCellSortButton}:focus-visible &`]: {
+                    opacity: 1,
+                },
+                // Its own rule: a browser without :has() drops only this selector (the CI Chromium is 93)
+                '&:has(:focus-visible)': {
+                    opacity: 1,
+                },
+            },
         },
     },
 });
+
+// A visually hidden header must not keep a reachable slot or control, which can hold a focusable element
+globalStyle(
+    `${hiddenHeadersInDesktop} thead ${headerSlot}, ${hiddenHeadersInDesktop} thead ${headerControls}`,
+    {
+        '@media': {
+            [mq.desktopOrBigger]: {
+                display: 'none',
+            },
+        },
+    }
+);
+
+globalStyle(
+    `${hiddenHeadersInMobile} thead ${headerSlot}, ${hiddenHeadersInMobile} thead ${headerControls}`,
+    {
+        '@media': {
+            [mq.tabletOrSmaller]: {
+                display: 'none',
+            },
+        },
+    }
+);
 
 export const collapsedRowTitle = style({
     '@media': {
