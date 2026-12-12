@@ -231,10 +231,12 @@ export const headerCellClickThrough = style({
     pointerEvents: 'none',
 });
 
+// Figma 2903:7234: the sort and the filter controls are 8 px apart
 export const headerControls = style({
     display: 'flex',
     flexShrink: 0,
     alignItems: 'center',
+    gap: HEADER_CELL_CONTENT_SPACE,
 });
 
 // Figma: in a left aligned column the title and the slot stay together, and the controls go to the end
@@ -294,6 +296,20 @@ export const fullCellSortIcon = style({
     display: 'flex',
 });
 
+/**
+ * Figma 2945:66358: the filter trigger sits above the sort area of the cell and takes its own presses, also
+ * inside a cell that lets the presses through to the sort button
+ */
+export const filterTrigger = style({
+    display: 'flex',
+    pointerEvents: 'auto',
+});
+
+// A Mística Menu wraps the trigger in a block div, which would give the inline-flex IconButton a line box
+globalStyle(`${filterTrigger} > *`, {
+    display: 'flex',
+});
+
 // Figma comment 2028366975: a disabled control has 50% opacity
 export const sortIconDisabled = style({
     opacity: 0.5,
@@ -306,7 +322,11 @@ globalStyle(`${fullCellSortButton}::after`, {
     zIndex: -1,
 });
 
-globalStyle(`${fullCellSortHeader}:hover ${fullCellSortButton}:not([aria-disabled])::after`, {
+/**
+ * The hover of the button, not of the th: the pointer on the title reaches the ::after, but the pointer on
+ * the filter trigger does not, so the filter trigger does not show the sort hover background
+ */
+globalStyle(`${fullCellSortButton}:hover:not([aria-disabled])::after`, {
     '@media': {
         [mq.supportsHover]: {
             background: sortHoverBackground,

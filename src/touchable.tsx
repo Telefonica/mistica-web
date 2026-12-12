@@ -31,7 +31,7 @@ interface CommonProps {
     'aria-controls'?: string;
     'aria-disabled'?: boolean;
     'aria-expanded'?: 'true' | 'false' | boolean;
-    'aria-haspopup'?: 'true' | 'false' | 'menu' | 'dialog' | boolean;
+    'aria-haspopup'?: React.AriaAttributes['aria-haspopup'];
     'aria-hidden'?: 'true' | 'false' | boolean;
     'aria-selected'?: 'true' | 'false' | boolean;
     'aria-labelledby'?: string;
