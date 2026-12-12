@@ -861,10 +861,12 @@ const tableSnippets: Array<Snippet> = [
     },
     {
         group: 'Table',
-        name: 'Table with filters',
+        name: 'Table with filters, and the collapse-rows Controls on mobile',
         code: `
             <>
                 <Table
+                    responsive="collapse-rows"
+                    filterLabel="Filters"
                     heading={[
                         'Type of food',
                         {
@@ -879,7 +881,13 @@ const tableSnippets: Array<Snippet> = [
                     onSortChange={setState('sort')}
                     emptyCase="No food matches the filters"
                     renderFilter={({column, renderTrigger}) =>
-                        column === 1 ? (
+                        column === undefined ? (
+                            renderTrigger({
+                                onPress: () => setState('filtersDrawer', true),
+                                'aria-haspopup': 'dialog',
+                                isOpen: getState('filtersDrawer', false),
+                            })
+                        ) : column === 1 ? (
                             <Menu
                                 renderTarget={renderTrigger}
                                 renderMenu={({ref, className, close}) => (
@@ -913,6 +921,25 @@ const tableSnippets: Array<Snippet> = [
                             return (sort.direction === 'ascending' ? 1 : -1) * (first[1] - second[1]);
                         })}
                 />
+                {getState('filtersDrawer', false) && (
+                    <Drawer title="Filters" onClose={() => setState('filtersDrawer', false)} onDismiss={() => {}}>
+                        <Stack space={32}>
+                            <RadioGroup name="calories" aria-label="Calories" value={getState('calories', '')} onChange={setState('calories')}>
+                                <Stack space={16}>
+                                    <RadioButton value="">All</RadioButton>
+                                    <RadioButton value="light">Up to 300 kcal</RadioButton>
+                                </Stack>
+                            </RadioGroup>
+                            <RadioGroup name="rarity" aria-label="Rarity" value={getState('rarity', '')} onChange={setState('rarity')}>
+                                <Stack space={16}>
+                                    <RadioButton value="">All</RadioButton>
+                                    <RadioButton value="Common">Common</RadioButton>
+                                    <RadioButton value="Rare">Rare</RadioButton>
+                                </Stack>
+                            </RadioGroup>
+                        </Stack>
+                    </Drawer>
+                )}
                 {getState('rarityDrawer', false) && (
                     <Drawer title="Filter rarity" onClose={() => setState('rarityDrawer', false)} onDismiss={() => {}}>
                         <RadioGroup name="rarity" aria-label="Rarity" value={getState('rarity', '')} onChange={setState('rarity')}>

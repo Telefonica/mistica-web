@@ -92,3 +92,16 @@ export const isSortableHeading = (heading: TableHeading): heading is SortableHea
 
 export const getHeadingFilter = (heading: TableHeading): TableHeadingFilter | undefined =>
     isTableHeadingCell(heading) ? heading.filter : undefined;
+
+export const getHeadingTitle = (heading: TableHeading): React.ReactNode =>
+    isTableHeadingCell(heading) ? heading.title : heading;
+
+/** The name of the column in words: `columnName`, else a text title. undefined for a node title */
+export const getHeadingColumnName = (heading: TableHeading): string | undefined => {
+    if (isSortableHeading(heading) && heading.columnName !== undefined) {
+        return heading.columnName;
+    }
+
+    const title = getHeadingTitle(heading);
+    return typeof title === 'string' ? title : undefined;
+};

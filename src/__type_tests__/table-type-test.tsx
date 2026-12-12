@@ -134,3 +134,7 @@ const filter = {'aria-label': 'Filter calories', active: true};
     onSortChange={onSortChange}
     renderFilter={() => null}
 />;
+
+<Table heading={[{title: 'Calories', filter}]} renderFilter={() => null} filterLabel="Filters, 1 applied" />;
+// @ts-expect-error filterLabel needs renderFilter
+<Table heading={['Name']} filterLabel="Filters" />;

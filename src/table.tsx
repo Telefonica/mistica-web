@@ -14,6 +14,7 @@ import {TableActionsHeader} from './table-actions-header';
 import TableCellText from './table-cell-text';
 import {TableCardColumnLabel, TableHeaderCell, TableSortLiveRegion} from './table-header-cell';
 import {TableFilterTrigger} from './table-filter-trigger';
+import {TableControls} from './table-controls';
 import {getHeadingFilter, isSortableHeading} from './table-heading';
 
 import type {TableFilterRenderProps} from './table-filter-trigger';
@@ -105,6 +106,11 @@ type TableFilterProps = {
      * Table
      */
     renderFilter: (props: TableFilterRenderProps) => React.ReactNode;
+    /**
+     * Accessible name of the single filter trigger of the collapse-rows Controls area on mobile, for example
+     * "Filters, 2 applied". Default: "Filtrar", translated
+     */
+    filterLabel?: string;
 };
 
 type TableNoSortProps = {sort?: undefined; onSortChange?: undefined};
@@ -238,6 +244,7 @@ export const Table = React.forwardRef(
             onSortChange,
             sortDisabled,
             renderFilter,
+            filterLabel,
             ...otherProps
         }: TableProps,
         ref: React.Ref<HTMLDivElement>
@@ -268,11 +275,43 @@ export const Table = React.forwardRef(
 
             return renderFilter({
                 column,
-                renderTrigger: (triggerProps) => <TableFilterTrigger {...triggerProps} filter={filter} />,
+                renderTrigger: (triggerProps) => (
+                    <TableFilterTrigger
+                        {...triggerProps}
+                        aria-label={filter['aria-label']}
+                        active={filter.active}
+                    />
+                ),
             });
         };
 
         const collapsedRowsMode = responsive === 'collapse-rows';
+
+        // Figma 194:13941: the single trigger of the Controls area shows when at least one column has filter
+        const headingFilters = heading.map(getHeadingFilter);
+        const controlsFilterTrigger =
+            collapsedRowsMode && renderFilter && headingFilters.some(Boolean)
+                ? renderFilter({
+                      column: undefined,
+                      renderTrigger: (triggerProps) => (
+                          <TableFilterTrigger
+                              {...triggerProps}
+                              aria-label={filterLabel}
+                              active={headingFilters.some((filter) => filter?.active)}
+                          />
+                      ),
+                  })
+                : null;
+
+        const controls = collapsedRowsMode && (
+            <TableControls
+                heading={heading}
+                filterTrigger={controlsFilterTrigger}
+                sort={sort}
+                onSortChange={onSortChange}
+                sortDisabled={sortDisabled}
+            />
+        );
         const hideHeadersInMobile = hideHeaders === true || hideHeaders === 'mobile';
         const hideHeadersInDesktop = hideHeaders === true || hideHeaders === 'desktop';
 
@@ -527,6 +566,7 @@ export const Table = React.forwardRef(
                     dataAttributes={{testid: 'Table', ...dataAttributes}}
                 >
                     <div {...getScrollContainerStyles()}>
+                        {controls}
                         {table}
                         {sortLiveRegion}
                     </div>
@@ -540,6 +580,7 @@ export const Table = React.forwardRef(
                 {...getPrefixedDataAttributes({testid: 'Table', ...dataAttributes})}
                 {...getScrollContainerStyles(scrollOverResponsiveLayout)}
             >
+                {controls}
                 {table}
                 {sortLiveRegion}
             </div>

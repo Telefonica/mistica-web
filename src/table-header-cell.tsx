@@ -19,23 +19,11 @@ import {
     useTableSortAnnouncementText,
     useTableSortTexts,
 } from './table-sort';
-import {isSortableHeading, isTableHeadingCell} from './table-heading';
+import {getHeadingColumnName, getHeadingTitle, isSortableHeading, isTableHeadingCell} from './table-heading';
 
 import type {SortableHeadingCell, TableHeading} from './table-heading';
 import type {TableSort} from './table-sort';
 import type {ExclusifyUnion} from './utils/utility-types';
-
-const getHeadingTitle = (heading: TableHeading): React.ReactNode =>
-    isTableHeadingCell(heading) ? heading.title : heading;
-
-const getHeadingColumnName = (heading: TableHeading): string | undefined => {
-    if (isSortableHeading(heading) && heading.columnName !== undefined) {
-        return heading.columnName;
-    }
-
-    const title = getHeadingTitle(heading);
-    return typeof title === 'string' ? title : undefined;
-};
 
 const getHeadingSlot = (heading: TableHeading): React.ReactNode =>
     isTableHeadingCell(heading) ? heading.slot : undefined;
@@ -56,7 +44,7 @@ const getControlsMinWidth = (columnWidth: number | string | undefined, controlsC
     return `max(${minWidth}, ${typeof columnWidth === 'number' ? `${columnWidth}px` : columnWidth})`;
 };
 
-const getSortIcon = (direction: TableSort['direction'] | undefined) => {
+export const getSortIcon = (direction: TableSort['direction'] | undefined): typeof IconArrowUpDownRegular => {
     if (direction === 'ascending') {
         return IconArrowLineUpRegular;
     }
