@@ -80,7 +80,7 @@ type Args = {
 
 const SORTABLE_COLUMNS = [1, 2, 3];
 
-// The Table does not reorder the rows yet, so the story sorts them, like a server would
+// The Table does not reorder the rows, so the story sorts them, like a server would
 const sortFoodList = (list: typeof foodList, sort: TableSort | null) => {
     if (!sort) {
         return list;

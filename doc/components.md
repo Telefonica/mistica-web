@@ -804,6 +804,59 @@ Heading items can also be objects with a `title` and a `slot`, rendered next to 
 With `responsive="collapse-rows"`, every card renders its own copy of the slot next to the column label. In
 unit tests, scope the queries for the slot to a `columnheader` or a `row` with `within(...)`.
 
+The Table gives the sort and filter controls, but it never sorts or filters the rows: it shows `content` in
+the order it receives it. The product (or its server, for paginated data) sorts and filters `content`.
+
+Sorting: a heading item with `sortable: true` gets a sort control, and the Table needs `sort` and
+`onSortChange`. A press goes ascending, descending, unsorted (`null`). Start with a value for a default sort:
+
+```tsx
+const [sort, setSort] = React.useState<TableSort | null>({column: 1, direction: 'ascending'});
+
+<Table
+  heading={['Name', {title: 'Date', sortable: true, sortTooltip: true}]}
+  sort={sort}
+  onSortChange={setSort} // next press: {column: 1, direction: 'descending'}, then null
+  sortDisabled={isLoading} // keeps the sorted column visible while the rows load
+  content={rowsSortedByTheProduct}
+/>;
+```
+
+A sortable column with a node title (for example an icon and a text) needs `columnName`, the name of the
+column in words for the announcement. `sortLabels` changes the words of the directions, for example
+`{ascending: 'de menor a mayor', descending: 'de mayor a menor'}`.
+
+Filtering: a heading item with `filter` gets a filter trigger, and the Table needs `renderFilter`, which
+decides what the trigger opens. Pass `renderTrigger` to a Menu as its `renderTarget`, or call it with
+`onPress` for a Drawer or a Dialog:
+
+```tsx
+<Table
+  heading={['Name', {title: 'Status', filter: {'aria-label': 'Filter status', active: !!status}}]}
+  renderFilter={({column, renderTrigger}) =>
+    column === 1 ? (
+      <Menu renderTarget={renderTrigger} renderMenu={...} />
+    ) : (
+      // column is undefined for the single trigger of the collapse-rows Controls area
+      renderTrigger({onPress: () => setDrawerOpen(true), 'aria-haspopup': 'dialog', isOpen: isDrawerOpen})
+    )
+  }
+  filterLabel="Filters, 1 applied" // name of the single mobile trigger. Default: "Filtrar"
+  emptyCase="No rows match the filters"
+  content={rowsFilteredByTheProduct}
+/>
+```
+
+With `responsive="collapse-rows"`, the header is hidden on mobile. An area above the cards then shows a Select
+"Ordenar por" and a direction button (when a column is sortable), and one filter trigger for all the columns
+(when a column has `filter`). The direction button switches between ascending and descending; only the "Sin
+ordenar" option of the Select removes the sort.
+
+The types reject a sortable column without `sort` and `onSortChange`, and a column with `filter` without
+`renderFilter`. For a heading in a variable, use `TableHeading` (sort and filter), `TableNonFilterableHeading`
+(sort only), `TableNonSortableHeading` (filter only), or
+`TableNonSortableHeading & TableNonFilterableHeading`.
+
 ### Grid / GridItem
 
 For CSS Grid layouts (different from `GridLayout`):
