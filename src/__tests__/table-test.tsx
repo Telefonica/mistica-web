@@ -551,10 +551,11 @@ test('A Menu takes renderTrigger as its target: it opens, closes with Escape and
 
     await userEvent.keyboard('{Escape}');
 
-    await waitFor(() => {
-        expect(screen.queryByRole('menuitem', {name: 'Up to 300 kcal'})).not.toBeInTheDocument();
-    });
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    // byText, not byRole: a byRole query on this DOM takes about 160 ms locally, and waitFor ran out of time in CI
+    await waitFor(() => {
+        expect(screen.queryByText('Up to 300 kcal')).not.toBeInTheDocument();
+    });
     expect(trigger).toHaveFocus();
 });
 
