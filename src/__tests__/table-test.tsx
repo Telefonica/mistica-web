@@ -233,6 +233,19 @@ test('Sort tooltip describes the next action with the default or the custom word
     expect(caloriesButton).toHaveAccessibleDescription('Quitar orden');
 });
 
+test('Default words: the action says "Ordenar ascendente" and the announcement "en orden ascendente"', async () => {
+    render(<SortableTable caloriesHeading={{title: 'Calories', sortable: true, sortTooltip: true}} />);
+
+    const caloriesButton = screen.getByRole('button', {name: 'Calories'});
+    const liveRegion = screen.getByText((_, element) => element?.getAttribute('aria-live') === 'polite');
+    expect(caloriesButton).toHaveAccessibleDescription('Ordenar ascendente');
+
+    await userEvent.click(caloriesButton);
+
+    expect(caloriesButton).toHaveAccessibleDescription('Ordenar descendente');
+    expect(liveRegion).toHaveTextContent('Ordenado por Calories, en orden ascendente');
+});
+
 test('Sort control with a slot is an icon button named by the column title', async () => {
     const onSortChangeSpy = jest.fn();
     render(

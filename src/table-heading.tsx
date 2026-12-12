@@ -17,7 +17,10 @@ type TableSortableHeadingSettings = {
     sortable: true;
     /** Desktop tooltip with the next action, on hover and on focus. Not shown by default */
     sortTooltip?: boolean;
-    /** Default: "en orden ascendente" and "en orden descendente", translated into each language */
+    /**
+     * Default: "Ordenar ascendente" in the actions and "Ordenado por {columnName}, en orden ascendente" in
+     * the announcement, translated into each language. A custom pair goes into both sentences
+     */
     sortLabels?: TableSortLabels;
 };
 
