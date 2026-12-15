@@ -270,13 +270,13 @@ AccessibleTargets.argTypes = {
     delay: {control: {type: 'boolean'}},
 };
 
-export const RemovableTarget: StoryComponent = () => {
+export const RemovableTarget: StoryComponent<{open: boolean}> = ({open}) => {
     const [showTarget, setShowTarget] = React.useState(true);
 
     return (
         <Stack space={64}>
             <Tooltip
-                open
+                open={open}
                 target={showTarget && <button>Removable target</button>}
                 description="Target description"
                 delay={false}
@@ -285,3 +285,6 @@ export const RemovableTarget: StoryComponent = () => {
         </Stack>
     );
 };
+
+RemovableTarget.args = {open: false};
+RemovableTarget.argTypes = {open: {control: {type: 'boolean'}}};

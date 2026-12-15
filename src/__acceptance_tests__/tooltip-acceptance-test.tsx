@@ -625,7 +625,11 @@ test('Tooltip opens on hover after the Select replaces its initial native contro
 });
 
 test('Tooltip clears its anchor when the target disappears and follows it when it returns', async () => {
-    await openStoryPage({id: 'components-tooltip--removable-target', device: 'DESKTOP'});
+    await openStoryPage({
+        id: 'components-tooltip--removable-target',
+        device: 'DESKTOP',
+        args: {open: true},
+    });
     const target = await screen.findByRole('button', {name: 'Removable target'});
     const toggleTarget = await screen.findByRole('button', {name: 'Toggle target'});
     const tooltip = await screen.findByRole('tooltip');
