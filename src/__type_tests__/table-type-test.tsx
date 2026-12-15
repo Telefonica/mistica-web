@@ -102,7 +102,7 @@ const filter = {'aria-label': 'Filter calories', active: true};
 <Table
     heading={[{title: 'Calories', filter}]}
     renderFilter={({renderTrigger}) =>
-        renderTrigger({onPress: () => {}, 'aria-haspopup': 'listbox', isOpen: false})
+        renderTrigger({onPress: () => {}, 'aria-haspopup': 'listbox', 'aria-expanded': false})
     }
 />;
 
@@ -117,14 +117,14 @@ const filter = {'aria-label': 'Filter calories', active: true};
 
 <Table
     heading={[{title: 'Calories', filter}]}
-    // @ts-expect-error a popup that is not a Mística Menu must give isOpen
+    // @ts-expect-error a popup that is not a Mística Menu must give aria-expanded
     renderFilter={({renderTrigger}) => renderTrigger({onPress: () => {}, 'aria-haspopup': 'listbox'})}
 />;
 
 <Table
     heading={[{title: 'Calories', filter}]}
-    // @ts-expect-error isOpen needs aria-haspopup
-    renderFilter={({renderTrigger}) => renderTrigger({onPress: () => {}, isOpen: true})}
+    // @ts-expect-error aria-expanded needs aria-haspopup
+    renderFilter={({renderTrigger}) => renderTrigger({onPress: () => {}, 'aria-expanded': true})}
 />;
 
 // The excess property check must work in every combination of the sort and filter props

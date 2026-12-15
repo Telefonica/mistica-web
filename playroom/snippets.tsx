@@ -893,7 +893,7 @@ const tableSnippets: Array<Snippet> = [
                             renderTrigger({
                                 onPress: () => setState('rarityDrawer', true),
                                 'aria-haspopup': 'dialog',
-                                isOpen: getState('rarityDrawer', false),
+                                'aria-expanded': getState('rarityDrawer', false),
                             })
                         )
                     }

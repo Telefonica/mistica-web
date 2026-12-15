@@ -13,22 +13,22 @@ type TableFilterPopupProps = ExclusifyUnion<
     | {
           /** Leave both out with a Mística Menu, which sets them by itself, and when the press opens nothing */
           'aria-haspopup'?: undefined;
-          isOpen?: undefined;
+          'aria-expanded'?: undefined;
       }
     | {
           /** A Drawer, a Dialog or a Sheet */
           'aria-haspopup': 'dialog';
           /**
-           * Rendered as aria-expanded. Optional, because a modal makes the trigger inert while it is open.
-           * Pass it for a Drawer that the product mounts
+           * Optional, because a modal makes the trigger inert while it is open. Pass it for a Drawer that the
+           * product mounts
            */
-          isOpen?: boolean;
+          'aria-expanded'?: boolean;
       }
     | {
           /** A non modal popup that is not a Mística Menu */
           'aria-haspopup': 'menu' | 'listbox' | 'tree' | 'grid';
-          /** Rendered as aria-expanded. Required, because the trigger stays reachable while the popup is open */
-          isOpen: boolean;
+          /** Required, because the trigger stays reachable while the popup is open */
+          'aria-expanded': boolean;
       }
 >;
 
@@ -61,7 +61,7 @@ type TableFilterTriggerElementProps = Omit<TableFilterTriggerProps, 'ref'> & {
  * Mística Menu needs it to anchor itself
  */
 export const TableFilterTrigger = React.forwardRef<TouchableElement, TableFilterTriggerElementProps>(
-    ({onPress, 'aria-haspopup': ariaHasPopup, isOpen, filter}, ref) => {
+    ({onPress, 'aria-haspopup': ariaHasPopup, 'aria-expanded': ariaExpanded, filter}, ref) => {
         const triggerRef = React.useRef<TouchableElement | null>(null);
 
         const handlePress = () => {
@@ -85,7 +85,7 @@ export const TableFilterTrigger = React.forwardRef<TouchableElement, TableFilter
                 backgroundType="transparent"
                 aria-label={filter['aria-label']}
                 aria-haspopup={ariaHasPopup}
-                aria-expanded={ariaHasPopup ? isOpen : undefined}
+                aria-expanded={ariaHasPopup ? ariaExpanded : undefined}
                 onPress={handlePress}
             />
         );

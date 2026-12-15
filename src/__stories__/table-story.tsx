@@ -194,7 +194,7 @@ export const Default: StoryComponent<Args> = ({
         return renderTrigger({
             onPress: () => setIsRarityDrawerOpen(true),
             'aria-haspopup': 'dialog',
-            isOpen: isRarityDrawerOpen,
+            'aria-expanded': isRarityDrawerOpen,
         });
     };
 

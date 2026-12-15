@@ -576,11 +576,17 @@ test('A press on the filter trigger focuses it, gives it to onPress, and does no
     expect(onSortChangeSpy).not.toHaveBeenCalled();
 });
 
-test('A dialog trigger gets aria-haspopup, and aria-expanded from isOpen', () => {
-    const renderTable = (isOpen: boolean) => (
+test('A dialog trigger gets aria-haspopup and aria-expanded', () => {
+    const renderTable = (isExpanded: boolean) => (
         <FilterableTable
             renderFilter={({column, renderTrigger}) =>
-                column === 1 ? renderTrigger({onPress: () => {}, 'aria-haspopup': 'dialog', isOpen}) : null
+                column === 1
+                    ? renderTrigger({
+                          onPress: () => {},
+                          'aria-haspopup': 'dialog',
+                          'aria-expanded': isExpanded,
+                      })
+                    : null
             }
         />
     );
