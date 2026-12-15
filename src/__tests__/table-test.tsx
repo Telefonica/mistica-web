@@ -877,7 +877,7 @@ const CollapsedTable = ({
                 <Table
                     responsive="collapse-rows"
                     heading={heading}
-                    content={[['Slice of pizza', '450', '5,00€']]}
+                    content={[{id: 'pizza', cells: ['Slice of pizza', '450', '5,00€']}]}
                     sort={sort}
                     headerControlsDisabled={headerControlsDisabled}
                     onSortChange={setSort}
@@ -888,7 +888,7 @@ const CollapsedTable = ({
                 <Table
                     responsive="collapse-rows"
                     heading={['Type of food', {title: 'Calories', filter: {'aria-label': 'Filter calories'}}]}
-                    content={[['Slice of pizza', '450']]}
+                    content={[{id: 'pizza', cells: ['Slice of pizza', '450']}]}
                     renderFilter={renderFilter}
                     filterLabel={filterLabel}
                 />
