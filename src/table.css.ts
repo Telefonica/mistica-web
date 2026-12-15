@@ -136,8 +136,9 @@ export const controlsFilterTrigger = style({
     marginLeft: 'auto',
 });
 
-// A Mística Menu wraps the trigger in a block div, which would give the inline-flex IconButton a line box
-globalStyle(`${controlsFilterTrigger} > *`, {
+// A Mística Menu wraps the trigger in a block div, which would give the inline-flex IconButton a line box.
+// The hidden description of an active filter must keep its display: none
+globalStyle(`${controlsFilterTrigger} > *:not([hidden])`, {
     display: 'flex',
 });
 

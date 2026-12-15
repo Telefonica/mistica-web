@@ -973,7 +973,11 @@ test('The Controls filter trigger: renderFilter with column undefined, named by 
     );
 
     expect(renderedColumns).toContain(undefined);
-    expect(getControls().getByRole('button', {name: 'Filters, 1 applied', hidden: true})).toBeInTheDocument();
+
+    const trigger = getControls().getByRole('button', {name: 'Filters, 1 applied', hidden: true});
+    expect(trigger).toHaveAccessibleDescription('Filtro aplicado');
+    // A display rule of the Controls area must not show the hidden description
+    expect(getComputedStyle(getControls().getByText('Filtro aplicado')).display).toBe('none');
 });
 
 test('The Controls filter trigger is named "Filtrar" by default', () => {
