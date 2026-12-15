@@ -63,6 +63,9 @@ const sortableHeadings: Array<TableNonFilterableHeading> = [{title: 'Name', sort
 const filterableHeadings: Array<TableNonSortableHeading> = ['Name', {title: 'Calories'}];
 <Table heading={filterableHeadings} renderFilter={() => null} />;
 <Table heading={filterableHeadings} renderFilter={() => null} headerControlsDisabled />;
+<Table heading={['Name']} content={[{id: 'ana', cells: ['Ana']}]} renderFilter={() => null} />;
+// @ts-expect-error with renderFilter, a row needs an id: a filter removes rows and the others move
+<Table heading={['Name']} content={[{cells: ['Ana']}]} renderFilter={() => null} />;
 // @ts-expect-error an array that can hold a column with filter needs renderFilter
 <Table heading={filterableHeadings} />;
 

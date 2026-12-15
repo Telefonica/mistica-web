@@ -883,7 +883,8 @@ const tableSnippets: Array<Snippet> = [
                             const sort = getState('sort', null);
                             if (!sort) return 0;
                             return (sort.direction === 'ascending' ? 1 : -1) * (first[1] - second[1]);
-                        });
+                        })
+                        .map((row) => ({id: row[0], cells: row}));
 
                     return (
                         <Stack space={16}>

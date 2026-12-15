@@ -651,7 +651,7 @@ const FilterableTable = ({
                 {title: 'Rarity', filter: {'aria-label': 'Filter rarity', active: true}},
                 'Price',
             ]}
-            content={[['Slice of pizza', '450', 'Common', '5,00€']]}
+            content={[{id: 'pizza', cells: ['Slice of pizza', '450', 'Common', '5,00€']}]}
             sort={null}
             onSortChange={onSortChange}
             renderFilter={renderFilter}

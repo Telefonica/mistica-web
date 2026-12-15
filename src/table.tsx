@@ -56,8 +56,8 @@ type TableRowObject = TableRowContent & {
 };
 
 /**
- * A row of a Table with sort controls. The product reorders the rows, and without an id React would move the
- * state of the cells (a checked box, the focus) to another row
+ * A row of a Table with sort or filter controls. The product reorders or removes rows, and without an id React
+ * would move the state of the cells (a checked box, the focus) to another row
  */
 type TableIdentifiedRow = TableRowContent & {
     /** Stable and unique identity of the row, used as its React key */
@@ -150,7 +150,7 @@ type TableHeadingProps = ExclusifyUnion<
            * filter settings of the column
            */
           heading?: Array<TableHeading>;
-          /** Every row needs an `id`, because the product reorders the rows */
+          /** Every row needs an `id`, because the product reorders and filters the rows */
           content?: Array<TableIdentifiedRow>;
       } & TableSortProps &
           TableFilterProps)
@@ -164,7 +164,8 @@ type TableHeadingProps = ExclusifyUnion<
     | ({
           /** A sortable column needs the `sort` and `onSortChange` props */
           heading?: Array<TableNonSortableHeading>;
-          content?: Array<TableRow>;
+          /** Every row needs an `id`, because a filter removes rows and the others move */
+          content?: Array<TableIdentifiedRow>;
       } & TableNoSortProps &
           TableFilterProps)
     | ({
