@@ -186,7 +186,7 @@ const SortableTable = ({
         <ThemeContextProvider theme={makeTheme()}>
             <Table
                 heading={['Type of food', caloriesHeading, {title: 'Price', sortable: true}]}
-                content={[['Slice of pizza', '450', '5,00€']]}
+                content={[{id: 'row', cells: ['Slice of pizza', '450', '5,00€']}]}
                 sort={sort}
                 headerControlsDisabled={headerControlsDisabled}
                 onSortChange={(nextSort) => {
@@ -359,7 +359,7 @@ test('A column sorted from outside gets aria-sort even without a sort control', 
         <ThemeContextProvider theme={makeTheme()}>
             <Table
                 heading={['Type of food', 'Calories']}
-                content={[['Slice of pizza', '450']]}
+                content={[{id: 'row', cells: ['Slice of pizza', '450']}]}
                 sort={{column: 1, direction: 'descending'}}
                 onSortChange={() => {}}
             />
@@ -379,7 +379,7 @@ test('A sortable column is at least 56px wide, also with a keyword column width'
                     {title: 'Price', sortable: true},
                 ]}
                 columnWidth={['auto']}
-                content={[['450', '5,00€']]}
+                content={[{id: 'row', cells: ['450', '5,00€']}]}
                 sort={null}
                 onSortChange={() => {}}
             />
@@ -395,7 +395,7 @@ test('A sort change on a column without a text title is not announced', () => {
         <ThemeContextProvider theme={makeTheme()}>
             <Table
                 heading={['Type of food', <span key="calories">Calories</span>]}
-                content={[['Slice of pizza', '450']]}
+                content={[{id: 'row', cells: ['Slice of pizza', '450']}]}
                 sort={sort}
                 onSortChange={() => {}}
             />

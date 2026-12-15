@@ -165,9 +165,12 @@ export const Default: StoryComponent<Args> = ({
         rowHeaderIndex: rowHeader ? rowHeaderIndex : undefined,
         content: sortFoodList(foodList.slice(0, numItems), sortable ? sort : null).map((row, index) => {
             const actionsCount = actions ? (index + 1) % 3 : 0;
+            // The food name is unique and stays with the row when the story sorts the list
+            const id = String(row[0]);
             return actionsCount === 0
-                ? row
+                ? {id, cells: row}
                 : {
+                      id,
                       cells: row,
                       actions: Array.from({length: actionsCount}, (_, id) => ({
                           onPress: () => {},

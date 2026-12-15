@@ -803,7 +803,7 @@ const tableSnippets: Array<Snippet> = [
                     const sort = getState("sort", null);
                     if (!sort) return 0;
                     return (sort.direction === 'ascending' ? 1 : -1) * (first[sort.column] - second[sort.column]);
-                })}
+                }).map((row) => ({id: row[0], cells: row}))}
             />`,
     },
     {
@@ -856,7 +856,7 @@ const tableSnippets: Array<Snippet> = [
                     const sort = getState("sort", null);
                     if (!sort) return 0;
                     return (sort.direction === 'ascending' ? 1 : -1) * (first[sort.column] - second[sort.column]);
-                })}
+                }).map((row) => ({id: row[0], cells: row}))}
             />`,
     },
 ];

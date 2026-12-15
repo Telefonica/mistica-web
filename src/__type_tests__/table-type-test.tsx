@@ -29,6 +29,13 @@ const onSortChange = () => {};
 // @ts-expect-error headerControlsDisabled needs the sort and onSortChange props
 <Table heading={['Name']} headerControlsDisabled />;
 
+<Table heading={['Name']} content={[['Ana'], {cells: ['Luis']}]} />;
+<Table heading={['Name']} content={[{id: 'ana', cells: ['Ana']}]} sort={null} onSortChange={onSortChange} />;
+// @ts-expect-error with sort, a row needs an id: the product reorders the rows
+<Table heading={['Name']} content={[{cells: ['Ana']}]} sort={null} onSortChange={onSortChange} />;
+// @ts-expect-error with sort, a row cannot be a plain array, which has no id
+<Table heading={['Name']} content={[['Ana']]} sort={null} onSortChange={onSortChange} />;
+
 <Table
     heading={[
         {title: 'kcal', columnName: 'Calories', sortable: true},

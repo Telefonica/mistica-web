@@ -32,14 +32,26 @@ const BORDER_SIZE = '1px';
 type TextAlign = 'left' | 'right' | 'center';
 type VerticalAlign = 'top' | 'middle';
 
-type TableRowObject = {
-    /**
-     * Stable and unique identity of the row, used as its React key. Set it when the rows are sorted or
-     * filtered, so focus and the state inside the cells follow the row
-     */
-    id?: string;
+type TableRowContent = {
     cells: Array<React.ReactNode>;
     actions?: ReadonlyArray<CardAction | React.ReactElement>;
+};
+
+type TableRowObject = TableRowContent & {
+    /**
+     * Stable and unique identity of the row, used as its React key, so focus and the state inside the cells
+     * follow the row
+     */
+    id?: string;
+};
+
+/**
+ * A row of a Table with sort controls. The product reorders the rows, and without an id React would move the
+ * state of the cells (a checked box, the focus) to another row
+ */
+type TableIdentifiedRow = TableRowContent & {
+    /** Stable and unique identity of the row, used as its React key */
+    id: string;
 };
 
 type TableRow = Array<React.ReactNode> | TableRowObject;
@@ -85,6 +97,8 @@ type TableSortingProps = ExclusifyUnion<
            * settings of the column
            */
           heading?: Array<TableHeading>;
+          /** Every row needs an `id`, because the product reorders the rows */
+          content?: Array<TableIdentifiedRow>;
           /**
            * The sorted column, or null. The Table does not reorder the rows: `content` must come already
            * sorted, for example from the server
@@ -101,13 +115,13 @@ type TableSortingProps = ExclusifyUnion<
     | {
           /** A sortable column needs the `sort` and `onSortChange` props */
           heading?: Array<TableNonSortableHeading>;
+          content?: Array<TableRow>;
           sort?: undefined;
           onSortChange?: undefined;
       }
 >;
 
 type TableProps = {
-    content?: Array<TableRow>;
     boxed?: boolean;
     emptyCase?: React.ReactNode;
     /**
