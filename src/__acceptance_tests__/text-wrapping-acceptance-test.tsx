@@ -4,6 +4,7 @@ import {openStoryPage, screen, setRootFontSize, waitFor} from '../test-utils';
 const LONG_TEXT = 'A long label that must remain fully readable even when the available width is limited';
 const DEFAULT_ROOT_FONT_SIZE = 16;
 const DOUBLE_ROOT_FONT_SIZE = DEFAULT_ROOT_FONT_SIZE * 2;
+const DESKTOP_SNACKBAR_MAX_WIDTH = 800;
 
 test('Sheet short title stays sticky at 200%', async () => {
     const titleText = 'Sheet title';
@@ -172,5 +173,85 @@ for (const {selection, role} of [
         });
         await option.click();
         await expect(option).toBeChecked();
+    });
+}
+
+for (const fontSize of [DEFAULT_ROOT_FONT_SIZE, DOUBLE_ROOT_FONT_SIZE]) {
+    test(`Tag reserves whole words in a scrollable Table at font size ${fontSize}`, async () => {
+        await openStoryPage({id: 'components-table--default', device: 'MOBILE_IOS'});
+        await setRootFontSize(fontSize);
+
+        const table = await screen.findByTestId('Table');
+        const scrollable = await table.evaluate((element) => element.scrollWidth > element.clientWidth);
+        expect(scrollable).toBe(true);
+
+        const tag = (await screen.findAllByTestId('Tag'))[0];
+        await tag.scrollIntoViewIfNeeded();
+        const label = (await screen.findAllByText('Common'))[0];
+        const labelLayout = await label.evaluate((element) => {
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            const bounds = element.getBoundingClientRect();
+            return {lines: range.getClientRects().length, left: bounds.left, right: bounds.right};
+        });
+        const tagLayout = await tag.evaluate((element) => {
+            const bounds = element.getBoundingClientRect();
+            return {left: bounds.left, right: bounds.right, viewport: document.documentElement.clientWidth};
+        });
+
+        expect(labelLayout.lines).toBe(1);
+        expect(labelLayout.left).toBeGreaterThanOrEqual(tagLayout.left);
+        expect(labelLayout.right).toBeLessThanOrEqual(tagLayout.right);
+        expect(Math.round(tagLayout.left)).toBeGreaterThanOrEqual(0);
+        expect(Math.round(tagLayout.right)).toBeLessThanOrEqual(tagLayout.viewport);
+    });
+}
+
+for (const small of [false, true]) {
+    test(`Tag wraps an unbroken label outside Table at 200%, small=${small}`, async () => {
+        const labelText = 'Supercalifragilisticexpialidocious'.repeat(4);
+        await openStoryPage({
+            id: 'components-tag--default',
+            device: 'MOBILE_IOS_SMALL',
+            args: {label: labelText, small, icon: true, badge: '1'},
+        });
+        await setRootFontSize(DOUBLE_ROOT_FONT_SIZE);
+
+        const tag = (await screen.findAllByTestId('Tag'))[0];
+        const layout = await tag.evaluate((element) => ({
+            fits: element.scrollWidth <= element.clientWidth,
+            right: element.getBoundingClientRect().right,
+            viewport: document.documentElement.clientWidth,
+        }));
+
+        expect(layout.fits).toBe(true);
+        expect(layout.right).toBeLessThanOrEqual(layout.viewport);
+        await expect(tag).toHaveText(labelText + '1');
+    });
+}
+
+for (const fontSize of [DEFAULT_ROOT_FONT_SIZE, DOUBLE_ROOT_FONT_SIZE]) {
+    test(`Snackbar keeps its width limit and action usable on a wide desktop at font size ${fontSize}`, async () => {
+        const actionText = `${LONG_TEXT} ${LONG_TEXT}`;
+        await openStoryPage({
+            id: 'components-snackbar--default',
+            device: 'EXTRA_LARGE_DESKTOP',
+            args: {message: LONG_TEXT, buttonText: actionText, persistent: true, dismiss: true},
+        });
+        await setRootFontSize(fontSize);
+        await (await screen.findByRole('button', {name: 'Open Snackbar'})).click();
+
+        const snackbar = await screen.findByRole('alert');
+        const layout = await snackbar.evaluate((element) => ({
+            width: parseFloat(getComputedStyle(element).width),
+            fits: element.scrollWidth <= element.clientWidth,
+        }));
+        expect(layout.width).toBeLessThanOrEqual(DESKTOP_SNACKBAR_MAX_WIDTH);
+        expect(layout.fits).toBe(true);
+
+        const action = await screen.findByRole('button', {name: actionText});
+        await expect(action).toBeVisible();
+        await action.click();
+        await expect(snackbar).toBeHidden();
     });
 }

@@ -36,3 +36,15 @@ test('RadioListSheet with long tags at 200%', async () => {
     });
     await expectScreenshot(page);
 });
+
+test('Tag keeps whole words in a horizontally scrollable Table', async () => {
+    const page = await openStoryPage({
+        id: 'components-table--default',
+        device: 'MOBILE_IOS',
+    });
+
+    const rarityHeader = await screen.findByRole('columnheader', {name: 'Rarity'});
+    await rarityHeader.scrollIntoViewIfNeeded();
+
+    await expectScreenshot(page);
+});

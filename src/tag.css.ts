@@ -1,6 +1,7 @@
 import {style} from '@vanilla-extract/css';
 import {vars} from './skins/skin-contract.css';
 import {sprinkles} from './sprinkles.css';
+import {withWordBreak} from './text.css';
 
 const tagCommon = style([
     sprinkles({
@@ -9,6 +10,7 @@ const tagCommon = style([
         alignItems: 'center',
         justifyContent: 'center',
     }),
+    withWordBreak,
     {
         verticalAlign: 'middle',
         maxWidth: '100%',

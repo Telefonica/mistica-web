@@ -1,6 +1,9 @@
 import {test, expectScreenshot} from '../test-utils/playwright';
 import {openStoryPage, screen, setRootFontSize} from '../test-utils';
 
+const DEFAULT_ROOT_FONT_SIZE = 16;
+const DOUBLE_ROOT_FONT_SIZE = DEFAULT_ROOT_FONT_SIZE * 2;
+
 for (const position of ['top-right', 'bottom-left'] as const) {
     test(`Snackbar position=${position} on desktop`, async () => {
         const page = await openStoryPage({
@@ -171,3 +174,22 @@ test('Snackbar wraps a long action at 200% font size', async () => {
     await (await screen.findByRole('button', {name: 'Open Snackbar'})).click();
     await expectScreenshot(await screen.findByRole('alert'));
 });
+
+for (const fontSize of [DEFAULT_ROOT_FONT_SIZE, DOUBLE_ROOT_FONT_SIZE]) {
+    test(`Snackbar wraps a long action on a wide desktop at font size ${fontSize}`, async () => {
+        await openStoryPage({
+            id: 'components-snackbar--default',
+            device: 'EXTRA_LARGE_DESKTOP',
+            args: {
+                message: 'A long message that must remain fully readable on a wide desktop',
+                buttonText:
+                    'A long action that must remain fully readable even when its label spans several lines',
+                persistent: true,
+                dismiss: true,
+            },
+        });
+        await setRootFontSize(fontSize);
+        await (await screen.findByRole('button', {name: 'Open Snackbar'})).click();
+        await expectScreenshot(await screen.findByRole('alert'));
+    });
+}

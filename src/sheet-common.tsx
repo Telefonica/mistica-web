@@ -343,14 +343,14 @@ export const SheetBody = ({
 
     const hasButtons = !!button || !!secondaryButton || !!link;
     const contentHeightWithoutButtons = Math.max(0, availableHeight - buttonsHeight);
-    const canStickTitle = titleHeight <= contentHeightWithoutButtons * MAX_STICKY_TITLE_HEIGHT_RATIO;
+    const shouldStickTitle = titleHeight <= contentHeightWithoutButtons * MAX_STICKY_TITLE_HEIGHT_RATIO;
 
     return (
         <>
             <div ref={topScrollSignalRef} />
             <div
                 ref={titleRef}
-                className={classnames(styles.stickyTitle, {[styles.scrollingTitle]: !canStickTitle})}
+                className={classnames(styles.stickyTitle, {[styles.scrollingTitle]: !shouldStickTitle})}
             >
                 {title ? (
                     <Box

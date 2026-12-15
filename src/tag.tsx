@@ -144,6 +144,8 @@ const Tag = ({
                     size={small ? 12 : 14}
                     lineHeight={small ? 16 : 20}
                     weight={textPresets.indicator.weight}
+                    // Inherit the container's wrapping policy so Table can reserve whole words.
+                    wordBreak={false}
                 >
                     {children}
                 </Text>
