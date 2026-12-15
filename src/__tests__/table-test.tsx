@@ -228,7 +228,7 @@ test('Sorting another column starts at ascending and removes the previous sort',
     expect(screen.getByRole('columnheader', {name: 'Calories'})).not.toHaveAttribute('aria-sort');
 });
 
-test('Sort tooltip describes the next action with the default or the custom words', async () => {
+test('The sort control describes the next action with the default or the custom words, also without tooltip', async () => {
     render(
         <SortableTable
             caloriesHeading={{
@@ -242,7 +242,7 @@ test('Sort tooltip describes the next action with the default or the custom word
 
     const caloriesButton = screen.getByRole('button', {name: 'Calories'});
     expect(caloriesButton).toHaveAccessibleDescription('Ordenar de menor a mayor');
-    expect(screen.getByRole('button', {name: 'Price'})).not.toHaveAccessibleDescription();
+    expect(screen.getByRole('button', {name: 'Price'})).toHaveAccessibleDescription('Ordenar ascendente');
 
     await userEvent.click(caloriesButton);
     expect(caloriesButton).toHaveAccessibleDescription('Ordenar de mayor a menor');

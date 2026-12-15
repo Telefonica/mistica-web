@@ -148,7 +148,6 @@ export const TableHeaderCell = ({
 
     const nextSort = getNextSort(sort, column);
     const nextActionText = getNextActionText(nextSort, heading.sortLabels);
-    const describedBy = heading.sortTooltip ? descriptionId : undefined;
     const SortIcon = getSortIcon(direction);
     // A node title can hold its own press handlers, so only the sort icon button sorts, like with a slot
     const isFullCellButton = !slot && typeof title === 'string';
@@ -168,7 +167,7 @@ export const TableHeaderCell = ({
                 className={styles.fullCellSortButton}
                 onPress={handleSortPress}
                 aria-labelledby={titleId}
-                aria-describedby={describedBy}
+                aria-describedby={descriptionId}
                 aria-disabled={sortDisabled}
             >
                 <span
@@ -202,7 +201,7 @@ export const TableHeaderCell = ({
                 backgroundType="transparent"
                 onPress={handleSortPress}
                 aria-labelledby={titleId}
-                aria-describedby={describedBy}
+                aria-describedby={descriptionId}
                 aria-disabled={sortDisabled}
             />
         </div>
@@ -265,11 +264,10 @@ export const TableHeaderCell = ({
             ) : (
                 cellContent
             )}
-            {describedBy && (
-                <span id={describedBy} hidden>
-                    {nextActionText}
-                </span>
-            )}
+            {/* The name is only the title (spec 2880:5310): screen readers hear the action here, also without tooltip */}
+            <span id={descriptionId} hidden>
+                {nextActionText}
+            </span>
         </th>
     );
 };

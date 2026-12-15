@@ -15,7 +15,10 @@ type TableSortableHeadingSettings = {
      * Needs the `sort` and `onSortChange` props of the Table
      */
     sortable: true;
-    /** Desktop tooltip with the next action, on hover and on focus. Not shown by default */
+    /**
+     * Desktop tooltip with the next action, on hover and on focus. Not shown by default. Screen readers hear the
+     * next action as the description of the sort control in all cases
+     */
     sortTooltip?: boolean;
     /**
      * Default: "Ordenar ascendente" in the actions and "Ordenado por {columnName}, en orden ascendente" in
