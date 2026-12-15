@@ -4,6 +4,14 @@ The `ThemeContextProvider` component receives a `theme` prop where you can custo
 The `theme` prop must have the following type:
 
 ```ts
+type SnackbarPosition =
+  | 'bottom-center'
+  | 'bottom-left'
+  | 'bottom-right'
+  | 'top-center'
+  | 'top-left'
+  | 'top-right';
+
 type ThemeConfig = {
   skin: Skin;
   colorScheme?: ColorScheme;
@@ -25,6 +33,7 @@ type ThemeConfig = {
   Link?: LinkComponent;
   useHrefDecorator: () => (href: string) => string;
   preventCopyInFormFields?: boolean;
+  defaultSnackbarPosition?: SnackbarPosition;
 };
 ```
 
@@ -63,6 +72,16 @@ Here is a description of every attribute:
   a `utm_source` parameter to the `href`).
 - `preventCopyInFormFields?`: this is used as the default value for `preventCopy` prop in form fields. `false`
   by default.
+- `defaultSnackbarPosition?`: default desktop position for `<Snackbar>` and `openSnackbar`. Supports
+  `bottom-center`, `bottom-left`, `bottom-right`, `top-center`, `top-left` and `top-right`. An explicit
+  `position` takes precedence. The library default is `bottom-center`. On mobile and tablet, Snackbars always
+  appear at the bottom.
+
+```tsx
+<ThemeContextProvider theme={{...theme, defaultSnackbarPosition: 'top-right'}}>
+  <App />
+</ThemeContextProvider>
+```
 
 ## Density
 

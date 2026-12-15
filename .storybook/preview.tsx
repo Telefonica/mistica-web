@@ -67,12 +67,14 @@ const getPlatformByUrl = (searchParams: URLSearchParams): Platform | undefined =
 const getTheme = (
     selectedSkin?: string,
     selectedPlatform?: Platform,
-    selectedColorScheme?: ColorScheme
+    selectedColorScheme?: ColorScheme,
+    defaultSnackbarPosition?: ThemeConfig['defaultSnackbarPosition']
 ): ThemeConfig => {
     const themeConfig =
         AVAILABLE_THEMES.find(({skin: skinConfig}) => skinConfig.name === selectedSkin) || Movistar;
     return {
         ...themeConfig,
+        defaultSnackbarPosition,
         ...(selectedColorScheme ? {colorScheme: selectedColorScheme} : {}),
         ...(selectedPlatform
             ? {
@@ -100,7 +102,11 @@ const MisticaThemeProvider = ({
     const [platform, setPlatform] = React.useState(getPlatformByUrl(searchParams));
     const [colorScheme, setColorScheme] = React.useState(getColorScheme(searchParams));
     const [density, setDensity] = React.useState(getDensityByValue(searchParams.get('density')));
+
     const isStoryOnNewTab = window.frameElement === null;
+    const defaultSnackbarPosition =
+        context.args.defaultSnackbarPosition === 'default' ? undefined : context.args.defaultSnackbarPosition;
+    const theme = getTheme(skin as string, platform, colorScheme, defaultSnackbarPosition);
 
     const handlePlatformSelected = React.useCallback((value: string) => {
         setPlatform(getPlatformByValue(value));
@@ -134,10 +140,7 @@ const MisticaThemeProvider = ({
              * If story is opened in a new tab, we always render it because the addons don't exist in there.
              */}
             {((skin && colorScheme && platform) || isStoryOnNewTab) && (
-                <ThemeContextProvider
-                    theme={getTheme(skin as string, platform, colorScheme)}
-                    density={density}
-                >
+                <ThemeContextProvider theme={theme} density={density}>
                     <OverscrollColorProvider>
                         {(skin === VIVO_SKIN || skin === VIVO_EVOLUTION_SKIN) && (
                             <style>{`body {font-family: "Vivo Type"}`}</style>

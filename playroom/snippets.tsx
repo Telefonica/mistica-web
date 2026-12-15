@@ -4877,7 +4877,7 @@ export default [
     },
     {
         group: 'Message',
-        name: 'Basic conversation',
+        name: 'Message basic conversation',
         code: `<Box padding={16}>
   <Stack space={16}>
     <Message type="incoming" asset={<Avatar size={40} initials="AP" />} senderName="Adriana" contentText="Hola, ¿confirmamos la visita?" timestamp="16:45" />
@@ -4887,7 +4887,7 @@ export default [
     },
     {
         group: 'Message',
-        name: 'Conversation with avatars and groups',
+        name: 'Message conversation with avatars and groups',
         code: `<Box padding={16}>
   <Stack space={24}>
     <Message type="incoming" asset={<Avatar size={40} initials="AP" />} senderName="Adriana" contentText="Hola, ¿confirmamos la visita?" timestamp="16:45" />
@@ -4908,7 +4908,7 @@ export default [
     },
     {
         group: 'Message',
-        name: 'Conversation',
+        name: 'Message conversation with error handling',
         code: `<Box padding={16}>
   <Stack space={16}>
     <Message type="incoming" asset={<Avatar size={40} initials="AP" />} senderName="Adriana" contentText="¿Confirmamos la visita del martes?" timestamp="16:45" />
@@ -4923,7 +4923,7 @@ export default [
     },
     {
         group: 'Message',
-        name: 'Variants and positions',
+        name: 'Message variants and positions',
         code: `<Stack space={16}>
   {['default', 'brand', 'alternative', 'negative', 'media'].map(variant => (
     <ResponsiveLayout key={variant} variant={variant} fullWidth>
@@ -4946,7 +4946,7 @@ export default [
     },
     {
         group: 'Message',
-        name: 'Slots and independent actions',
+        name: 'Message slots and independent actions',
         code: `<Box padding={16}>
   <Stack space={24}>
     <Message type="incoming"

@@ -1,3 +1,19 @@
+# [18.5.0](https://github.com/Telefonica/mistica-web/compare/v18.4.0...v18.5.0) (2026-12-11)
+
+
+### Bug Fixes
+
+* **AdvancedDataCard:** Allow pointer interaction with slot controls ([#1795](https://github.com/Telefonica/mistica-web/issues/1795)) ([4930946](https://github.com/Telefonica/mistica-web/commit/49309463560862a4d7f5c39402aa44b8466683b5)), closes [#1796](https://github.com/Telefonica/mistica-web/issues/1796) [#1726](https://github.com/Telefonica/mistica-web/issues/1726)
+* **Image:** don't render the SSR inline script when rendering on the client ([#1828](https://github.com/Telefonica/mistica-web/issues/1828)) ([3092f62](https://github.com/Telefonica/mistica-web/commit/3092f6201cf4003e0f628360c8c39fd997372f50)), closes [#1813](https://github.com/Telefonica/mistica-web/issues/1813) [#1813](https://github.com/Telefonica/mistica-web/issues/1813)
+* **Placeholder:** render svg as block so it obeys the declared height ([#1830](https://github.com/Telefonica/mistica-web/issues/1830)) ([d6b2eef](https://github.com/Telefonica/mistica-web/commit/d6b2eef15bddba6806adec716f1310821ca63dec)), closes [#1785](https://github.com/Telefonica/mistica-web/issues/1785) [#1785](https://github.com/Telefonica/mistica-web/issues/1785)
+* **SidenavBar:** preserve panels when selection changes outside the bar ([#1799](https://github.com/Telefonica/mistica-web/issues/1799)) ([4c89507](https://github.com/Telefonica/mistica-web/commit/4c8950744cdddafd574f8588fd4c2c83341a8235)), closes [/github.com/Telefonica/mistica-web/pull/1799#issuecomment-7277978289](https://github.com//github.com/Telefonica/mistica-web/pull/1799/issues/issuecomment-7277978289) [#1836](https://github.com/Telefonica/mistica-web/issues/1836) [#1726](https://github.com/Telefonica/mistica-web/issues/1726)
+* **Tooltip:** open on any keyboard focus, not only Tab ([#1859](https://github.com/Telefonica/mistica-web/issues/1859)) ([e108e9a](https://github.com/Telefonica/mistica-web/commit/e108e9acd2397c3d115dab865c79f1b5f3f62565)), closes [#1829](https://github.com/Telefonica/mistica-web/issues/1829)
+
+
+### Features
+
+* **Inline:** add justifyContent support ([#1854](https://github.com/Telefonica/mistica-web/issues/1854)) ([d08f73f](https://github.com/Telefonica/mistica-web/commit/d08f73f0205db5e50786d971879579f0578d9e1e)), closes [#1665](https://github.com/Telefonica/mistica-web/issues/1665)
+
 # [18.4.0](https://github.com/Telefonica/mistica-web/compare/v18.3.0...v18.4.0) (2026-12-04)
 
 

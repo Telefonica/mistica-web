@@ -12,23 +12,16 @@ import {Portal} from './portal';
 import IconCloseRegular from '@telefonica/mistica-icons/icon-close-regular';
 import * as tokens from './text-tokens';
 import {showNativeSnackbar} from './snackbar-native';
+import {DEFAULT_SNACKBAR_POSITION} from './theme';
 
 import type {SnackbarType, CloseAction} from './snackbar-native';
 import type {DataAttributes} from './utils/types';
+import type {SnackbarPosition} from './theme';
 
 export type SnackbarCloseHandler = (result: {action: CloseAction}) => unknown;
 
-type SnackbarPosition =
-    | 'bottom-center'
-    | 'bottom-left'
-    | 'bottom-right'
-    | 'top-center'
-    | 'top-left'
-    | 'top-right';
-
 const DEFAULT_DURATION_WITHOUT_BUTTON = 5000;
 const DEFAULT_DURATION_WITH_BUTTON = 10000;
-const DEFAULT_POSITION: SnackbarPosition = 'bottom-center';
 
 export type Props = {
     buttonText?: string;
@@ -38,7 +31,8 @@ export type Props = {
     message: string;
     onClose?: SnackbarCloseHandler;
     /**
-     * Web viewport position on desktop. Defaults to `bottom-center`.
+     * Web viewport position on desktop. Overrides the default configured in ThemeContextProvider.
+     * Defaults to `bottom-center` when neither is configured.
      * On mobile and tablet, the snackbar always appears at the bottom.
      */
     position?: SnackbarPosition;
@@ -61,14 +55,14 @@ const SnackbarComponent = React.forwardRef<ImperativeHandle, Props>(
             closeButtonLabel,
             duration,
             onClose,
-            position = DEFAULT_POSITION,
+            position,
             type,
             withDismiss = false,
             dataAttributes,
         },
         ref
     ) => {
-        const {texts, t} = useTheme();
+        const {texts, t, defaultSnackbarPosition} = useTheme();
         const [isOpen, setIsOpen] = React.useState(false);
         const {width: buttonWidth, ref: buttonRef} = useElementDimensions();
         const {isDesktopOrBigger} = useScreenSize();
@@ -77,7 +71,7 @@ const SnackbarComponent = React.forwardRef<ImperativeHandle, Props>(
         const elementRef = React.useRef<HTMLDivElement>(null);
         const shouldShowDismissButton = (duration === 'PERSISTENT' && !buttonText) || withDismiss;
         const defaultDuration = buttonText ? DEFAULT_DURATION_WITH_BUTTON : DEFAULT_DURATION_WITHOUT_BUTTON;
-        const positionClassName = styles.position[position];
+        const positionClassName = styles.position[position ?? defaultSnackbarPosition];
 
         const onCloseRef = React.useRef(onClose);
         React.useEffect(() => {
@@ -126,7 +120,7 @@ const SnackbarComponent = React.forwardRef<ImperativeHandle, Props>(
                             styles.wrapper,
                             typeof positionClassName === 'string'
                                 ? positionClassName
-                                : styles.position[DEFAULT_POSITION],
+                                : styles.position[DEFAULT_SNACKBAR_POSITION],
                             type === 'CRITICAL' ? styles.wrapperCritical : styles.wrapperInfo,
                             {[styles.wrapperOpen]: isOpen}
                         )}

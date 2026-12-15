@@ -1,3 +1,5 @@
+# [18.5.0](https://github.com/Telefonica/mistica-web/compare/v18.4.0...v18.5.0) (2026-12-11)
+
 # [18.3.0](https://github.com/Telefonica/mistica-web/compare/v18.2.0...v18.3.0) (2026-11-27)
 
 
