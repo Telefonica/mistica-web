@@ -170,14 +170,14 @@ test('Rows without actions do not render the actions column', () => {
 type SortableTableProps = {
     initialSort?: TableSort | null;
     caloriesHeading?: TableHeadingCell;
-    sortDisabled?: boolean;
+    headerControlsDisabled?: boolean;
     onSortChange?: (sort: TableSort | null) => void;
 };
 
 const SortableTable = ({
     initialSort = null,
     caloriesHeading = {title: 'Calories', sortable: true},
-    sortDisabled,
+    headerControlsDisabled,
     onSortChange,
 }: SortableTableProps) => {
     const [sort, setSort] = React.useState<TableSort | null>(initialSort);
@@ -188,7 +188,7 @@ const SortableTable = ({
                 heading={['Type of food', caloriesHeading, {title: 'Price', sortable: true}]}
                 content={[['Slice of pizza', '450', '5,00€']]}
                 sort={sort}
-                sortDisabled={sortDisabled}
+                headerControlsDisabled={headerControlsDisabled}
                 onSortChange={(nextSort) => {
                     setSort(nextSort);
                     onSortChange?.(nextSort);
@@ -301,12 +301,12 @@ test('Sort control with a node title is an icon button, and a press on the title
     expect(onSortChangeSpy).toHaveBeenCalledWith({column: 1, direction: 'ascending'});
 });
 
-test('Disabled sort keeps the control focusable and ignores the keyboard', async () => {
+test('headerControlsDisabled keeps the sort control focusable and ignores the keyboard', async () => {
     const onSortChangeSpy = jest.fn();
     render(
         <SortableTable
             initialSort={{column: 1, direction: 'ascending'}}
-            sortDisabled
+            headerControlsDisabled
             onSortChange={onSortChangeSpy}
         />
     );

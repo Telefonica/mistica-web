@@ -14,7 +14,7 @@ const onSortChange = () => {};
     ]}
     sort={{column: 0, direction: 'ascending'}}
     onSortChange={onSortChange}
-    sortDisabled
+    headerControlsDisabled
 />;
 
 // @ts-expect-error a sortable column needs the sort and onSortChange props
@@ -26,8 +26,8 @@ const onSortChange = () => {};
 // @ts-expect-error sort and onSortChange go together
 <Table heading={['Name']} onSortChange={onSortChange} />;
 
-// @ts-expect-error sortDisabled needs the sort and onSortChange props
-<Table heading={['Name']} sortDisabled />;
+// @ts-expect-error headerControlsDisabled needs the sort and onSortChange props
+<Table heading={['Name']} headerControlsDisabled />;
 
 <Table
     heading={[

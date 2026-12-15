@@ -58,7 +58,7 @@ type Args = {
     headerSlot: boolean;
     sortable: boolean;
     sortTooltip: boolean;
-    sortDisabled: boolean;
+    headerControlsDisabled: boolean;
     priceTitleNode: boolean;
 };
 
@@ -107,7 +107,7 @@ export const Default: StoryComponent<Args> = ({
     headerSlot,
     sortable,
     sortTooltip,
-    sortDisabled,
+    headerControlsDisabled,
     priceTitleNode,
 }) => {
     const [sort, setSort] = React.useState<TableSort | null>(null);
@@ -191,7 +191,7 @@ export const Default: StoryComponent<Args> = ({
                         heading={getHeadings(getSortableHeading)}
                         sort={sort}
                         onSortChange={setSort}
-                        sortDisabled={sortDisabled}
+                        headerControlsDisabled={headerControlsDisabled}
                     />
                 ) : (
                     <Table {...tableProps} heading={getHeadings(getNonSortableHeading)} />
@@ -221,7 +221,7 @@ Default.args = {
     headerSlot: false,
     sortable: false,
     sortTooltip: false,
-    sortDisabled: false,
+    headerControlsDisabled: false,
     priceTitleNode: false,
 };
 Default.argTypes = {
@@ -250,7 +250,7 @@ Default.argTypes = {
     rowHeaderIndex: {if: {arg: 'rowHeader'}},
     sortable: {description: 'Calories, Tasty Factor and Average Price get a sort control'},
     sortTooltip: {if: {arg: 'sortable'}},
-    sortDisabled: {if: {arg: 'sortable'}},
+    headerControlsDisabled: {if: {arg: 'sortable'}},
     priceTitleNode: {
         description:
             'Average Price gets a node title with an icon. When sortable, its columnName names it in the sort announcement',

@@ -92,8 +92,11 @@ type TableSortingProps = ExclusifyUnion<
           sort: TableSort | null;
           /** Called with the next state by the header sort controls */
           onSortChange: (sort: TableSort | null) => void;
-          /** Disables the sort controls while the content loads. The sorted column and direction are kept */
-          sortDisabled?: boolean;
+          /**
+           * Disables the controls of the header while the content loads, for example while the server answers.
+           * The sorted column and direction stay visible, and the controls keep the focus
+           */
+          headerControlsDisabled?: boolean;
       }
     | {
           /** A sortable column needs the `sort` and `onSortChange` props */
@@ -193,7 +196,7 @@ export const Table = React.forwardRef(
             rowHeaderIndex,
             sort,
             onSortChange,
-            sortDisabled,
+            headerControlsDisabled,
             ...otherProps
         }: TableProps,
         ref: React.Ref<HTMLDivElement>
@@ -209,7 +212,7 @@ export const Table = React.forwardRef(
         // onSortChange comes first: after `sort !== undefined` TypeScript considers it always defined
         const getHeaderCellSortProps = (header: TableHeading): TableHeaderCellSortProps =>
             isSortableHeading(header) && onSortChange && sort !== undefined
-                ? {heading: header, sort, onSortChange, sortDisabled}
+                ? {heading: header, sort, onSortChange, sortDisabled: headerControlsDisabled}
                 : {heading: header, sort};
 
         const collapsedRowsMode = responsive === 'collapse-rows';
