@@ -269,3 +269,19 @@ AccessibleTargets.argTypes = {
     error: {control: {type: 'boolean'}},
     delay: {control: {type: 'boolean'}},
 };
+
+export const RemovableTarget: StoryComponent = () => {
+    const [showTarget, setShowTarget] = React.useState(true);
+
+    return (
+        <Stack space={64}>
+            <Tooltip
+                open
+                target={showTarget && <button>Removable target</button>}
+                description="Target description"
+                delay={false}
+            />
+            <ButtonPrimary onPress={() => setShowTarget(!showTarget)}>Toggle target</ButtonPrimary>
+        </Stack>
+    );
+};

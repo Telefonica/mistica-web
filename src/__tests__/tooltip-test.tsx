@@ -14,6 +14,7 @@ import {
 } from '..';
 import {makeTheme} from './test-utils';
 import userEvent from '@testing-library/user-event';
+import {TextFieldBase} from '../text-field-base';
 
 type Props = Omit<React.ComponentProps<typeof Tooltip>, 'children' | 'target'>;
 
@@ -192,6 +193,33 @@ test('composes the TextField helper text and updates it without losing the toolt
     expect(input).toHaveAttribute('aria-describedby', tooltip.id);
     expect(input).toHaveAccessibleDescription('Tooltip description');
 });
+
+test.each([
+    {helperText: undefined, expectedDescription: 'External description Tooltip description'},
+    {helperText: 'Helper text', expectedDescription: 'External description Helper text Tooltip description'},
+])(
+    'preserves the input description with a tooltip and helperText=$helperText',
+    ({helperText, expectedDescription}) => {
+        render(
+            <ThemeContextProvider theme={makeTheme()}>
+                <p id="external-description">External description</p>
+                <Tooltip
+                    target={
+                        <TextFieldBase
+                            required
+                            label="Name"
+                            helperText={helperText}
+                            inputProps={{'aria-describedby': 'external-description'}}
+                        />
+                    }
+                    description="Tooltip description"
+                />
+            </ThemeContextProvider>
+        );
+
+        expect(screen.getByRole('textbox', {name: 'Name'})).toHaveAccessibleDescription(expectedDescription);
+    }
+);
 
 test('associates a compound field with its input rather than its auxiliary button', () => {
     render(

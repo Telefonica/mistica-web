@@ -623,3 +623,22 @@ test('Tooltip opens on hover after the Select replaces its initial native contro
     await expect(tooltipContent).toBeVisible();
     await expect(target).toHaveAccessibleDescription('Tooltip description');
 });
+
+test('Tooltip clears its anchor when the target disappears and follows it when it returns', async () => {
+    await openStoryPage({id: 'components-tooltip--removable-target', device: 'DESKTOP'});
+    const target = await screen.findByRole('button', {name: 'Removable target'});
+    const toggleTarget = await screen.findByRole('button', {name: 'Toggle target'});
+    const tooltip = await screen.findByRole('tooltip');
+
+    await expect(tooltip).toHaveCSS('opacity', '1');
+    await toggleTarget.click();
+
+    await expect(target).toHaveCount(0);
+    await expect(tooltip).toHaveCSS('opacity', '0');
+
+    await toggleTarget.click();
+
+    await expect(target).toBeVisible();
+    await expect(tooltip).toHaveCSS('opacity', '1');
+    await expect(target).toHaveAccessibleDescription('Target description');
+});

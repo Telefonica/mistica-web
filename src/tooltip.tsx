@@ -563,6 +563,15 @@ export const BaseTooltip = ({
     // by default, center content only if tooltip has minimum possible width
     const hasCenteredContent = centerContent !== undefined ? centerContent : tooltipRect?.width === minSize;
 
+    let renderedTarget: React.ReactNode;
+    if (typeof target === 'function') {
+        renderedTarget = target({'aria-describedby': tooltipId});
+    } else if (hasPointerInteractionOnly) {
+        renderedTarget = target;
+    } else {
+        renderedTarget = describeTarget(target, tooltipId);
+    }
+
     return (
         <>
             {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
@@ -577,9 +586,8 @@ export const BaseTooltip = ({
                      * Keep this callback inline to detect child DOM replacements on the next render.
                      * Store the element in state so the positioning hooks observe the new target.
                      */
-                    const currentTarget = element?.firstElementChild;
-                    if (currentTarget) {
-                        setTargetElement(currentTarget);
+                    if (element) {
+                        setTargetElement(element.firstElementChild);
                     }
                 }}
                 onMouseOver={() => {
@@ -613,11 +621,7 @@ export const BaseTooltip = ({
                 <TooltipTargetContext.Provider
                     value={hasPointerInteractionOnly || typeof target === 'function' ? undefined : tooltipId}
                 >
-                    {typeof target === 'function'
-                        ? target({'aria-describedby': tooltipId})
-                        : hasPointerInteractionOnly
-                          ? target
-                          : describeTarget(target, tooltipId)}
+                    {renderedTarget}
                 </TooltipTargetContext.Provider>
             </div>
 

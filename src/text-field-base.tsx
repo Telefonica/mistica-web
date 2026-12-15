@@ -313,6 +313,7 @@ export const TextFieldBase = React.forwardRef<any, TextFieldBaseProps>(
 
         const describedBy = useTooltipDescription(
             mergeDescriptionIds(
+                inputProps?.['aria-describedby']?.toString(),
                 helperText ? leftHelperTextid : undefined,
                 multiline && maxLength ? rightHelperTextid : undefined
             )
