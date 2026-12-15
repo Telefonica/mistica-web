@@ -744,6 +744,33 @@ sent ? (
 />
 ```
 
+Tooltip associates native controls and Mística buttons, text fields, checkboxes, switches, radio buttons and
+selects with its content using `aria-describedby`, preserving existing descriptions such as helper text. Its
+content stays mounted while closed so the description is available before the target receives focus.
+
+Automatic association applies to supported controls throughout the target subtree. For a target containing
+multiple controls, use a render function to choose which control receives the description. Render functions
+disable automatic association, including the internal context: only controls to which you explicitly pass the
+supplied attributes will receive it. A render function may ignore those attributes for a visual tooltip whose
+text already provides the target's accessible name, as in the collapsed SidenavBar.
+
+Keeping the content mounted changes text queries: `getByText` can find hidden tooltip text, and `queryByText`
+no longer returns `null` just because the tooltip is closed. Prefer role queries, scoped queries or visibility
+assertions. Each tooltip mounts its content even if it is never opened; content effects also run on mount
+rather than on the first opening. Content is not duplicated to provide the description.
+
+For custom targets, use a render function and apply the supplied attributes to the actual focusable control.
+Combine `aria-describedby` with any description IDs already used by that control:
+
+```tsx
+<Tooltip
+  description="Additional information"
+  target={(targetProps) => (
+    <CustomInput inputProps={{'aria-describedby': `helper-text ${targetProps['aria-describedby']}`}} />
+  )}
+/>
+```
+
 ### Timer / TextTimer
 
 ```tsx

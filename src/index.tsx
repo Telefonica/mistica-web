@@ -45,6 +45,7 @@ export {default as Badge} from './badge';
 export {default as TextLink} from './text-link';
 export {default as Overlay} from './overlay';
 export {default as Tooltip} from './tooltip';
+export type {TooltipTargetProps} from './tooltip';
 export {default as Stack} from './stack';
 export {default as Box} from './box';
 export {default as Align} from './align';

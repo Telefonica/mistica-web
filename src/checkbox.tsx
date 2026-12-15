@@ -1,5 +1,6 @@
 'use client';
 import * as React from 'react';
+import {useTooltipDescription} from './tooltip-target-context';
 import {SPACE} from './utils/keys';
 import {useControlProps} from './form-context';
 import Inline from './inline';
@@ -106,6 +107,7 @@ type ChildrenProps = {
 };
 
 const Checkbox = React.forwardRef<HTMLDivElement, RenderProps | ChildrenProps>((props, ref) => {
+    const describedBy = useTooltipDescription();
     const reactId = React.useId();
     const labelId = props['aria-labelledby'] || reactId;
     const ariaLabel = props['aria-label'];
@@ -146,6 +148,7 @@ const Checkbox = React.forwardRef<HTMLDivElement, RenderProps | ChildrenProps>((
         <div
             id={props.id}
             role={props.role || 'checkbox'}
+            aria-describedby={describedBy}
             aria-checked={value ?? checkedState}
             onKeyDown={disabled ? undefined : handleKeyDown}
             onClick={(e) => {

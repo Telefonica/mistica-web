@@ -1,5 +1,5 @@
 import {test, expect} from '../test-utils/playwright';
-import {openStoryPage, screen, waitFor} from '../test-utils';
+import {openStoryPage, screen, waitFor, within} from '../test-utils';
 import {VIVO_SKIN} from '../skins/constants';
 
 import type {PageApi, StoryArgs} from '../test-utils';
@@ -334,7 +334,7 @@ test.describe('Tooltip focus and hover', () => {
     };
 
     const expectTooltipHidden = (page: PageApi, description: string) =>
-        expect(page.locator('[role="tooltip"]').filter({hasText: description})).toHaveCount(0);
+        expect(page.locator('[role="tooltip"]').filter({hasText: description})).toBeHidden();
 
     test('Tooltip opens when the target is focused with the Tab key and closes with Escape', async () => {
         const page = await openFocusStory();
@@ -521,7 +521,7 @@ test('A tooltip opened by touch closes when focus moves to another control witho
 
     await nextControl.focus();
     await expect(nextControl).toBeFocused();
-    await expect(page.locator('[role="tooltip"]')).toHaveCount(0);
+    await expect(page.locator('[role="tooltip"]')).toBeHidden();
 });
 
 test('A touch tooltip stays open while focus is inside its content and closes when focus leaves', async () => {
@@ -538,7 +538,7 @@ test('A touch tooltip stays open while focus is inside its content and closes wh
 
     await nextControl.focus();
     await expect(nextControl).toBeFocused();
-    await expect(page.locator('[role="tooltip"]')).toHaveCount(0);
+    await expect(page.locator('[role="tooltip"]')).toBeHidden();
 });
 
 test('A touch tooltip closes on native blur without a bubbling focusout event', async () => {
@@ -551,5 +551,75 @@ test('A touch tooltip closes on native blur without a bubbling focusout event', 
 
     await input.dispatchEvent('blur', {bubbles: false, relatedTarget: null});
 
-    await expect(page.locator('[role="tooltip"]')).toHaveCount(0);
+    await expect(page.locator('[role="tooltip"]')).toBeHidden();
+});
+
+for (const testCase of [
+    {
+        targetType: 'native button',
+        role: 'button',
+        name: 'Action',
+        description: 'Existing description Tooltip description',
+    },
+    {
+        targetType: 'Mistica button',
+        role: 'button',
+        name: 'Action',
+        description: 'Existing description Tooltip description',
+    },
+    {targetType: 'TextField', role: 'textbox', name: 'Name', description: 'Helper text Tooltip description'},
+    {targetType: 'custom Select', role: 'button', name: 'Choice', description: 'Tooltip description'},
+    {
+        targetType: 'custom input',
+        role: 'textbox',
+        name: 'Custom input',
+        description: 'Existing description Tooltip description',
+    },
+] as const) {
+    test(`Tooltip describes the ${testCase.targetType} before the first focus and after closing`, async () => {
+        const page = await openStoryPage({
+            id: 'components-tooltip--accessible-targets',
+            device: 'DESKTOP',
+            args: {targetType: testCase.targetType},
+        });
+        const target = await screen.findByRole(testCase.role, {name: testCase.name});
+        const tooltip = await screen.findByRole('tooltip', {includeHidden: true});
+        const tooltipContent = await within(tooltip).findByText('Tooltip description');
+
+        await expect(target).toHaveAccessibleDescription(testCase.description);
+        await expect(tooltipContent).toBeHidden();
+
+        await page.keyboard.press('Tab');
+
+        await expect(target).toBeFocused();
+        await expect(tooltipContent).toBeVisible();
+        await expect(target).toHaveAccessibleName(testCase.name);
+
+        await page.keyboard.press('Escape');
+
+        await expect(tooltipContent).toBeHidden();
+        await expect(target).toBeFocused();
+        await expect(target).toHaveAccessibleDescription(testCase.description);
+
+        await page.keyboard.press('Tab');
+
+        await expect(await screen.findByRole('button', {name: 'Next control'})).toBeFocused();
+    });
+}
+
+test('Tooltip opens on hover after the Select replaces its initial native control', async () => {
+    await openStoryPage({
+        id: 'components-tooltip--accessible-targets',
+        device: 'DESKTOP',
+        args: {targetType: 'custom Select'},
+    });
+    const target = await screen.findByRole('button', {name: 'Choice'});
+    const tooltip = await screen.findByRole('tooltip', {includeHidden: true});
+    const tooltipContent = await within(tooltip).findByText('Tooltip description');
+
+    await expect(tooltipContent).toBeHidden();
+    await target.hover();
+
+    await expect(tooltipContent).toBeVisible();
+    await expect(target).toHaveAccessibleDescription('Tooltip description');
 });

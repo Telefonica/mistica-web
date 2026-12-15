@@ -1,5 +1,18 @@
 import * as React from 'react';
-import {Tooltip, Placeholder, ResponsiveLayout, Touchable} from '..';
+import {
+    Tooltip,
+    Placeholder,
+    ResponsiveLayout,
+    Touchable,
+    ButtonPrimary,
+    TextField,
+    Stack,
+    Checkbox,
+    Switch,
+    RadioButton,
+    RadioGroup,
+    Select,
+} from '..';
 import IconShopRegular from '@telefonica/mistica-icons/icon-shop-regular';
 
 import type {Variant} from '../theme-variant-context';
@@ -165,3 +178,94 @@ export const MultipleTargets: StoryComponent = () => (
 );
 
 MultipleTargets.storyName = 'Tooltip with multiple targets';
+
+type AccessibleTargetArgs = {
+    targetType:
+        | 'native button'
+        | 'Mistica button'
+        | 'TextField'
+        | 'custom input'
+        | 'Checkbox'
+        | 'Switch'
+        | 'RadioButton'
+        | 'native Select'
+        | 'custom Select';
+    description: string;
+    helperText: string;
+    error: boolean;
+    delay: boolean;
+};
+
+export const AccessibleTargets: StoryComponent<AccessibleTargetArgs> = ({
+    targetType,
+    description,
+    helperText,
+    error,
+    delay,
+}) => {
+    const target = {
+        'native button': <button aria-describedby="existing-description">Action</button>,
+        'Mistica button': (
+            <ButtonPrimary onPress={() => {}} aria-describedby="existing-description">
+                Action
+            </ButtonPrimary>
+        ),
+        TextField: <TextField name="name" label="Name" helperText={helperText} error={error} />,
+        Checkbox: <Checkbox name="choice">Choice</Checkbox>,
+        Switch: <Switch name="choice">Choice</Switch>,
+        RadioButton: (
+            <RadioGroup name="choice">
+                <RadioButton value="choice">Choice</RadioButton>
+            </RadioGroup>
+        ),
+        'native Select': (
+            <Select name="choice" label="Choice" native options={[{value: 'one', text: 'One'}]} />
+        ),
+        'custom Select': <Select name="choice" label="Choice" options={[{value: 'one', text: 'One'}]} />,
+        'custom input': (targetProps: Pick<React.AriaAttributes, 'aria-describedby'>) => (
+            <div>
+                <label htmlFor="custom-input">Custom input</label>
+                <input
+                    id="custom-input"
+                    aria-describedby={`existing-description ${targetProps['aria-describedby']}`}
+                />
+            </div>
+        ),
+    }[targetType];
+
+    return (
+        <Stack space={16}>
+            <p id="existing-description">Existing description</p>
+            <Tooltip target={target} description={description} delay={delay} />
+            <ButtonPrimary onPress={() => {}}>Next control</ButtonPrimary>
+        </Stack>
+    );
+};
+
+AccessibleTargets.args = {
+    targetType: 'Mistica button',
+    description: 'Tooltip description',
+    helperText: 'Helper text',
+    error: false,
+    delay: true,
+};
+AccessibleTargets.argTypes = {
+    targetType: {
+        options: [
+            'native button',
+            'Mistica button',
+            'TextField',
+            'custom input',
+            'Checkbox',
+            'Switch',
+            'RadioButton',
+            'native Select',
+            'custom Select',
+        ],
+        control: {type: 'select'},
+    },
+    description: {control: {type: 'text'}},
+    helperText: {control: {type: 'text'}},
+    error: {control: {type: 'boolean'}},
+    delay: {control: {type: 'boolean'}},
+};

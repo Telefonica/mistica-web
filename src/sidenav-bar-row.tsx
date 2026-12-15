@@ -221,7 +221,8 @@ const SidenavRow = ({
                 <Tooltip
                     position="right"
                     description={label}
-                    target={interactiveRow}
+                    // The row already has an accessible name, so the tooltip is only visual.
+                    target={() => interactiveRow}
                     // Without `minWidth: 0` the wrapper never shrinks below its content, past the rail.
                     targetStyle={{flex: 1, minWidth: 0}}
                 />
