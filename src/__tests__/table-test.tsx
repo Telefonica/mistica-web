@@ -960,6 +960,26 @@ test('While headerControlsDisabled, the Controls Select keeps the current sort a
     expect(screen.getByRole('columnheader', {name: 'Calories'})).toHaveAttribute('aria-sort', 'ascending');
 });
 
+test('While headerControlsDisabled, the Controls filter trigger stays focusable and a key opens nothing', async () => {
+    const onPressSpy = jest.fn();
+    render(
+        <CollapsedTable
+            headerControlsDisabled
+            renderFilter={({column, renderTrigger}) =>
+                column === undefined ? renderTrigger({onPress: onPressSpy}) : null
+            }
+        />
+    );
+
+    const trigger = getControls().getByRole('button', {name: 'Filtrar', hidden: true});
+    expect(trigger).toHaveAttribute('aria-disabled', 'true');
+
+    act(() => trigger.focus());
+    expect(trigger).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    expect(onPressSpy).not.toHaveBeenCalled();
+});
+
 test('The Controls filter trigger: renderFilter with column undefined, named by filterLabel, filled when any filter is active', () => {
     const renderedColumns: Array<number | undefined> = [];
     render(

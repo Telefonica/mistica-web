@@ -348,6 +348,7 @@ export const Table = React.forwardRef(
                               {...triggerProps}
                               aria-label={filterLabel}
                               active={headingFilters.some((filter) => filter?.active)}
+                              disabled={headerControlsDisabled}
                           />
                       ),
                   })
