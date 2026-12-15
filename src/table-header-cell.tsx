@@ -78,7 +78,7 @@ const useValueFrozenWhileFocusWithin = <T,>(
 /** A sort control tells the table which column it sorted, so the announcement can add the next action */
 const TableSortPressContext = React.createContext<(column: number) => void>(() => {});
 
-// Figma 2904:7730: 56 px with one control (12 + 32 + 12), 104 px with the sort and the filter controls
+// 56 px with one control (12 + 32 + 12), 104 px with the sort and the filter controls
 const COLUMN_WITH_ONE_CONTROL_MIN_WIDTH = '56px';
 const COLUMN_WITH_TWO_CONTROLS_MIN_WIDTH = '104px';
 
@@ -278,7 +278,7 @@ export const TableHeaderCell = ({
 
     const hasVisibleTooltip = !!heading.sortTooltip && isDesktopOrBigger;
     /**
-     * Figma: when the whole cell is the sort button, the tooltip points to the middle of the cell. With a
+     * When the whole cell is the sort button, the tooltip points to the middle of the cell. With a
      * filter trigger in the cell, the tooltip goes on the sort control instead: the Tooltip opens on the
      * hover and the focus events that bubble from its target, so a cell target would open it on the trigger
      */

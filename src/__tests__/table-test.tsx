@@ -898,7 +898,7 @@ const CollapsedTable = ({
 };
 
 // jsdom applies no media query, so the Controls area keeps its desktop style (display: none): hidden: true
-const getControls = () => within(screen.getByTestId('TableControls'));
+const getControls = () => within(screen.getByTestId('TableCollapsedRowsControls'));
 
 test('The Controls Select sorts: a column gives ascending, "Sin ordenar" removes the sort', async () => {
     render(<CollapsedTable />);
@@ -991,7 +991,7 @@ test('The Controls filter trigger is named "Filtrar" by default', () => {
 test('Without sortable columns and without a filter trigger, there is no Controls area', () => {
     render(<CollapsedTable withSort={false} />);
 
-    expect(screen.queryByTestId('TableControls')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('TableCollapsedRowsControls')).not.toBeInTheDocument();
 });
 
 test('renderFilter is not called with column undefined outside collapse-rows', () => {
@@ -1006,5 +1006,5 @@ test('renderFilter is not called with column undefined outside collapse-rows', (
     );
 
     expect(renderedColumns).not.toContain(undefined);
-    expect(screen.queryByTestId('TableControls')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('TableCollapsedRowsControls')).not.toBeInTheDocument();
 });

@@ -99,10 +99,10 @@ export const scrollOverResponsiveLayout = style({
     },
 });
 
-// Figma 2938:47902: 16 px between the Select, the direction button and the filter trigger
+// 16 px between the Select, the direction button and the filter trigger
 const CONTROLS_SPACE = 16;
 
-/** Figma 2936:47447: only in collapse-rows on mobile, where the header is hidden */
+/** Only in collapse-rows on mobile, where the header is hidden */
 export const controls = style({
     display: 'none',
     '@media': {
@@ -116,7 +116,7 @@ export const controls = style({
     },
 });
 
-// Figma "Filtrado" (194:13941): with only the filter trigger, 8 px below
+// With only the filter trigger, 8 px below
 export const controlsFilterOnly = style({
     '@media': {
         [mq.tabletOrSmaller]: {
@@ -125,7 +125,7 @@ export const controlsFilterOnly = style({
     },
 });
 
-// Figma 2938:47902: the Select takes the width that the buttons leave
+// The Select takes the width that the buttons leave
 export const controlsSelect = style({
     flex: 1,
     minWidth: 0,
@@ -141,7 +141,7 @@ globalStyle(`${controlsFilterTrigger} > *`, {
     display: 'flex',
 });
 
-// Figma: the last icon button bleeds to the right, so its icon lines up with the edge of the cards
+// The last icon button bleeds to the right, so its icon lines up with the edge of the cards
 globalStyle(`${controls} > :last-child`, {
     marginRight: `calc(-1 * ${bleedArea.small})`,
 });
@@ -284,7 +284,7 @@ export const headerCellClickThrough = style({
     pointerEvents: 'none',
 });
 
-// Figma 2903:7234: the sort and the filter controls are 8 px apart
+// The sort and the filter controls are 8 px apart
 export const headerControls = style({
     display: 'flex',
     flexShrink: 0,
@@ -292,7 +292,7 @@ export const headerControls = style({
     gap: HEADER_CELL_CONTENT_SPACE,
 });
 
-// Figma: in a left aligned column the title and the slot stay together, and the controls go to the end
+// In a left aligned column the title and the slot stay together, and the controls go to the end
 export const headerControlsAtEnd = style({
     marginLeft: 'auto',
 });
@@ -350,7 +350,7 @@ export const fullCellSortIcon = style({
 });
 
 /**
- * Figma 2945:66358: the filter trigger sits above the sort area of the cell and takes its own presses, also
+ * The filter trigger sits above the sort area of the cell and takes its own presses, also
  * inside a cell that lets the presses through to the sort button
  */
 export const filterTrigger = style({
@@ -364,7 +364,7 @@ globalStyle(`${filterTrigger} > *:not([hidden])`, {
     display: 'flex',
 });
 
-// Figma comment 2028366975: a disabled control has 50% opacity
+// A disabled control has 50% opacity
 export const sortIconDisabled = style({
     opacity: 0.5,
 });

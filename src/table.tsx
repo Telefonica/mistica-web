@@ -16,7 +16,7 @@ import {TableCardColumnLabel, TableElementWithSortStatus, TableHeaderCell} from 
 import {TableFilterTrigger} from './table-filter-trigger';
 import {TableRowsAnnouncement} from './table-rows-announcement';
 import {getActiveEmptyCase} from './table-empty-case';
-import {TableControls} from './table-controls';
+import {TableCollapsedRowsControls} from './table-collapsed-rows-controls';
 import {getHeadingFilter, isSortableHeading} from './table-heading';
 
 import type {TableFilterRenderProps} from './table-filter-trigger';
@@ -337,7 +337,7 @@ export const Table = React.forwardRef(
 
         const collapsedRowsMode = responsive === 'collapse-rows';
 
-        // Figma 194:13941: the single trigger of the Controls area shows when at least one column has filter
+        // The single filter trigger of the collapsed rows controls shows when at least one column has filter
         const headingFilters = heading.map(getHeadingFilter);
         const controlsFilterTrigger =
             collapsedRowsMode && renderFilter && headingFilters.some(Boolean)
@@ -353,8 +353,8 @@ export const Table = React.forwardRef(
                   })
                 : null;
 
-        const controls = collapsedRowsMode && (
-            <TableControls
+        const collapsedRowsControls = collapsedRowsMode && (
+            <TableCollapsedRowsControls
                 heading={heading}
                 filterTrigger={controlsFilterTrigger}
                 sort={sort}
@@ -626,7 +626,7 @@ export const Table = React.forwardRef(
                     dataAttributes={{testid: 'Table', ...dataAttributes}}
                 >
                     <div {...getScrollContainerStyles()}>
-                        {controls}
+                        {collapsedRowsControls}
                         {table}
                         {rowsLiveRegion}
                     </div>
@@ -640,7 +640,7 @@ export const Table = React.forwardRef(
                 {...getPrefixedDataAttributes({testid: 'Table', ...dataAttributes})}
                 {...getScrollContainerStyles(scrollOverResponsiveLayout)}
             >
-                {controls}
+                {collapsedRowsControls}
                 {table}
                 {rowsLiveRegion}
             </div>

@@ -91,7 +91,7 @@ const TableSortControls = ({heading, sort, onSortChange, sortDisabled, options}:
     );
 };
 
-type TableControlsProps = {
+type TableCollapsedRowsControlsProps = {
     heading: ReadonlyArray<TableHeading>;
     /** What the renderFilter prop of the Table returned for the single trigger, or null */
     filterTrigger: React.ReactNode;
@@ -102,16 +102,16 @@ type TableControlsProps = {
 };
 
 /**
- * Figma 2936:47447: the area above the cards of a collapse-rows table on mobile, where the header is
+ * The area above the cards of a collapse-rows table on mobile, where the header is
  * hidden. A Select and a direction button sort, a single trigger filters
  */
-export const TableControls = ({
+export const TableCollapsedRowsControls = ({
     heading,
     sort,
     onSortChange,
     sortDisabled,
     filterTrigger,
-}: TableControlsProps): JSX.Element | null => {
+}: TableCollapsedRowsControlsProps): JSX.Element | null => {
     // A column sorted from outside is listed too, so the Select can show it
     const sortOptions = heading.flatMap((header, column) => {
         const columnName = getHeadingColumnName(header);
@@ -142,7 +142,7 @@ export const TableControls = ({
     return (
         <div
             className={classNames(styles.controls, {[styles.controlsFilterOnly]: !sortControls})}
-            data-testid="TableControls"
+            data-testid="TableCollapsedRowsControls"
         >
             {sortControls}
             {hasFilterTrigger && <div className={styles.controlsFilterTrigger}>{filterTrigger}</div>}
