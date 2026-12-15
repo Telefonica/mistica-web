@@ -817,14 +817,15 @@ const [sort, setSort] = React.useState<TableSort | null>({column: 1, direction: 
   heading={['Name', {title: 'Date', sortable: true, sortTooltip: true}]}
   sort={sort}
   onSortChange={setSort} // next press: {column: 1, direction: 'descending'}, then null
-  sortDisabled={isLoading} // keeps the sorted column visible while the rows load
+  headerControlsDisabled={isLoading} // disables the sort and filter controls while the rows load
   content={rowsSortedByTheProduct}
 />;
 ```
 
 A sortable column with a node title (for example an icon and a text) needs `columnName`, the name of the
 column in words for the announcement. `sortLabels` changes the words of the directions, for example
-`{ascending: 'de menor a mayor', descending: 'de mayor a menor'}`.
+`{ascending: 'de menor a mayor', descending: 'de mayor a menor'}`. Screen readers hear the next action as the
+description of the sort control ("Ordenar ascendente"), with or without `sortTooltip`.
 
 Filtering: a heading item with `filter` gets a filter trigger, and the Table needs `renderFilter`, which
 decides what the trigger opens. Pass `renderTrigger` to a Menu as its `renderTarget`, or call it with
@@ -841,11 +842,33 @@ decides what the trigger opens. Pass `renderTrigger` to a Menu as its `renderTar
       renderTrigger({onPress: () => setDrawerOpen(true), 'aria-haspopup': 'dialog', 'aria-expanded': isDrawerOpen})
     )
   }
-  filterLabel="Filters, 1 applied" // name of the single mobile trigger. Default: "Filtrar"
-  emptyCase="No rows match the filters"
+  filterLabel="Filters" // name of the single mobile trigger. Default: "Filtrar"
   content={rowsFilteredByTheProduct}
 />
 ```
+
+An active filter trigger is filled, and screen readers hear "Filtro aplicado" after its name, so keep
+`aria-label` short and stable.
+
+Empty state and announcements: the Table cannot know why `content` is empty or why it changed, so the product
+writes what the Table says and gives the cause:
+
+```tsx
+<Table
+  emptyCase={{
+    noData: 'No rows yet',
+    noResults: 'No rows match the filters',
+    error: 'We could not load the rows',
+  }}
+  emptyCaseType={loadFailed ? 'error' : hasFilters ? 'noResults' : 'noData'} // the Table shows that text
+  rowsAnnouncement={hasFilters ? `${rows.length} rows match Status: ${status}` : undefined}
+  content={rows}
+/>
+```
+
+Screen readers hear the `noResults` text politely and the `error` text at once. `rowsAnnouncement` is
+announced each time it changes, so name the filter in it: two filters with the same count then give two texts.
+Without rows, the `emptyCase` text replaces it. A single `emptyCase` node still works for every cause.
 
 With `responsive="collapse-rows"`, the header is hidden on mobile. An area above the cards then shows a Select
 "Ordenar por" and a direction button (when a column is sortable), and one filter trigger for all the columns
