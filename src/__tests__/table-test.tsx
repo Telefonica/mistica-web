@@ -5,7 +5,7 @@ import IconLightningRegular from '@telefonica/mistica-icons/icon-lightning-regul
 import {makeTheme} from './test-utils';
 import userEvent from '@testing-library/user-event';
 
-import type {TableFilterRenderProps, TableHeadingCell, TableSort} from '..';
+import type {TableEmptyCaseType, TableFilterRenderProps, TableHeadingCell, TableSort} from '..';
 
 test('Row actions in collapsed-rows mode are accessible', async () => {
     const firstActionClickSpy = jest.fn();
@@ -155,6 +155,146 @@ test('Duplicated row ids log an error', () => {
     expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining('Duplicated ids: pizza'));
 
     consoleErrorSpy.mockRestore();
+});
+
+const EmptyAfterFilterTable = ({emptyCaseType}: {emptyCaseType?: TableEmptyCaseType}) => {
+    const [isFiltered, setIsFiltered] = React.useState(false);
+
+    return (
+        <ThemeContextProvider theme={makeTheme()}>
+            <button onClick={() => setIsFiltered(!isFiltered)}>Toggle filter</button>
+            <Table
+                heading={['Food']}
+                content={isFiltered ? [] : [{cells: ['Pizza']}]}
+                emptyCase={{
+                    noData: 'No food',
+                    noResults: <b>No food matches the filters</b>,
+                    error: 'We could not load the food',
+                }}
+                emptyCaseType={isFiltered ? emptyCaseType ?? 'noResults' : 'noData'}
+            />
+        </ThemeContextProvider>
+    );
+};
+
+test('A noResults empty state is announced politely, also when emptyCase is a node', async () => {
+    render(<EmptyAfterFilterTable />);
+
+    const statusRegion = screen.getByRole('status');
+    expect(statusRegion).toBeEmptyDOMElement();
+
+    await userEvent.click(screen.getByRole('button', {name: 'Toggle filter'}));
+    expect(statusRegion).toHaveTextContent('No food matches the filters');
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement();
+
+    await userEvent.click(screen.getByRole('button', {name: 'Toggle filter'}));
+    expect(statusRegion).toBeEmptyDOMElement();
+});
+
+test('An error empty state is announced at once', async () => {
+    render(<EmptyAfterFilterTable emptyCaseType="error" />);
+
+    await userEvent.click(screen.getByRole('button', {name: 'Toggle filter'}));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('We could not load the food');
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+});
+
+test('emptyCase shows the text of the active cause, noData by default, or one text for every cause', () => {
+    const emptyCases = {noData: 'No food', noResults: 'No food matches the filters'};
+    const {rerender} = render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Table heading={['Food']} content={[]} emptyCase={emptyCases} />
+        </ThemeContextProvider>
+    );
+
+    expect(screen.getByRole('cell')).toHaveTextContent('No food');
+
+    rerender(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Table heading={['Food']} content={[]} emptyCase={emptyCases} emptyCaseType="noResults" />
+        </ThemeContextProvider>
+    );
+
+    expect(screen.getByRole('cell')).toHaveTextContent('No food matches the filters');
+
+    rerender(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Table
+                heading={['Food']}
+                content={[]}
+                emptyCase={<b>Nothing here</b>}
+                emptyCaseType="noResults"
+            />
+        </ThemeContextProvider>
+    );
+
+    expect(screen.getByRole('cell')).toHaveTextContent('Nothing here');
+    expect(screen.getByRole('status')).toHaveTextContent('Nothing here');
+});
+
+test('A noData empty state, or no emptyCaseType, is not announced', () => {
+    const {rerender} = render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Table heading={['Food']} content={[]} emptyCase="No food" emptyCaseType="noData" />
+        </ThemeContextProvider>
+    );
+
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement();
+
+    rerender(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Table heading={['Food']} content={[]} emptyCase="No food" />
+        </ThemeContextProvider>
+    );
+
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement();
+});
+
+const FoodFilterTable = () => {
+    const [maxCalories, setMaxCalories] = React.useState<number | null>(null);
+    const foods: Array<[string, number]> = [
+        ['Pizza', 450],
+        ['Sushi', 200],
+        ['Salad', 150],
+    ];
+    const filteredFoods = foods.filter(([, calories]) => maxCalories === null || calories <= maxCalories);
+
+    return (
+        <ThemeContextProvider theme={makeTheme()}>
+            <button onClick={() => setMaxCalories(300)}>Up to 300 kcal</button>
+            <button onClick={() => setMaxCalories(100)}>Up to 100 kcal</button>
+            <button onClick={() => setMaxCalories(null)}>All</button>
+            <Table
+                heading={['Food', 'Calories']}
+                content={filteredFoods.map((food) => ({id: food[0], cells: food}))}
+                emptyCase={{noData: 'No food', noResults: 'No food matches the filters'}}
+                emptyCaseType={maxCalories === null ? 'noData' : 'noResults'}
+                rowsAnnouncement={
+                    maxCalories === null ? undefined : `${filteredFoods.length} foods match the filters`
+                }
+            />
+        </ThemeContextProvider>
+    );
+};
+
+test('rowsAnnouncement is announced politely when it changes, and the empty case replaces it without rows', async () => {
+    render(<FoodFilterTable />);
+
+    const statusRegion = screen.getByRole('status');
+    expect(statusRegion).toBeEmptyDOMElement();
+
+    await userEvent.click(screen.getByRole('button', {name: 'Up to 300 kcal'}));
+    expect(statusRegion).toHaveTextContent('2 foods match the filters');
+
+    await userEvent.click(screen.getByRole('button', {name: 'Up to 100 kcal'}));
+    expect(statusRegion).toHaveTextContent('No food matches the filters');
+    expect(statusRegion).not.toHaveTextContent('0 foods');
+
+    await userEvent.click(screen.getByRole('button', {name: 'All'}));
+    expect(statusRegion).toBeEmptyDOMElement();
 });
 
 test('Rows without actions do not render the actions column', () => {
@@ -549,6 +689,17 @@ test('The filter trigger is not part of the column name', () => {
 
     expect(within(caloriesHeader).getByRole('button', {name: 'Filter calories'})).toBeInTheDocument();
     expect(within(rarityHeader).getByRole('button', {name: 'Filter rarity'})).toBeInTheDocument();
+});
+
+test('An active filter trigger is described as applied, an inactive one has no description', () => {
+    render(<FilterableTable renderFilter={({renderTrigger}) => renderTrigger({onPress: () => {}})} />);
+
+    expect(screen.getByRole('button', {name: 'Filter rarity'})).toHaveAccessibleDescription(
+        'Filtro aplicado'
+    );
+    // A display rule of the trigger container must not show the hidden description
+    expect(getComputedStyle(screen.getByText('Filtro aplicado')).display).toBe('none');
+    expect(screen.getByRole('button', {name: 'Filter calories'})).not.toHaveAttribute('aria-describedby');
 });
 
 test('A press on the filter trigger focuses it, gives it to onPress, and does not sort', () => {

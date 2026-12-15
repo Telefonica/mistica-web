@@ -14,6 +14,8 @@ import {TableActionsHeader} from './table-actions-header';
 import TableCellText from './table-cell-text';
 import {TableCardColumnLabel, TableElementWithSortStatus, TableHeaderCell} from './table-header-cell';
 import {TableFilterTrigger} from './table-filter-trigger';
+import {TableRowsAnnouncement} from './table-rows-announcement';
+import {getActiveEmptyCase} from './table-empty-case';
 import {getHeadingFilter, isSortableHeading} from './table-heading';
 
 import type {TableFilterRenderProps} from './table-filter-trigger';
@@ -25,6 +27,7 @@ import type {
     TableNonSortableHeading,
 } from './table-heading';
 import type {TableSort} from './table-sort';
+import type {TableEmptyCases, TableEmptyCaseType} from './table-empty-case';
 import type {ExclusifyUnion} from './utils/utility-types';
 import type {CardAction} from './card-internal';
 import type {DataAttributes} from './utils/types';
@@ -169,7 +172,24 @@ type TableHeadingProps = ExclusifyUnion<
 
 type TableProps = {
     boxed?: boolean;
-    emptyCase?: React.ReactNode;
+    /**
+     * Shown when `content` has no rows. A text for each cause (`{noData, noResults, error}`), or one text for every cause.
+     * The Table shows, and announces, the text of `emptyCaseType`
+     */
+    emptyCase?: React.ReactNode | TableEmptyCases;
+    /**
+     * The cause of the empty state. The Table cannot know it, because the product loads and filters `content`:
+     * 'noData' (default) when there is no data, 'noResults' when the filters leave no row, 'error' when the content
+     * cannot load. Screen readers hear the text of 'noResults' politely and the text of 'error' at once
+     */
+    emptyCaseType?: TableEmptyCaseType;
+    /**
+     * Announced politely to screen readers each time it changes, for example "3 foods match the filters" after a
+     * filter. The Table cannot know why `content` changed, so give it only for a change that the user must hear,
+     * not for a new page or a refresh. Without rows, the Table announces the `emptyCase` text instead.
+     * The same text is not announced again, so name the filter in it: "3 foods match Rarity: Rare", not "3 foods"
+     */
+    rowsAnnouncement?: string;
     /**
      * In mobile, the table will be scrollable horizontally by default. Alternatively, you can set it to 'collapse-rows', which will
      * render every row as a card
@@ -248,6 +268,8 @@ export const Table = React.forwardRef(
             fullWidth = true,
             maxHeight,
             emptyCase,
+            emptyCaseType,
+            rowsAnnouncement,
             columnTextAlign = defaultTextAlign,
             rowVerticalAlign = 'middle',
             columnWidth,
@@ -264,6 +286,7 @@ export const Table = React.forwardRef(
     ) => {
         // Every branch of the props has its own heading type: one wide type for the code below
         const heading: ReadonlyArray<TableHeading> = headingProp ?? [];
+        const activeEmptyCase = getActiveEmptyCase(emptyCase, emptyCaseType);
 
         const getColumnTextAlign = (column: number) => {
             if (Array.isArray(columnTextAlign)) {
@@ -500,23 +523,33 @@ export const Table = React.forwardRef(
                     ) : (
                         <tr>
                             <td
+                                data-table-empty-case
                                 colSpan={heading.length}
                                 className={classNames({[styles.rowLastCollapsedItem]: collapsedRowsMode})}
                             >
-                                {typeof emptyCase === 'string' ? (
+                                {typeof activeEmptyCase === 'string' ? (
                                     <Box paddingY={56}>
                                         <Text2 regular textAlign="center" as="div">
-                                            {emptyCase}
+                                            {activeEmptyCase}
                                         </Text2>
                                     </Box>
                                 ) : (
-                                    emptyCase
+                                    activeEmptyCase
                                 )}
                             </td>
                         </tr>
                     )}
                 </tbody>
             </TableElementWithSortStatus>
+        );
+
+        const rowsLiveRegion = (
+            <TableRowsAnnouncement
+                emptyCaseType={emptyCaseType}
+                isEmpty={content.length === 0}
+                activeEmptyCase={activeEmptyCase}
+                rowsAnnouncement={rowsAnnouncement}
+            />
         );
 
         const getScrollContainerStyles = (overResponsiveLayout = false) => {
@@ -546,7 +579,10 @@ export const Table = React.forwardRef(
                     ref={ref}
                     dataAttributes={{testid: 'Table', ...dataAttributes}}
                 >
-                    <div {...getScrollContainerStyles()}>{table}</div>
+                    <div {...getScrollContainerStyles()}>
+                        {table}
+                        {rowsLiveRegion}
+                    </div>
                 </InternalBoxed>
             );
         }
@@ -558,6 +594,7 @@ export const Table = React.forwardRef(
                 {...getScrollContainerStyles(scrollOverResponsiveLayout)}
             >
                 {table}
+                {rowsLiveRegion}
             </div>
         );
     }

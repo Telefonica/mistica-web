@@ -97,6 +97,7 @@ export type Dictionary = {
     tableRemoveSortActionHint: string;
     tableSortedAnnouncement: string;
     tableUnsortedAnnouncement: string;
+    tableFilterActive: string;
     ratingVeryBadLabel: string;
     ratingBadLabel: string;
     ratingRegularLabel: string;
@@ -780,6 +781,13 @@ export const tableUnsortedAnnouncement: TextToken = {
     en: 'Table not sorted',
     de: 'Tabelle nicht sortiert',
     pt: 'Tabela sem ordenação',
+};
+
+export const tableFilterActive: TextToken = {
+    es: 'Filtro aplicado',
+    en: 'Filter applied',
+    de: 'Filter angewendet',
+    pt: 'Filtro aplicado',
 };
 
 export const ratingVeryBadLabel: TextToken = {

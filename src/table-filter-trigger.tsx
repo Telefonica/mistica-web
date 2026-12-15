@@ -4,6 +4,8 @@ import IconControlsRegular from '@telefonica/mistica-icons/icon-controls-regular
 import IconControlsFilled from '@telefonica/mistica-icons/icon-controls-filled';
 import {InternalIconButton} from './icon-button';
 import {combineRefs} from './utils/common';
+import {useTheme} from './hooks';
+import * as tokens from './text-tokens';
 
 import type {TableHeadingFilter} from './table-heading';
 import type {TouchableElement} from './touchable';
@@ -63,6 +65,8 @@ type TableFilterTriggerElementProps = Omit<TableFilterTriggerProps, 'ref'> & {
 export const TableFilterTrigger = React.forwardRef<TouchableElement, TableFilterTriggerElementProps>(
     ({onPress, 'aria-haspopup': ariaHasPopup, 'aria-expanded': ariaExpanded, filter}, ref) => {
         const triggerRef = React.useRef<TouchableElement | null>(null);
+        const activeDescriptionId = React.useId();
+        const {texts, t} = useTheme();
 
         const handlePress = () => {
             const trigger = triggerRef.current;
@@ -75,19 +79,28 @@ export const TableFilterTrigger = React.forwardRef<TouchableElement, TableFilter
             onPress(trigger);
         };
 
+        // The filled icon shows the state only to the eye: the description gives it to screen readers
         return (
-            <InternalIconButton
-                ref={combineRefs<TouchableElement>(triggerRef, ref)}
-                Icon={filter.active ? IconControlsFilled : IconControlsRegular}
-                small
-                bleedY
-                type="neutral"
-                backgroundType="transparent"
-                aria-label={filter['aria-label']}
-                aria-haspopup={ariaHasPopup}
-                aria-expanded={ariaHasPopup ? ariaExpanded : undefined}
-                onPress={handlePress}
-            />
+            <>
+                <InternalIconButton
+                    ref={combineRefs<TouchableElement>(triggerRef, ref)}
+                    Icon={filter.active ? IconControlsFilled : IconControlsRegular}
+                    small
+                    bleedY
+                    type="neutral"
+                    backgroundType="transparent"
+                    aria-label={filter['aria-label']}
+                    aria-describedby={filter.active ? activeDescriptionId : undefined}
+                    aria-haspopup={ariaHasPopup}
+                    aria-expanded={ariaHasPopup ? ariaExpanded : undefined}
+                    onPress={handlePress}
+                />
+                {filter.active && (
+                    <span id={activeDescriptionId} hidden>
+                        {texts.tableFilterActive || t(tokens.tableFilterActive)}
+                    </span>
+                )}
+            </>
         );
     }
 );

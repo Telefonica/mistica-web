@@ -51,12 +51,12 @@ type TableHeadingSorting = ExclusifyUnion<
 >;
 
 export type TableHeadingFilter = {
-    /**
-     * Accessible name of the filter trigger of this column, for example "Filter status, 2 applied". The
-     * product keeps it up to date
-     */
+    /** Accessible name of the filter trigger of this column, for example "Filter status" */
     'aria-label': string;
-    /** The column has a filter applied: the trigger shows the filled icon */
+    /**
+     * The column has a filter applied: the trigger shows the filled icon, and screen readers hear "Filter applied"
+     * (the `tableFilterActive` text of the theme) as its description
+     */
     active?: boolean;
 };
 

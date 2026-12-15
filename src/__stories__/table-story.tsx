@@ -19,7 +19,13 @@ import IconInformationRegular from '@telefonica/mistica-icons/icon-information-r
 import IconEuroSymbolRegular from '@telefonica/mistica-icons/icon-euro-symbol-regular';
 
 import type {Variant} from '../theme-variant-context';
-import type {TableFilterRenderProps, TableHeading, TableNonSortableHeading, TableSort} from '..';
+import type {
+    TableEmptyCaseType,
+    TableFilterRenderProps,
+    TableHeading,
+    TableNonSortableHeading,
+    TableSort,
+} from '..';
 
 export default {
     title: 'Components/Table',
@@ -62,6 +68,8 @@ type Args = {
     maxHeight: string | undefined;
     numItems: number;
     emptyCase: string;
+    emptyCaseType: TableEmptyCaseType;
+    rowsAnnouncement: boolean;
     columnTextAlign: Array<'left' | 'right' | 'center'>;
     rowVerticalAlign: 'top' | 'middle';
     columnWidth: Array<number | string>;
@@ -133,6 +141,8 @@ export const Default: StoryComponent<Args> = ({
     maxHeight,
     numItems,
     emptyCase,
+    emptyCaseType,
+    rowsAnnouncement,
     columnTextAlign,
     rowVerticalAlign,
     columnWidth,
@@ -151,6 +161,7 @@ export const Default: StoryComponent<Args> = ({
     const [caloriesFilter, setCaloriesFilter] = React.useState<CaloriesFilter>('');
     const [rarityFilter, setRarityFilter] = React.useState<RarityFilter>('');
     const [isRarityDrawerOpen, setIsRarityDrawerOpen] = React.useState(false);
+    const hasActiveFilter = !!caloriesFilter || !!rarityFilter;
 
     const caloriesFilterHeading = filterable
         ? {filter: {'aria-label': 'Filter calories', active: !!caloriesFilter}}
@@ -247,6 +258,8 @@ export const Default: StoryComponent<Args> = ({
         'Average Rating',
     ];
 
+    const filteredFoodList = filterFoodList(foodList.slice(0, numItems), caloriesFilter, rarityFilter);
+
     const tableProps = {
         fullWidth,
         maxHeight,
@@ -256,10 +269,7 @@ export const Default: StoryComponent<Args> = ({
         columnWidth,
         rowVerticalAlign,
         rowHeaderIndex: rowHeader ? rowHeaderIndex : undefined,
-        content: sortFoodList(
-            filterFoodList(foodList.slice(0, numItems), caloriesFilter, rarityFilter),
-            sortable ? sort : null
-        ).map((row, index) => {
+        content: sortFoodList(filteredFoodList, sortable ? sort : null).map((row, index) => {
             const actionsCount = actions ? (index + 1) % 3 : 0;
             // The food name is unique and stays with the row when the story sorts the list
             const id = String(row[0]);
@@ -275,7 +285,22 @@ export const Default: StoryComponent<Args> = ({
                       })),
                   };
         }),
-        emptyCase,
+        emptyCase: {
+            noData: emptyCase,
+            noResults: 'No food matches the filters',
+            error: 'We could not load the food',
+        },
+        // The Table cannot know why there is no row: the story tells it, so it shows and announces the right text
+        emptyCaseType: hasActiveFilter ? 'noResults' : emptyCaseType,
+        rowsAnnouncement:
+            rowsAnnouncement && hasActiveFilter
+                ? `${filteredFoodList.length} food items match ${[
+                      caloriesFilter && `Calories: ${caloriesFilter}`,
+                      rarityFilter && `Rarity: ${rarityFilter}`,
+                  ]
+                      .filter(Boolean)
+                      .join(', ')}`
+                : undefined,
         scrollOverResponsiveLayout,
         hideHeaders: hideHeaders === 'true' || hideHeaders === 'false' ? hideHeaders === 'true' : hideHeaders,
         renderFilter,
@@ -331,6 +356,8 @@ Default.args = {
     maxHeight: undefined,
     numItems: 5,
     emptyCase: 'No food items found',
+    emptyCaseType: 'noData',
+    rowsAnnouncement: true,
     columnTextAlign: ['left', 'right', 'right', 'right', 'center', 'right'],
     rowVerticalAlign: 'middle',
     columnWidth: ['auto', 'auto', 'auto', 'auto', 'auto', 'auto'],
@@ -357,8 +384,21 @@ Default.argTypes = {
     maxHeight: {
         control: {type: 'text'},
     },
+    emptyCase: {
+        description: 'The noData text. The story gives the noResults and error texts',
+    },
     numItems: {
         control: {type: 'range', min: 0, max: foodList.length, step: 1},
+    },
+    rowsAnnouncement: {
+        description:
+            'With an active filter, the story gives "N food items match Rarity: Rare", and screen readers hear it',
+    },
+    emptyCaseType: {
+        options: ['noData', 'noResults', 'error'],
+        control: {type: 'select'},
+        description:
+            'The cause of the empty state (numItems = 0): the Table shows its text from emptyCase, and announces the noResults and error texts. With an active filter, the story uses noResults',
     },
     rowVerticalAlign: {
         options: ['top', 'middle'],

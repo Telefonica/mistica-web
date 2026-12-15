@@ -93,6 +93,7 @@ export type {
 } from './table-heading';
 export type {TableFilterRenderProps, TableFilterTriggerProps} from './table-filter-trigger';
 export type {TableSort, TableSortDirection, TableSortLabels} from './table-sort';
+export type {TableEmptyCases, TableEmptyCaseType} from './table-empty-case';
 export {default as Divider} from './divider';
 export {Menu, MenuItem, MenuSection} from './menu';
 export {default as EmptyState} from './empty-state';
