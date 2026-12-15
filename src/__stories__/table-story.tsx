@@ -411,7 +411,9 @@ Default.argTypes = {
     rowHeaderIndex: {if: {arg: 'rowHeader'}},
     sortable: {description: 'Calories, Tasty Factor and Average Price get a sort control'},
     sortTooltip: {if: {arg: 'sortable'}},
-    headerControlsDisabled: {if: {arg: 'sortable'}},
+    headerControlsDisabled: {
+        description: 'Disables the sort controls and the filter triggers, as while the server answers',
+    },
     priceTitleNode: {
         description:
             'Average Price gets a node title with an icon. When sortable, its columnName names it in the sort announcement',

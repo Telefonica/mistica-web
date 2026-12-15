@@ -27,7 +27,7 @@ const onSortChange = () => {};
 // @ts-expect-error sort and onSortChange go together
 <Table heading={['Name']} onSortChange={onSortChange} />;
 
-// @ts-expect-error headerControlsDisabled needs the sort and onSortChange props
+// @ts-expect-error headerControlsDisabled needs the sort props or renderFilter: without them there is no control
 <Table heading={['Name']} headerControlsDisabled />;
 
 <Table heading={['Name']} content={[['Ana'], {cells: ['Luis']}]} />;
@@ -62,6 +62,7 @@ const sortableHeadings: Array<TableNonFilterableHeading> = [{title: 'Name', sort
 
 const filterableHeadings: Array<TableNonSortableHeading> = ['Name', {title: 'Calories'}];
 <Table heading={filterableHeadings} renderFilter={() => null} />;
+<Table heading={filterableHeadings} renderFilter={() => null} headerControlsDisabled />;
 // @ts-expect-error an array that can hold a column with filter needs renderFilter
 <Table heading={filterableHeadings} />;
 

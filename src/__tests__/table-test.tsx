@@ -634,12 +634,14 @@ type FilterableTableProps = {
     renderFilter: (props: TableFilterRenderProps) => React.ReactNode;
     caloriesHeading?: TableHeadingCell;
     onSortChange?: (sort: TableSort | null) => void;
+    headerControlsDisabled?: boolean;
 };
 
 const FilterableTable = ({
     renderFilter,
     caloriesHeading = {title: 'Calories', sortable: true, filter: {'aria-label': 'Filter calories'}},
     onSortChange = () => {},
+    headerControlsDisabled,
 }: FilterableTableProps) => (
     <ThemeContextProvider theme={makeTheme()}>
         <Table
@@ -653,6 +655,7 @@ const FilterableTable = ({
             sort={null}
             onSortChange={onSortChange}
             renderFilter={renderFilter}
+            headerControlsDisabled={headerControlsDisabled}
         />
     </ThemeContextProvider>
 );
@@ -757,6 +760,44 @@ test('A trigger with no popup gets no aria-haspopup and no aria-expanded', () =>
     const trigger = screen.getByRole('button', {name: 'Filter calories'});
     expect(trigger).not.toHaveAttribute('aria-haspopup');
     expect(trigger).not.toHaveAttribute('aria-expanded');
+});
+
+test('headerControlsDisabled keeps the filter trigger focusable, and a press or a key opens nothing', async () => {
+    const onPressSpy = jest.fn();
+    render(
+        <FilterableTable
+            headerControlsDisabled
+            renderFilter={({column, renderTrigger}) =>
+                column === 1 ? (
+                    <Menu
+                        renderTarget={renderTrigger}
+                        renderMenu={({ref, className}) => (
+                            <div ref={ref} className={className}>
+                                <MenuItem label="Up to 300 kcal" onPress={() => {}} />
+                            </div>
+                        )}
+                    />
+                ) : (
+                    renderTrigger({onPress: onPressSpy})
+                )
+            }
+        />
+    );
+
+    const menuTrigger = screen.getByRole('button', {name: 'Filter calories'});
+    const rarityTrigger = screen.getByRole('button', {name: 'Filter rarity'});
+    expect(menuTrigger).toHaveAttribute('aria-disabled', 'true');
+    expect(rarityTrigger).toHaveAttribute('aria-disabled', 'true');
+
+    rarityTrigger.focus();
+    expect(rarityTrigger).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    fireEvent.click(rarityTrigger);
+    expect(onPressSpy).not.toHaveBeenCalled();
+
+    menuTrigger.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
 });
 
 test('A Menu takes renderTrigger as its target: it opens, closes with Escape and returns the focus', async () => {

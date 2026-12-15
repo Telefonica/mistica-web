@@ -56,6 +56,8 @@ export type TableFilterRenderProps = {
 
 type TableFilterTriggerElementProps = Omit<TableFilterTriggerProps, 'ref'> & {
     filter: TableHeadingFilter;
+    /** headerControlsDisabled of the Table: aria-disabled keeps the trigger focusable, like the sort control */
+    disabled?: boolean;
 };
 
 /**
@@ -63,14 +65,15 @@ type TableFilterTriggerElementProps = Omit<TableFilterTriggerProps, 'ref'> & {
  * Mística Menu needs it to anchor itself
  */
 export const TableFilterTrigger = React.forwardRef<TouchableElement, TableFilterTriggerElementProps>(
-    ({onPress, 'aria-haspopup': ariaHasPopup, 'aria-expanded': ariaExpanded, filter}, ref) => {
+    ({onPress, 'aria-haspopup': ariaHasPopup, 'aria-expanded': ariaExpanded, filter, disabled}, ref) => {
         const triggerRef = React.useRef<TouchableElement | null>(null);
         const activeDescriptionId = React.useId();
         const {texts, t} = useTheme();
 
         const handlePress = () => {
             const trigger = triggerRef.current;
-            if (!trigger) {
+            // aria-disabled keeps the trigger focusable, so a keyboard press still arrives here
+            if (!trigger || disabled) {
                 return;
             }
 
@@ -91,6 +94,7 @@ export const TableFilterTrigger = React.forwardRef<TouchableElement, TableFilter
                     backgroundType="transparent"
                     aria-label={filter['aria-label']}
                     aria-describedby={filter.active ? activeDescriptionId : undefined}
+                    aria-disabled={disabled}
                     aria-haspopup={ariaHasPopup}
                     aria-expanded={ariaHasPopup ? ariaExpanded : undefined}
                     onPress={handlePress}

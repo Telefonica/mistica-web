@@ -110,7 +110,7 @@ type TableSortProps = {
     onSortChange: (sort: TableSort | null) => void;
     /**
      * Disables the controls of the header while the content loads, for example while the server answers.
-     * The sorted column and direction stay visible, and the controls keep the focus
+     * The sort state and the active filters stay visible, and the controls keep the focus
      */
     headerControlsDisabled?: boolean;
 };
@@ -123,6 +123,11 @@ type TableFilterProps = {
      * Table
      */
     renderFilter: (props: TableFilterRenderProps) => React.ReactNode;
+    /**
+     * Disables the controls of the header while the content loads, for example while the server answers.
+     * The sort state and the active filters stay visible, and the controls keep the focus
+     */
+    headerControlsDisabled?: boolean;
 };
 
 type TableNoSortProps = {sort?: undefined; onSortChange?: undefined};
@@ -311,7 +316,9 @@ export const Table = React.forwardRef(
 
             return renderFilter({
                 column,
-                renderTrigger: (triggerProps) => <TableFilterTrigger {...triggerProps} filter={filter} />,
+                renderTrigger: (triggerProps) => (
+                    <TableFilterTrigger {...triggerProps} filter={filter} disabled={headerControlsDisabled} />
+                ),
             });
         };
 
