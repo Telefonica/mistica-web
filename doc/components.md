@@ -807,6 +807,10 @@ unit tests, scope the queries for the slot to a `columnheader` or a `row` with `
 The Table gives the sort and filter controls, but it never sorts or filters the rows: it shows `content` in
 the order it receives it. The product (or its server, for paginated data) sorts and filters `content`.
 
+With `sort` or `renderFilter`, every row of `content` needs a stable and unique `id`:
+`{id: 'order-42', cells: [...]}`. React uses it as the key of the row, so the state inside the cells (a
+checked box, the focus) stays with its row when the product reorders or filters the rows.
+
 Sorting: a heading item with `sortable: true` gets a sort control, and the Table needs `sort` and
 `onSortChange`. A press goes ascending, descending, unsorted (`null`). Start with a value for a default sort:
 
