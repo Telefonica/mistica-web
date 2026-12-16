@@ -3,6 +3,18 @@ import {openStoryPage, screen, setRootFontSize} from '../test-utils';
 
 const LONG_TAG = 'A long tag that must remain readable inside its parent component';
 
+for (const language of ['es-ES', 'en-US']) {
+    test(`Table with long lowercase Tag labels in ${language}`, async () => {
+        const page = await openStoryPage({
+            id: 'private-table-tag-hyphenation--default',
+            device: 'MOBILE_IOS_SMALL',
+            args: {language},
+        });
+
+        await expectScreenshot(page);
+    });
+}
+
 for (const {component, storyId, testId} of [
     {component: 'DataCard', storyId: 'components-cards-datacard--default', testId: 'DataCard'},
     {
