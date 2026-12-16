@@ -648,3 +648,30 @@ test('Tooltip clears its anchor when the target disappears and follows it when i
     await expect(tooltip).not.toHaveAttribute('aria-hidden');
     await expect(target).toHaveAccessibleDescription('Target description');
 });
+
+for (const {targetType, role, name} of [
+    {targetType: 'native button', role: 'button', name: 'Action'},
+    {targetType: 'Mistica button', role: 'button', name: 'Action'},
+    {targetType: 'TextField', role: 'textbox', name: 'Name'},
+]) {
+    test(`A touch tooltip on ${targetType} supports activation without pointer coordinates`, async () => {
+        await openStoryPage({
+            id: 'components-tooltip--accessible-targets',
+            device: 'MOBILE_IOS',
+            args: {targetType, delay: false},
+        });
+        const target = await screen.findByRole(role, {name});
+        const tooltip = await screen.findByRole('tooltip', {includeHidden: true});
+        const content = await within(tooltip).findByText('Tooltip description');
+        const nextControl = await screen.findByRole('button', {name: 'Next control'});
+
+        await expect(content).toBeHidden();
+        await target.dispatchEvent('click', {detail: 0, clientX: 0, clientY: 0});
+
+        await expect(content).toBeVisible();
+
+        await nextControl.dispatchEvent('click', {detail: 0, clientX: 0, clientY: 0});
+
+        await expect(content).toBeHidden();
+    });
+}

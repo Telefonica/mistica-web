@@ -529,16 +529,13 @@ export const BaseTooltip = ({
 
         const handleKeyUp = () => (isTabKeyDownRef.current = false);
 
-        // click outside the target when tooltip is closed
         const handleOnClick = (e: MouseEvent) => {
             if (
                 !hasPointerInteractionOnly &&
                 isTouchable &&
-                targetRect &&
-                (e.clientX < targetRect.left ||
-                    e.clientX > targetRect.right ||
-                    e.clientY < targetRect.top ||
-                    e.clientY > targetRect.bottom)
+                e.target instanceof Node &&
+                !targetRef.current?.contains(e.target) &&
+                !tooltipRef.current?.contains(e.target)
             ) {
                 resetTooltipInteractions();
             }
@@ -554,7 +551,7 @@ export const BaseTooltip = ({
             document.removeEventListener('keyup', handleKeyUp, false);
             document.removeEventListener('click', handleOnClick, false);
         };
-    }, [isTouchable, resetTooltipInteractions, targetRect, hasPointerInteractionOnly, targetRef]);
+    }, [isTouchable, resetTooltipInteractions, hasPointerInteractionOnly, targetRef]);
 
     const isHovered = isMouseOverTarget || isMouseOverTooltip;
 
