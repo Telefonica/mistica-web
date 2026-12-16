@@ -6,42 +6,48 @@ const DEFAULT_ROOT_FONT_SIZE = 16;
 const DOUBLE_ROOT_FONT_SIZE = DEFAULT_ROOT_FONT_SIZE * 2;
 const DESKTOP_SNACKBAR_MAX_WIDTH = 800;
 
-for (const language of ['en-US', 'es-ES']) {
+for (const {language, storyId, headingNames} of [
+    {
+        language: 'en-US',
+        storyId: 'components-table--default',
+        headingNames: ['Average Price', 'Average Rating'],
+    },
+    {
+        language: 'es-ES',
+        storyId: 'components-table--default',
+        headingNames: ['Average Price', 'Average Rating'],
+    },
+    {
+        language: 'de-DE',
+        storyId: 'private-table-tag-hyphenation--german-headers',
+        headingNames: ['Mindestvertragslaufzeit', 'Datenübertragungsgeschwindigkeit'],
+    },
+]) {
     for (const fontSize of [DEFAULT_ROOT_FONT_SIZE, DOUBLE_ROOT_FONT_SIZE]) {
-        test(`Table heading words stay whole in ${language} at font size ${fontSize}`, async () => {
+        test(`Table headings allow hyphenation without clipping in ${language} at font size ${fontSize}`, async () => {
             await openStoryPage({
-                id: 'components-table--default',
+                id: storyId,
                 device: 'MOBILE_IOS_SMALL',
-                args: {numItems: 2},
             });
             await setRootFontSize(fontSize);
 
             const table = await screen.findByTestId('Table');
             await table.evaluate((element, lang) => element.setAttribute('lang', lang), language);
 
-            for (const headingText of ['Average Price', 'Average Rating']) {
+            for (const headingText of headingNames) {
                 const heading = await screen.findByRole('columnheader', {name: headingText});
                 await heading.scrollIntoViewIfNeeded();
-                const wordLayouts = await heading.evaluate((element) => {
-                    const textNode = element.childNodes[0];
-                    const text = element.textContent ?? '';
+                await expect(heading).toBeVisible();
+                await expect(heading).toHaveText(headingText);
 
-                    return text.split(' ').map((word) => {
-                        const start = text.indexOf(word);
-                        const range = document.createRange();
-                        range.setStart(textNode, start);
-                        range.setEnd(textNode, start + word.length);
-
-                        return {
-                            word,
-                            lines: new Set(Array.from(range.getClientRects(), (rect) => rect.top)).size,
-                        };
-                    });
-                });
-
-                for (const {word, lines} of wordLayouts) {
-                    expect(lines, `${word} should occupy one line`).toBe(1);
-                }
+                const layout = await heading.evaluate((element) => ({
+                    hyphens: getComputedStyle(element).hyphens,
+                    overflowWrap: getComputedStyle(element).overflowWrap,
+                    fits: element.scrollWidth <= element.clientWidth,
+                }));
+                expect(layout.hyphens).toBe('auto');
+                expect(layout.overflowWrap).not.toBe('anywhere');
+                expect(layout.fits).toBe(true);
             }
         });
     }

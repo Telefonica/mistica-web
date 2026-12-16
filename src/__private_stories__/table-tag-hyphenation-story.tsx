@@ -20,3 +20,20 @@ export const Default: StoryComponent<{language: string}> = ({language}) => (
 
 Default.args = {language: 'es-ES'};
 Default.argTypes = {language: {options: ['es-ES', 'en-US'], control: {type: 'select'}}};
+
+export const GermanHeaders: StoryComponent = () => (
+    <div lang="de-DE">
+        <Table
+            heading={[
+                'Tarif',
+                'Mindestvertragslaufzeit',
+                'Datenübertragungsgeschwindigkeit',
+                'Durchschnittspreis',
+            ]}
+            content={[
+                [<Tag type="warning">Aktiv</Tag>, '24 Monate', '1 Gbit/s', '39,99 €'],
+                [<Tag type="warning">Verfügbar</Tag>, '12 Monate', '250 Mbit/s', '19,99 €'],
+            ]}
+        />
+    </div>
+);
