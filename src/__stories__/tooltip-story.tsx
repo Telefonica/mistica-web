@@ -195,6 +195,7 @@ type AccessibleTargetArgs = {
     error: boolean;
     delay: boolean;
     fullWidth: boolean;
+    disableAccessibleDescription: boolean;
 };
 
 export const AccessibleTargets: StoryComponent<AccessibleTargetArgs> = ({
@@ -204,6 +205,7 @@ export const AccessibleTargets: StoryComponent<AccessibleTargetArgs> = ({
     error,
     delay,
     fullWidth,
+    disableAccessibleDescription,
 }) => {
     const target = {
         'native button': <button aria-describedby="existing-description">Action</button>,
@@ -253,7 +255,12 @@ export const AccessibleTargets: StoryComponent<AccessibleTargetArgs> = ({
     return (
         <Stack space={16}>
             <p id="existing-description">Existing description</p>
-            <Tooltip target={target} description={description} delay={delay} />
+            <Tooltip
+                target={target}
+                description={description}
+                delay={delay}
+                disableAccessibleDescription={disableAccessibleDescription}
+            />
             <ButtonPrimary onPress={() => {}}>Next control</ButtonPrimary>
         </Stack>
     );
@@ -266,6 +273,7 @@ AccessibleTargets.args = {
     error: false,
     delay: true,
     fullWidth: false,
+    disableAccessibleDescription: false,
 };
 AccessibleTargets.argTypes = {
     targetType: {
@@ -287,6 +295,7 @@ AccessibleTargets.argTypes = {
     error: {control: {type: 'boolean'}},
     delay: {control: {type: 'boolean'}},
     fullWidth: {control: {type: 'boolean'}},
+    disableAccessibleDescription: {control: {type: 'boolean'}},
 };
 
 export const RemovableTarget: StoryComponent<{open: boolean}> = ({open}) => {

@@ -850,3 +850,21 @@ for (const targetType of ['TextField', 'native Select', 'custom Select']) {
         expect(bounds.width).toBeCloseTo(bounds.parentWidth, 1);
     });
 }
+
+for (const targetType of ['native button', 'Mistica button']) {
+    test(`a visual-only tooltip on ${targetType} still opens with keyboard focus`, async () => {
+        const page = await openStoryPage({
+            id: 'components-tooltip--accessible-targets',
+            args: {targetType, disableAccessibleDescription: true, delay: false},
+        });
+        const target = await screen.findByRole('button', {name: 'Action'});
+        const content = await screen.findByText('Tooltip description');
+
+        await expect(target).toHaveAttribute('aria-describedby', 'existing-description');
+        await expect(target).toHaveAccessibleDescription('Existing description');
+        await page.keyboard.press('Tab');
+
+        await expect(target).toBeFocused();
+        await expect(content).toBeVisible();
+    });
+}

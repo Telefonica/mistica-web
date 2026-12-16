@@ -3,6 +3,7 @@ import {render, fireEvent, screen, waitFor} from '@testing-library/react';
 import Tooltip from '../tooltip';
 import {
     ButtonPrimary,
+    IconButton,
     TextField,
     PasswordField,
     Checkbox,
@@ -15,6 +16,7 @@ import {
 import {makeTheme} from './test-utils';
 import userEvent from '@testing-library/user-event';
 import {TextFieldBase} from '../text-field-base';
+import IconHomeRegular from '@telefonica/mistica-icons/icon-home-regular';
 
 type Props = Omit<React.ComponentProps<typeof Tooltip>, 'children' | 'target'>;
 
@@ -434,4 +436,69 @@ test('associates the custom Select with its focusable container', async () => {
     } finally {
         process.env = previousEnv;
     }
+});
+
+test.each([
+    {
+        targetName: 'native button',
+        target: <button aria-label="Home" aria-describedby="existing-description" />,
+    },
+    {
+        targetName: 'IconButton',
+        target: (
+            <IconButton
+                aria-label="Home"
+                Icon={IconHomeRegular}
+                onPress={() => {}}
+                aria-describedby="existing-description"
+            />
+        ),
+    },
+    {
+        targetName: 'Mistica button',
+        target: (
+            <ButtonPrimary onPress={() => {}} aria-describedby="existing-description">
+                Home
+            </ButtonPrimary>
+        ),
+    },
+])('a visual-only tooltip preserves the $targetName description without repeating its name', ({target}) => {
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <span id="existing-description">Existing description</span>
+            <Tooltip description="Home" disableAccessibleDescription target={target} />
+        </ThemeContextProvider>
+    );
+    const control = screen.getByRole('button', {name: 'Home'});
+
+    expect(control).toHaveAttribute('aria-describedby', 'existing-description');
+    expect(control).toHaveAccessibleDescription('Existing description');
+    expect(screen.getByRole('tooltip', {hidden: true})).toHaveTextContent('Home');
+});
+
+test('visual-only tooltips do not supply a description to a render target', () => {
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Tooltip
+                description="Home"
+                disableAccessibleDescription
+                target={(targetProps) => <button {...targetProps}>Home</button>}
+            />
+        </ThemeContextProvider>
+    );
+
+    expect(screen.getByRole('button', {name: 'Home'})).not.toHaveAttribute('aria-describedby');
+});
+
+test('automatic association does not guess whether the tooltip repeats the target name', () => {
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Tooltip
+                description="Home"
+                target={<IconButton aria-label="Home" Icon={IconHomeRegular} onPress={() => {}} />}
+            />
+        </ThemeContextProvider>
+    );
+
+    expect(screen.getByRole('button', {name: 'Home'})).toHaveAccessibleDescription('Home');
 });

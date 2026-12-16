@@ -120,7 +120,10 @@ export type TooltipTargetProps = Pick<React.AriaAttributes, 'aria-describedby'>;
 
 type TooltipTarget = React.ReactNode | ((props: TooltipTargetProps) => React.ReactNode);
 
-const describeTarget = (target: React.ReactNode, tooltipId: string): React.ReactNode => {
+const addAriaDescribedByToFocusableChildren = (
+    target: React.ReactNode,
+    tooltipId: string
+): React.ReactNode => {
     return React.Children.map(target, (child) => {
         if (
             !React.isValidElement<
@@ -148,7 +151,7 @@ const describeTarget = (target: React.ReactNode, tooltipId: string): React.React
                 'aria-describedby': mergeDescriptionIds(child.props['aria-describedby'], tooltipId),
             }),
             ...(child.props.children !== undefined && {
-                children: describeTarget(child.props.children, tooltipId),
+                children: addAriaDescribedByToFocusableChildren(child.props.children, tooltipId),
             }),
         });
     });
@@ -156,18 +159,18 @@ const describeTarget = (target: React.ReactNode, tooltipId: string): React.React
 
 const renderTarget = (
     target: TooltipTarget,
-    tooltipId: string,
+    tooltipId: string | undefined,
     hasPointerInteractionOnly: boolean
 ): React.ReactNode => {
     if (typeof target === 'function') {
         return target({'aria-describedby': tooltipId});
     }
 
-    if (hasPointerInteractionOnly) {
+    if (hasPointerInteractionOnly || !tooltipId) {
         return target;
     }
 
-    return describeTarget(target, tooltipId);
+    return addAriaDescribedByToFocusableChildren(target, tooltipId);
 };
 
 type Props = {
@@ -176,6 +179,8 @@ type Props = {
     description?: string;
     /** Use a render function to associate a custom target's inner control with the tooltip. */
     target: TooltipTarget;
+    /** Keep the tooltip visual when its text already names the target. */
+    disableAccessibleDescription?: boolean;
     targetStyle?: React.CSSProperties;
     title?: string;
     position?: Position;
@@ -190,6 +195,8 @@ type Props = {
 type BaseTooltipProps = {
     content?: React.ReactNode;
     target: TooltipTarget;
+    /** Keep the tooltip visual when its text already names the target. */
+    disableAccessibleDescription?: boolean;
     targetStyle?: React.CSSProperties;
     position?: Position;
     alignment?: 'start' | 'middle' | 'end';
@@ -231,6 +238,7 @@ export const BaseTooltip = ({
     onClose,
     closeButtonLabel,
     hasPointerInteractionOnly = false,
+    disableAccessibleDescription = false,
     trackingEvent,
     trackEvent,
 }: BaseTooltipProps): JSX.Element => {
@@ -580,7 +588,8 @@ export const BaseTooltip = ({
     // by default, center content only if tooltip has minimum possible width
     const hasCenteredContent = centerContent !== undefined ? centerContent : tooltipRect?.width === minSize;
 
-    const renderedTarget = renderTarget(target, tooltipId, hasPointerInteractionOnly);
+    const targetDescriptionId = disableAccessibleDescription ? undefined : tooltipId;
+    const renderedTarget = renderTarget(target, targetDescriptionId, hasPointerInteractionOnly);
 
     return (
         <>
@@ -625,10 +634,15 @@ export const BaseTooltip = ({
                     }
                 }}
                 onBlur={handleBlur}
+                // todo https://github.com/Telefonica/mistica-web/issues/1889 make the popover accessible
                 aria-describedby={hasPointerInteractionOnly ? tooltipId : undefined}
             >
                 <TooltipTargetContext.Provider
-                    value={hasPointerInteractionOnly || typeof target === 'function' ? undefined : tooltipId}
+                    value={
+                        hasPointerInteractionOnly || typeof target === 'function'
+                            ? undefined
+                            : targetDescriptionId
+                    }
                 >
                     {renderedTarget}
                 </TooltipTargetContext.Provider>
