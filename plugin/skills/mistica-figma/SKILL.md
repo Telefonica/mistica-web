@@ -510,8 +510,9 @@ are bound to variables, the same build renders correctly under any brand and den
 
 ### Setting Compact density
 
-Use Cozy (inherited) unless the user explicitly asks for Compact. When they do, set the `Density` mode once on
-the screen frame — never per node — and let every descendant inherit it:
+Inherit the file's current density (Cozy by default). Only set `Compact` explicitly when the user asks for it.
+When they do, set the `Density` mode once on the screen frame — never per node — and let every descendant
+inherit it:
 
 ```js
 const libCols = await figma.teamLibrary.getAvailableLibraryVariableCollectionsAsync();
