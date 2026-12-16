@@ -5,4 +5,64 @@
  * To update, execute "yarn start" inside "import-mistica-icons"
  */
 
-export {default} from './icon-app-icon-regular';
+import * as React from 'react';
+import {useTheme, useThemeVariant, skinVars as vars, useIconGradient} from '@telefonica/mistica/icon-runtime';
+
+import type {IconProps} from '@telefonica/mistica/icon-runtime';
+
+const IconAppIconLight = ({color, size = 24, ...rest}: IconProps): JSX.Element => {
+    const themeVariant = useThemeVariant();
+    const defaultColor =
+        themeVariant === 'brand' || themeVariant === 'media'
+            ? vars.colors.neutralHighBrand
+            : themeVariant === 'negative'
+              ? vars.colors.neutralHighNegative
+              : vars.colors.neutralHigh;
+
+    const {fillValue: fillColor, gradientDef} = useIconGradient(color ?? defaultColor);
+
+    const {skinName} = useTheme();
+
+    const getSvgContent = () => {
+        if (skinName.match(/^vivo-evolution/i)) {
+            return (
+                <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>
+                    <path
+                        fill={fillColor}
+                        d="M13.06 6.252a2.37 2.37 0 0 0-1.68-.17 2.33 2.33 0 0 0-1.288.896c-.645.88-.48 2.214.355 2.923.087.081.187.147.287.212.103.067.206.134.295.218.175.195-.055.525-.31.435-.383-.076-.763-.167-1.144-.258-.298-.07-.597-.142-.897-.206a.86.86 0 0 0-.59.093.83.83 0 0 0-.381.45c-.067.237-.13.476-.174.717a.82.82 0 0 0 .14.576.85.85 0 0 0 .495.34q.467.115.934.223.463.108.925.22c.218.056.445.204.477.44.049.22-.077.423-.214.587l-.572.693q-.68.82-1.351 1.644c-.302.35-.226.935.156 1.202.071.05.14.108.21.166.193.161.389.325.652.342a.9.9 0 0 0 .454-.072.86.86 0 0 0 .354-.288l.63-.76q.386-.463.769-.927a.75.75 0 0 1 .324-.248c.181-.045.342.084.45.21l.566.68q.468.571.948 1.132c.288.34.859.371 1.193.079q.098-.083.204-.16c.206-.154.413-.31.496-.556a.82.82 0 0 0-.152-.811l-1.927-2.34c-.129-.159-.253-.356-.205-.566.037-.233.251-.39.473-.444q.457-.113.916-.219.495-.113.985-.237a.83.83 0 0 0 .591-.965l-.045-.19a5 5 0 0 0-.14-.526.84.84 0 0 0-.396-.41.87.87 0 0 0-.573-.07q-.48.108-.96.223-.452.108-.905.211l-.081.015c-.097.02-.197.04-.286-.008-.17-.066-.222-.317-.077-.434.091-.079.192-.146.293-.213a2 2 0 0 0 .387-.305c.583-.598.793-1.526.503-2.305a2.28 2.28 0 0 0-1.114-1.239"
+                    />
+                    <path
+                        fill={fillColor}
+                        d="M5.802 2.002a3.8 3.8 0 0 0-3.8 3.8v12.396a3.8 3.8 0 0 0 3.8 3.8h12.396a3.8 3.8 0 0 0 3.8-3.8V5.802a3.8 3.8 0 0 0-3.8-3.8zm-2.8 3.8a2.8 2.8 0 0 1 2.8-2.8h12.396a2.8 2.8 0 0 1 2.8 2.8v12.396a2.8 2.8 0 0 1-2.8 2.8H5.802a2.8 2.8 0 0 1-2.8-2.8z"
+                    />
+                </svg>
+            );
+        }
+
+        return (
+            <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>
+                <path
+                    fill={fillColor}
+                    d="M7.417 22h9.173c2.726 0 4.941-2.325 4.938-5.187v-9.63C21.528 4.325 19.313 2 16.59 2H7.417C4.695 2 2.48 4.325 2.48 7.187v9.63C2.48 19.675 4.695 22 7.417 22M3.891 7.183c0-2.041 1.582-3.702 3.526-3.702v.004h9.173c1.945 0 3.527 1.66 3.527 3.702v9.626c0 2.041-1.582 3.702-3.527 3.702H7.417c-1.944 0-3.526-1.66-3.526-3.702z"
+                />
+                <path
+                    fill={fillColor}
+                    d="M11.973 15.46c-2.276 0-3.843-1.881-3.843-4.142 0-2.402 1.54-4.139 3.843-4.143 2.292 0 3.828 1.737 3.828 4.143 0 2.265-1.567 4.142-3.828 4.142m0-7.104c-1.49 0-2.364 1.457-2.364 2.962 0 1.417.725 2.965 2.364 2.961 1.624 0 2.349-1.549 2.349-2.961 0-1.501-.87-2.962-2.349-2.962m5.895 8.881v-.552h-1.362c.546-.564 1.255-1.245 1.255-1.99 0-.688-.412-1.02-1.049-1.02-.339 0-.686.088-.991.252l.053.58c.218-.152.488-.28.77-.28.271 0 .546.152.546.473 0 .64-1.133 1.637-1.441 1.953v.584z"
+                />
+            </svg>
+        );
+    };
+
+    const svgContent = getSvgContent();
+
+    if (gradientDef) {
+        return React.cloneElement(svgContent, {}, [
+            <defs key="gradient-defs">{gradientDef}</defs>,
+            ...React.Children.toArray(svgContent.props.children),
+        ]);
+    }
+
+    return svgContent;
+};
+
+export default IconAppIconLight;

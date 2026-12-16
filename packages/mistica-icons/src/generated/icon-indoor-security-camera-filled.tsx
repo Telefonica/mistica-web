@@ -6,7 +6,7 @@
  */
 
 import * as React from 'react';
-import {useThemeVariant, skinVars as vars, useIconGradient} from '@telefonica/mistica/icon-runtime';
+import {useTheme, useThemeVariant, skinVars as vars, useIconGradient} from '@telefonica/mistica/icon-runtime';
 
 import type {IconProps} from '@telefonica/mistica/icon-runtime';
 
@@ -21,7 +21,20 @@ const IconIndoorSecurityCameraFilled = ({color, size = 24, ...rest}: IconProps):
 
     const {fillValue: fillColor, gradientDef} = useIconGradient(color ?? defaultColor);
 
+    const {skinName} = useTheme();
+
     const getSvgContent = () => {
+        if (skinName.match(/^vivo-evolution/i)) {
+            return (
+                <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>
+                    <path
+                        fill={fillColor}
+                        d="M10.984 2.001a6.25 6.25 0 0 0-6.25 6.25v2.03a6.25 6.25 0 0 0 6.25 6.25h2.03a6.25 6.25 0 0 0 6.25-6.25v-2.03a6.25 6.25 0 0 0-6.25-6.25zm.644 5.754h.743a2.55 2.55 0 0 1 2.55 2.55v.744a2.55 2.55 0 0 1-2.55 2.55h-.743a2.55 2.55 0 0 1-2.55-2.55v-.744a2.55 2.55 0 0 1 2.55-2.55m-.464-2.358a.7.7 0 0 1 .7-.7h.27a.7.7 0 0 1 .7.7v.252a.7.7 0 0 1-.7.7h-.27a.7.7 0 0 1-.7-.7zm-.548 12.123a.75.75 0 0 0-.69.457c-.438 1.034-1.365 1.78-3.1 2.593A.75.75 0 0 0 7.145 22h9.782a.75.75 0 0 0 .318-1.43c-1.735-.813-2.662-1.56-3.1-2.593a.75.75 0 0 0-.69-.458z"
+                    />
+                </svg>
+            );
+        }
+
         return (
             <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>
                 <path fill={fillColor} d="M12 10a1 1 0 1 1 0-2 1 1 0 0 1 0 2" />
