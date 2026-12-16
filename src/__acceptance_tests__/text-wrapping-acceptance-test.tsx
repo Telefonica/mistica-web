@@ -6,6 +6,47 @@ const DEFAULT_ROOT_FONT_SIZE = 16;
 const DOUBLE_ROOT_FONT_SIZE = DEFAULT_ROOT_FONT_SIZE * 2;
 const DESKTOP_SNACKBAR_MAX_WIDTH = 800;
 
+for (const language of ['en-US', 'es-ES']) {
+    for (const fontSize of [DEFAULT_ROOT_FONT_SIZE, DOUBLE_ROOT_FONT_SIZE]) {
+        test(`Table heading words stay whole in ${language} at font size ${fontSize}`, async () => {
+            await openStoryPage({
+                id: 'components-table--default',
+                device: 'MOBILE_IOS_SMALL',
+                args: {numItems: 2},
+            });
+            await setRootFontSize(fontSize);
+
+            const table = await screen.findByTestId('Table');
+            await table.evaluate((element, lang) => element.setAttribute('lang', lang), language);
+
+            for (const headingText of ['Average Price', 'Average Rating']) {
+                const heading = await screen.findByRole('columnheader', {name: headingText});
+                await heading.scrollIntoViewIfNeeded();
+                const wordLayouts = await heading.evaluate((element) => {
+                    const textNode = element.childNodes[0];
+                    const text = element.textContent ?? '';
+
+                    return text.split(' ').map((word) => {
+                        const start = text.indexOf(word);
+                        const range = document.createRange();
+                        range.setStart(textNode, start);
+                        range.setEnd(textNode, start + word.length);
+
+                        return {
+                            word,
+                            lines: new Set(Array.from(range.getClientRects(), (rect) => rect.top)).size,
+                        };
+                    });
+                });
+
+                for (const {word, lines} of wordLayouts) {
+                    expect(lines, `${word} should occupy one line`).toBe(1);
+                }
+            }
+        });
+    }
+}
+
 test('Sheet short title stays sticky at 200%', async () => {
     const titleText = 'Sheet title';
     await openStoryPage({

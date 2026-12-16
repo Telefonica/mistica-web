@@ -156,6 +156,7 @@ export const Table = React.forwardRef(
                             transform="uppercase"
                             color={vars.colors.textSecondary}
                             wordBreak={false}
+                            hyphens="manual"
                         >
                             {heading.map((header, idx) => (
                                 <th

@@ -727,10 +727,11 @@ Types: `'promo'`, `'info'`, `'active'`, `'inactive'`, `'success'`, `'warning'`, 
 />
 ```
 
-Tags inside horizontally scrollable tables reserve enough column width to keep individual words whole. Long
-labels can still wrap between words. This can increase horizontal scrolling instead of splitting a word such
-as “Common” across lines. When mobile tables use collapsed rows, Tags keep their normal wrapping behavior so
-that each card stays within the viewport.
+Tags inside horizontally scrollable tables reserve column width without arbitrary letter breaks. Long labels
+can wrap between words or use language-aware automatic hyphenation. This can increase horizontal scrolling
+instead of splitting a word such as “Common” across lines. Column headings wrap between words without
+automatic hyphenation. When mobile tables use collapsed rows, Tags keep their normal wrapping behavior so that
+each card stays within the viewport.
 
 ### Grid / GridItem
 
