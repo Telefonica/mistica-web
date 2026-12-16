@@ -150,6 +150,22 @@ const describeTarget = (target: React.ReactNode, tooltipId: string): React.React
     });
 };
 
+const renderTarget = (
+    target: TooltipTarget,
+    tooltipId: string,
+    hasPointerInteractionOnly: boolean
+): React.ReactNode => {
+    if (typeof target === 'function') {
+        return target({'aria-describedby': tooltipId});
+    }
+
+    if (hasPointerInteractionOnly) {
+        return target;
+    }
+
+    return describeTarget(target, tooltipId);
+};
+
 type Props = {
     children?: React.ReactNode;
     slot?: React.ReactNode;
@@ -563,14 +579,7 @@ export const BaseTooltip = ({
     // by default, center content only if tooltip has minimum possible width
     const hasCenteredContent = centerContent !== undefined ? centerContent : tooltipRect?.width === minSize;
 
-    let renderedTarget: React.ReactNode;
-    if (typeof target === 'function') {
-        renderedTarget = target({'aria-describedby': tooltipId});
-    } else if (hasPointerInteractionOnly) {
-        renderedTarget = target;
-    } else {
-        renderedTarget = describeTarget(target, tooltipId);
-    }
+    const renderedTarget = renderTarget(target, tooltipId, hasPointerInteractionOnly);
 
     return (
         <>
