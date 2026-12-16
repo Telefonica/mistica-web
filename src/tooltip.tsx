@@ -618,7 +618,7 @@ export const BaseTooltip = ({
                 onFocus={(e) => {
                     if (
                         !hasPointerInteractionOnly &&
-                        !isPointerInteractionRef.current &&
+                        (isTouchable || !isPointerInteractionRef.current) &&
                         (isFocusVisible(e.target) ?? isTabKeyDownRef.current)
                     ) {
                         setIsFocused(true);

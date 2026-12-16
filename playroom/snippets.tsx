@@ -982,6 +982,22 @@ const tooltipSnippets = [
         />
         `,
     },
+    {
+        group: 'Tooltip',
+        name: 'Tooltip with native form fields',
+        code: `
+        <Stack space={24}>
+          <Tooltip
+            description="Enter the account holder's name"
+            target={<TextField name="name" label="Name" />}
+          />
+          <Tooltip
+            description="Choose your country of residence"
+            target={<Select native name="country" label="Country" options={[{value: 'es', text: 'Spain'}, {value: 'pt', text: 'Portugal'}]} />}
+          />
+        </Stack>
+        `,
+    },
 ];
 
 const popoverSnippets = [

@@ -652,12 +652,12 @@ test('Tooltip clears its anchor when the target disappears and follows it when i
 for (const {targetType, role, name} of [
     {targetType: 'native button', role: 'button', name: 'Action'},
     {targetType: 'Mistica button', role: 'button', name: 'Action'},
-    {targetType: 'TextField', role: 'textbox', name: 'Name'},
+    {targetType: 'TextField', role: 'group', name: 'Name'},
     {targetType: 'Checkbox', role: 'checkbox', name: 'Choice'},
     {targetType: 'Switch', role: 'switch', name: 'Choice'},
     {targetType: 'RadioButton', role: 'radio', name: 'Choice'},
-    {targetType: 'native Select', role: 'combobox', name: 'Choice'},
-    {targetType: 'custom Select', role: 'combobox', name: 'Choice'},
+    {targetType: 'native Select', role: 'group', name: 'Choice'},
+    {targetType: 'custom Select', role: 'group', name: 'Choice'},
 ]) {
     test(`A touch tooltip on ${targetType} supports activation without pointer coordinates`, async () => {
         await openStoryPage({
@@ -725,3 +725,128 @@ test('Activating an outside control that stops click propagation closes the touc
 
     await expect(content).toBeHidden();
 });
+
+for (const {targetType, role, name} of [
+    {targetType: 'Mistica button', role: 'button', name: 'Action'},
+    {targetType: 'TextField', role: 'group', name: 'Name'},
+    {targetType: 'Checkbox', role: 'checkbox', name: 'Choice'},
+    {targetType: 'Switch', role: 'switch', name: 'Choice'},
+    {targetType: 'RadioButton', role: 'radio', name: 'Choice'},
+    {targetType: 'native Select', role: 'group', name: 'Choice'},
+]) {
+    test(`A touch tooltip on ${targetType} opens on focus-visible after a previous pointer interaction`, async () => {
+        await openStoryPage({
+            id: 'components-tooltip--accessible-targets',
+            device: 'MOBILE_IOS',
+            args: {targetType, delay: false},
+        });
+        const target = await screen.findByRole(role, {name});
+        const nextControl = await screen.findByRole('button', {name: 'Next control'});
+        const content = await screen.findByText('Tooltip description');
+
+        await nextControl.tap();
+        await expect(content).toBeHidden();
+
+        // VoiceOver can move DOM focus with :focus-visible without sending a keyboard event.
+        await target.evaluate((element) => {
+            const originalMatches = element.matches.bind(element);
+            element.matches = (selector) => selector === ':focus-visible' || originalMatches(selector);
+            (element as HTMLElement).focus();
+        });
+
+        await expect(target).toBeFocused();
+        await expect(content).toBeVisible();
+    });
+}
+
+for (const {targetType, name, description} of [
+    {targetType: 'TextField', name: 'Name', description: 'Helper text Tooltip description'},
+    {targetType: 'native Select', name: 'Choice', description: 'Tooltip description'},
+    {targetType: 'custom Select', name: 'Choice', description: 'Tooltip description'},
+]) {
+    test(`iOS ${targetType} preserves its default width with a single browsing stop`, async () => {
+        const page = await openStoryPage({
+            id: 'components-tooltip--accessible-targets',
+            device: 'MOBILE_IOS',
+            args: {targetType, delay: false},
+        });
+        const container = await screen.findByRole('group', {name});
+        const content = await screen.findByText('Tooltip description');
+
+        await expect(container).toHaveCount(1);
+        await expect(container).toHaveAccessibleDescription(description);
+        await page.keyboard.press('Tab');
+
+        await expect(container).toBeFocused();
+        await expect(content).toBeVisible();
+        const bounds = await container.evaluate((element) => ({
+            width: element.getBoundingClientRect().width,
+            parentWidth: element.parentElement?.getBoundingClientRect().width ?? 0,
+        }));
+        expect(bounds.width).toBeCloseTo(bounds.parentWidth, 1);
+
+        await page.keyboard.press('Tab');
+
+        await expect(await screen.findByRole('button', {name: 'Next control'})).toBeFocused();
+    });
+}
+
+test('iOS TextField switches between browsing and native editing without losing its value', async () => {
+    const page = await openStoryPage({
+        id: 'components-tooltip--accessible-targets',
+        device: 'MOBILE_IOS',
+        args: {targetType: 'TextField'},
+    });
+    const container = await screen.findByRole('group', {name: 'Name'});
+    await container.focus();
+    await page.keyboard.press('Enter');
+
+    const input = await screen.findByRole('textbox', {name: 'Name'});
+    await expect(input).toBeFocused();
+    await expect(container).toHaveCount(0);
+    await expect(input).toHaveAccessibleDescription('Helper text Tooltip description');
+    await input.fill('Ana');
+    await page.keyboard.press('Tab');
+
+    await expect(await screen.findByRole('button', {name: 'Next control'})).toBeFocused();
+    await expect(await screen.findByRole('group', {name: 'Name: Ana'})).toHaveCount(1);
+    await expect(input).toHaveCount(0);
+});
+
+for (const targetType of ['native Select', 'custom Select']) {
+    test(`iOS ${targetType} switches to its native picker and preserves the selected value`, async () => {
+        await openStoryPage({
+            id: 'components-tooltip--accessible-targets',
+            device: 'MOBILE_IOS',
+            args: {targetType},
+        });
+        const container = await screen.findByRole('group', {name: 'Choice'});
+        await container.tap();
+        const select = await screen.findByRole('combobox', {name: 'Choice'});
+
+        await expect(select).toBeFocused();
+        await expect(container).toHaveCount(0);
+        await select.selectOption('one');
+        await (await screen.findByRole('button', {name: 'Next control'})).focus();
+
+        await expect(await screen.findByRole('group', {name: 'Choice: One'})).toHaveCount(1);
+        await expect(select).toHaveCount(0);
+    });
+}
+
+for (const targetType of ['TextField', 'native Select', 'custom Select']) {
+    test(`iOS ${targetType} preserves its explicit full width`, async () => {
+        await openStoryPage({
+            id: 'components-tooltip--accessible-targets',
+            device: 'MOBILE_IOS',
+            args: {targetType, fullWidth: true},
+        });
+        const container = await screen.findByRole('group');
+        const bounds = await container.evaluate((element) => ({
+            width: element.getBoundingClientRect().width,
+            parentWidth: element.parentElement?.getBoundingClientRect().width ?? 0,
+        }));
+
+        expect(bounds.width).toBeCloseTo(bounds.parentWidth, 1);
+    });
+}

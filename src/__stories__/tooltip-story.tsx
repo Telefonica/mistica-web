@@ -194,6 +194,7 @@ type AccessibleTargetArgs = {
     helperText: string;
     error: boolean;
     delay: boolean;
+    fullWidth: boolean;
 };
 
 export const AccessibleTargets: StoryComponent<AccessibleTargetArgs> = ({
@@ -202,6 +203,7 @@ export const AccessibleTargets: StoryComponent<AccessibleTargetArgs> = ({
     helperText,
     error,
     delay,
+    fullWidth,
 }) => {
     const target = {
         'native button': <button aria-describedby="existing-description">Action</button>,
@@ -210,7 +212,9 @@ export const AccessibleTargets: StoryComponent<AccessibleTargetArgs> = ({
                 Action
             </ButtonPrimary>
         ),
-        TextField: <TextField name="name" label="Name" helperText={helperText} error={error} />,
+        TextField: (
+            <TextField name="name" label="Name" helperText={helperText} error={error} fullWidth={fullWidth} />
+        ),
         Checkbox: <Checkbox name="choice">Choice</Checkbox>,
         Switch: <Switch name="choice">Choice</Switch>,
         RadioButton: (
@@ -219,9 +223,22 @@ export const AccessibleTargets: StoryComponent<AccessibleTargetArgs> = ({
             </RadioGroup>
         ),
         'native Select': (
-            <Select name="choice" label="Choice" native options={[{value: 'one', text: 'One'}]} />
+            <Select
+                name="choice"
+                label="Choice"
+                native
+                fullWidth={fullWidth}
+                options={[{value: 'one', text: 'One'}]}
+            />
         ),
-        'custom Select': <Select name="choice" label="Choice" options={[{value: 'one', text: 'One'}]} />,
+        'custom Select': (
+            <Select
+                name="choice"
+                label="Choice"
+                fullWidth={fullWidth}
+                options={[{value: 'one', text: 'One'}]}
+            />
+        ),
         'custom input': (targetProps: Pick<React.AriaAttributes, 'aria-describedby'>) => (
             <div>
                 <label htmlFor="custom-input">Custom input</label>
@@ -248,6 +265,7 @@ AccessibleTargets.args = {
     helperText: 'Helper text',
     error: false,
     delay: true,
+    fullWidth: false,
 };
 AccessibleTargets.argTypes = {
     targetType: {
@@ -268,6 +286,7 @@ AccessibleTargets.argTypes = {
     helperText: {control: {type: 'text'}},
     error: {control: {type: 'boolean'}},
     delay: {control: {type: 'boolean'}},
+    fullWidth: {control: {type: 'boolean'}},
 };
 
 export const RemovableTarget: StoryComponent<{open: boolean}> = ({open}) => {

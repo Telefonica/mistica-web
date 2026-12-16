@@ -18,6 +18,7 @@ import {Portal} from './portal';
 import {applyCssVars, pxToRem} from './utils/css';
 import {ThemeVariant} from './theme-variant-context';
 import {vars} from './skins/skin-contract.css';
+import TooltipNativeControl from './tooltip-native-control';
 
 import type {DataAttributes} from './utils/types';
 
@@ -331,7 +332,7 @@ const Select = ({
 
     const MenuText = small ? Text2 : Text3;
 
-    return (
+    const field = (
         <ThemeVariant variant="default">
             {shouldUseNative || isServerSide ? (
                 <FieldContainer
@@ -529,6 +530,17 @@ const Select = ({
                 </>
             )}
         </ThemeVariant>
+    );
+
+    return (
+        <TooltipNativeControl
+            controlRef={inputRef}
+            label={label}
+            enabled={!!shouldUseNative && !disabled && !autoFocus}
+            fullWidth={fullWidth}
+        >
+            {field}
+        </TooltipNativeControl>
     );
 };
 

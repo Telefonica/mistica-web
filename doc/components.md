@@ -754,6 +754,13 @@ disable automatic association, including the internal context: only controls to 
 supplied attributes will receive it. A render function may ignore those attributes for a visual tooltip whose
 text already provides the target's accessible name, as in the collapsed SidenavBar.
 
+On touch iOS devices, TextField and native Select targets use one focusable group while browsing with
+VoiceOver. This lets the tooltip open without editing the field or opening the native picker. Activating the
+group exposes and focuses the native control; moving focus outside returns to the group. The group and native
+control are not exposed as separate navigation stops at the same time. Existing descriptions and the current
+value are preserved. Fields without a Tooltip and desktop controls keep their native navigation. Disabled,
+read-only and autofocused fields, and text fields with suggestions, keep their native controls.
+
 Keeping the content mounted changes text queries: `getByText` can find hidden tooltip text, and `queryByText`
 no longer returns `null` just because the tooltip is closed. Prefer role queries, scoped queries or visibility
 assertions. Each tooltip mounts its content even if it is never opened; content effects also run on mount
