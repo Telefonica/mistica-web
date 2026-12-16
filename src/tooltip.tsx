@@ -544,12 +544,12 @@ export const BaseTooltip = ({
         document.addEventListener('pointerdown', handlePointerDown, true);
         document.addEventListener('keydown', handleKeyDown, true);
         document.addEventListener('keyup', handleKeyUp, false);
-        document.addEventListener('click', handleOnClick, false);
+        document.addEventListener('click', handleOnClick, true);
         return () => {
             document.removeEventListener('pointerdown', handlePointerDown, true);
             document.removeEventListener('keydown', handleKeyDown, true);
             document.removeEventListener('keyup', handleKeyUp, false);
-            document.removeEventListener('click', handleOnClick, false);
+            document.removeEventListener('click', handleOnClick, true);
         };
     }, [isTouchable, resetTooltipInteractions, hasPointerInteractionOnly, targetRef]);
 
@@ -584,7 +584,6 @@ export const BaseTooltip = ({
 
     return (
         <>
-            {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
             <div
                 style={targetStyle}
                 data-tooltip-target={tooltipId}
@@ -610,7 +609,7 @@ export const BaseTooltip = ({
                         setIsMouseOverTarget(false);
                     }
                 }}
-                onClick={() => {
+                onClickCapture={() => {
                     if (isTouchable || hasPointerInteractionOnly) {
                         // if hasPointerInteractionOnly is true, pressing on the target should switch the state of the tooltip
                         setIsMouseOverTarget(hasPointerInteractionOnly ? !isMouseOverTarget : true);

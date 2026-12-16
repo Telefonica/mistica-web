@@ -653,6 +653,11 @@ for (const {targetType, role, name} of [
     {targetType: 'native button', role: 'button', name: 'Action'},
     {targetType: 'Mistica button', role: 'button', name: 'Action'},
     {targetType: 'TextField', role: 'textbox', name: 'Name'},
+    {targetType: 'Checkbox', role: 'checkbox', name: 'Choice'},
+    {targetType: 'Switch', role: 'switch', name: 'Choice'},
+    {targetType: 'RadioButton', role: 'radio', name: 'Choice'},
+    {targetType: 'native Select', role: 'combobox', name: 'Choice'},
+    {targetType: 'custom Select', role: 'combobox', name: 'Choice'},
 ]) {
     test(`A touch tooltip on ${targetType} supports activation without pointer coordinates`, async () => {
         await openStoryPage({
@@ -675,3 +680,48 @@ for (const {targetType, role, name} of [
         await expect(content).toBeHidden();
     });
 }
+
+for (const {targetType, role} of [
+    {targetType: 'Checkbox', role: 'checkbox'},
+    {targetType: 'Switch', role: 'switch'},
+    {targetType: 'RadioButton', role: 'radio'},
+]) {
+    test(`A touch tooltip opens on ${targetType} while the control still changes its value`, async () => {
+        await openStoryPage({
+            id: 'components-tooltip--accessible-targets',
+            device: 'MOBILE_IOS',
+            args: {targetType, delay: false},
+        });
+        const target = await screen.findByRole(role, {name: 'Choice'});
+        const tooltip = await screen.findByRole('tooltip', {includeHidden: true});
+        const content = await within(tooltip).findByText('Tooltip description');
+
+        await expect(target).not.toBeChecked();
+        await target.tap();
+
+        await expect(target).toBeChecked();
+        await expect(content).toBeVisible();
+        await expect(target).toHaveAccessibleDescription('Tooltip description');
+    });
+}
+
+test('Activating an outside control that stops click propagation closes the touch tooltip', async () => {
+    await openStoryPage({
+        id: 'components-tooltip--accessible-targets',
+        device: 'MOBILE_IOS',
+        args: {targetType: 'Mistica button', delay: false},
+    });
+    const target = await screen.findByRole('button', {name: 'Action'});
+    const nextControl = await screen.findByRole('button', {name: 'Next control'});
+    const content = await screen.findByText('Tooltip description');
+    await nextControl.evaluate((element) => {
+        element.addEventListener('click', (event) => event.stopPropagation());
+    });
+
+    await target.dispatchEvent('click', {detail: 0});
+    await expect(content).toBeVisible();
+
+    await nextControl.dispatchEvent('click', {detail: 0});
+
+    await expect(content).toBeHidden();
+});
