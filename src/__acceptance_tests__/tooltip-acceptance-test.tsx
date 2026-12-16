@@ -632,17 +632,19 @@ test('Tooltip clears its anchor when the target disappears and follows it when i
     });
     const target = await screen.findByRole('button', {name: 'Removable target'});
     const toggleTarget = await screen.findByRole('button', {name: 'Toggle target'});
-    const tooltip = await screen.findByRole('tooltip');
+    const tooltip = await screen.findByRole('tooltip', {includeHidden: true});
 
     await expect(tooltip).toHaveCSS('opacity', '1');
     await toggleTarget.click();
 
     await expect(target).toHaveCount(0);
     await expect(tooltip).toHaveCSS('opacity', '0');
+    await expect(tooltip).toHaveAttribute('aria-hidden', 'true');
 
     await toggleTarget.click();
 
     await expect(target).toBeVisible();
     await expect(tooltip).toHaveCSS('opacity', '1');
+    await expect(tooltip).not.toHaveAttribute('aria-hidden');
     await expect(target).toHaveAccessibleDescription('Target description');
 });

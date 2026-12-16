@@ -124,7 +124,10 @@ const describeTarget = (target: React.ReactNode, tooltipId: string): React.React
     return React.Children.map(target, (child) => {
         if (
             !React.isValidElement<
-                TooltipTargetProps & {children?: React.ReactNode; tabIndex?: number; href?: string}
+                TooltipTargetProps &
+                    Pick<React.HTMLAttributes<HTMLElement>, 'children' | 'tabIndex' | 'contentEditable'> & {
+                        href?: string;
+                    }
             >(child)
         ) {
             return child;
@@ -137,7 +140,8 @@ const describeTarget = (target: React.ReactNode, tooltipId: string): React.React
         const isFocusable =
             child.props.tabIndex !== undefined ||
             ['button', 'input', 'textarea', 'select', 'summary'].includes(child.type as string) ||
-            (child.type === 'a' && !!child.props.href);
+            (['a', 'area'].includes(child.type as string) && !!child.props.href) ||
+            ['', 'true', 'plaintext-only'].includes(String(child.props.contentEditable));
 
         return React.cloneElement(child, {
             ...(isFocusable && {
@@ -677,6 +681,7 @@ export const BaseTooltip = ({
                                 {...dataAttributes}
                                 role="tooltip"
                                 id={tooltipId}
+                                aria-hidden={!targetElement || undefined}
                                 hidden={!hasPointerInteractionOnly && transitionStatus === 'exited'}
                                 tabIndex={hasPointerInteractionOnly ? -1 : undefined}
                             >

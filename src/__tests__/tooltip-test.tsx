@@ -133,6 +133,28 @@ test.each([
         role: 'textbox',
     },
     {
+        targetName: 'editable native element',
+        target: (
+            <div
+                contentEditable
+                suppressContentEditableWarning
+                role="textbox"
+                aria-label="Action"
+                aria-describedby="existing-description"
+            />
+        ),
+        role: 'textbox',
+    },
+    {
+        targetName: 'native image map link',
+        target: (
+            <map name="actions">
+                <area href="/action" alt="Action" aria-describedby="existing-description" />
+            </map>
+        ),
+        role: 'link',
+    },
+    {
         targetName: 'nested native button',
         target: (
             <div>
