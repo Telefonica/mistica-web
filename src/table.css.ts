@@ -172,6 +172,72 @@ export const mobileCellHeading = style({
     },
 });
 
+const HEADER_CELL_CONTENT_SPACE = 8;
+
+export const headerCell = style({
+    display: 'flex',
+    gap: HEADER_CELL_CONTENT_SPACE,
+});
+
+export const headerCellAlign = styleVariants({
+    left: {justifyContent: 'flex-start'},
+    right: {justifyContent: 'flex-end'},
+    center: {justifyContent: 'center'},
+});
+
+export const headerCellVerticalAlign = styleVariants({
+    top: {alignItems: 'flex-start'},
+    middle: {alignItems: 'center'},
+});
+
+// A long title wraps instead of pushing the slot out of the cell
+export const headerTitle = style({
+    minWidth: 0,
+});
+
+export const headerSlot = style({
+    display: 'flex',
+    flexShrink: 0,
+    // the header row text is uppercased, but the slot content is defined by the product
+    textTransform: 'none',
+});
+
+export const mobileCellHeadingWithSlot = style({
+    display: 'flex',
+    alignItems: 'center',
+    gap: HEADER_CELL_CONTENT_SPACE,
+});
+
+export const mobileCellHeadingTitle = style({
+    minWidth: 0,
+});
+
+// The column label wraps when the slot needs more space
+const CARD_SLOT_MAX_WIDTH = '40%';
+
+export const cardSlot = style({
+    display: 'flex',
+    flexShrink: 0,
+    maxWidth: CARD_SLOT_MAX_WIDTH,
+});
+
+// A visually hidden header must not keep a reachable slot, which can hold a focusable element
+globalStyle(`${hiddenHeadersInDesktop} thead ${headerSlot}`, {
+    '@media': {
+        [mq.desktopOrBigger]: {
+            display: 'none',
+        },
+    },
+});
+
+globalStyle(`${hiddenHeadersInMobile} thead ${headerSlot}`, {
+    '@media': {
+        [mq.tabletOrSmaller]: {
+            display: 'none',
+        },
+    },
+});
+
 export const collapsedRowTitle = style({
     '@media': {
         [mq.tabletOrSmaller]: {

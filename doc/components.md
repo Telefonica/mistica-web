@@ -638,13 +638,16 @@ Common props:
 
 - `type` -- required; `'incoming'` or `'outgoing'`
 - `contentText` -- message text; use `contentSlot` for custom content
-- `senderName` / `timestamp` -- sender name and time; `senderNameLabel` / `timestampLabel` provide accessible labels
-- `asset` -- optional asset, such as a 40px `Avatar`; interactive assets require both `onAssetPress` and `assetLabel`
+- `senderName` / `timestamp` -- sender name and time; `senderNameLabel` / `timestampLabel` provide accessible
+  labels
+- `asset` -- optional asset, such as a 40px `Avatar`; interactive assets require both `onAssetPress` and
+  `assetLabel`
 - `position` -- `'standalone'` (default), `'first'`, `'middle'`, or `'last'` to shape grouped message bubbles
 - `boxed` -- defaults to `true`; set to `false` to remove the bubble background
 - `maxWidth` -- maximum width including the asset and side actions; defaults to `'80%'`
 - `footerSlot` / `sideSlot` -- custom content below or beside the message content
-- `actions` -- up to two icon button actions, each with an `Icon`, an accessible label and an interaction handler
+- `actions` -- up to two icon button actions, each with an `Icon`, an accessible label and an interaction
+  handler
 - `actionsPosition` -- `'footer'` (default) or `'side'`
 - `error` / `errorMessage` -- set `error` and provide `errorMessage` to show delivery failure feedback
 - `onPress` -- message interaction handler, for example to retry sending a failed message
@@ -788,6 +791,18 @@ sent ? (
   ]}
 />
 ```
+
+Heading items can also be objects with a `title` and a `slot`, rendered next to the title:
+
+```tsx
+<Table
+  heading={['Name', {title: 'Status', slot: <Tooltip description="Account status" target={...} />}]}
+  content={[['John Doe', <Tag type="active">Active</Tag>]]}
+/>
+```
+
+With `responsive="collapse-rows"`, every card renders its own copy of the slot next to the column label. In
+unit tests, scope the queries for the slot to a `columnheader` or a `row` with `within(...)`.
 
 ### Grid / GridItem
 
