@@ -12,7 +12,7 @@ import {IconButton, ToggleIconButton} from './icon-button';
 import {iconContainerSize, iconSize} from './icon-button.css';
 import {TableActionsHeader} from './table-actions-header';
 import TableCellText from './table-cell-text';
-import {TableCardColumnLabel, TableHeaderCell, TableSortLiveRegion} from './table-header-cell';
+import {TableCardColumnLabel, TableElementWithSortStatus, TableHeaderCell} from './table-header-cell';
 import {isSortableHeading} from './table-heading';
 
 import type {TableHeaderCellSortProps} from './table-header-cell';
@@ -240,7 +240,9 @@ export const Table = React.forwardRef(
         }
 
         const table = (
-            <table
+            <TableElementWithSortStatus
+                heading={heading}
+                sort={sort}
                 className={classNames(styles.table, {
                     [styles.boxed]: boxed,
                     [styles.collapsedRowsInMobile]: collapsedRowsMode,
@@ -450,10 +452,8 @@ export const Table = React.forwardRef(
                         </tr>
                     )}
                 </tbody>
-            </table>
+            </TableElementWithSortStatus>
         );
-
-        const sortLiveRegion = sort !== undefined && <TableSortLiveRegion heading={heading} sort={sort} />;
 
         const getScrollContainerStyles = (overResponsiveLayout = false) => {
             return {
@@ -482,10 +482,7 @@ export const Table = React.forwardRef(
                     ref={ref}
                     dataAttributes={{testid: 'Table', ...dataAttributes}}
                 >
-                    <div {...getScrollContainerStyles()}>
-                        {table}
-                        {sortLiveRegion}
-                    </div>
+                    <div {...getScrollContainerStyles()}>{table}</div>
                 </InternalBoxed>
             );
         }
@@ -497,7 +494,6 @@ export const Table = React.forwardRef(
                 {...getScrollContainerStyles(scrollOverResponsiveLayout)}
             >
                 {table}
-                {sortLiveRegion}
             </div>
         );
     }

@@ -33,8 +33,13 @@ export const getNextSort = (sort: TableSort | null, targetColumn: number): Table
 
 type TableSortTexts = {
     getDirectionWords: (direction: TableSortDirection, sortLabels?: TableSortLabels) => string;
-    /** The text of the action that a press applies: "Ordenar {words}" or "Quitar orden" */
+    /** The visible tooltip: "Ordenar {words}" or "Quitar orden", the words of the spec */
     getNextActionText: (nextSort: TableSort | null, sortLabels?: TableSortLabels) => string;
+    /**
+     * For screen readers: "Pulsa para ordenar {words}" or "Pulsa para quitar el orden". "Ordenar descendente"
+     * sounds like the state in the live region ("Ordenado por…"), so the hint says that a press does it
+     */
+    getNextActionHint: (nextSort: TableSort | null, sortLabels?: TableSortLabels) => string;
 };
 
 export const useTableSortTexts = (): TableSortTexts => {
@@ -75,7 +80,18 @@ export const useTableSortTexts = (): TableSortTexts => {
         );
     };
 
-    return {getDirectionWords, getNextActionText};
+    const getNextActionHint = (nextSort: TableSort | null, sortLabels?: TableSortLabels) => {
+        if (!nextSort) {
+            return texts.tableRemoveSortActionHint || t(tokens.tableRemoveSortActionHint);
+        }
+
+        return t(
+            texts.tableSortActionHint || tokens.tableSortActionHint,
+            getActionWords(nextSort.direction, sortLabels)
+        );
+    };
+
+    return {getDirectionWords, getNextActionText, getNextActionHint};
 };
 
 /** The sentence of the live region: "Ordenado por {columnName}, {words}" or "Tabla sin ordenar" */

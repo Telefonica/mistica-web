@@ -93,6 +93,8 @@ export type Dictionary = {
     tableSortDescendingAction: string;
     tableSortAction: string;
     tableRemoveSortAction: string;
+    tableSortActionHint: string;
+    tableRemoveSortActionHint: string;
     tableSortedAnnouncement: string;
     tableUnsortedAnnouncement: string;
     ratingVeryBadLabel: string;
@@ -750,6 +752,20 @@ export const tableRemoveSortAction: TextToken = {
     en: 'Remove sorting',
     de: 'Sortierung entfernen',
     pt: 'Remover ordenação',
+};
+
+export const tableSortActionHint: TextToken = {
+    es: 'Pulsa para ordenar 1$s',
+    en: 'Press to sort 1$s',
+    de: 'Drücken, um 1$s zu sortieren',
+    pt: 'Pressione para ordenar 1$s',
+};
+
+export const tableRemoveSortActionHint: TextToken = {
+    es: 'Pulsa para quitar el orden',
+    en: 'Press to remove sorting',
+    de: 'Drücken, um die Sortierung zu entfernen',
+    pt: 'Pressione para remover a ordenação',
 };
 
 export const tableSortedAnnouncement: TextToken = {

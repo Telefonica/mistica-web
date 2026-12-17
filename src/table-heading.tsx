@@ -21,8 +21,9 @@ type TableSortableHeadingSettings = {
      */
     sortTooltip?: boolean;
     /**
-     * Default: "Ordenar ascendente" in the actions and "Ordenado por {columnName}, en orden ascendente" in
-     * the announcement, translated into each language. A custom pair goes into both sentences
+     * Default: "Ordenar ascendente" in the tooltip, "Pulsa para ordenar ascendente" for screen readers, and
+     * "Ordenado por {columnName}, en orden ascendente" in the announcement, translated into each language. A
+     * custom pair goes into all the sentences
      */
     sortLabels?: TableSortLabels;
 };

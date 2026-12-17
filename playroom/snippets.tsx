@@ -746,7 +746,7 @@ const tableSnippets: Array<Snippet> = [
                             <Tooltip
                                 description="Kilocalories per serving"
                                 target={
-                                    <Touchable onPress={() => {}} aria-label="Calories info">
+                                    <Touchable onPress={() => {}} aria-label="Serving details">
                                         <IconInformationRegular size={16} style={{display: 'block'}} />
                                     </Touchable>
                                 }
@@ -784,7 +784,7 @@ const tableSnippets: Array<Snippet> = [
                             <Tooltip
                                 description="Price per serving, VAT included"
                                 target={
-                                    <Touchable onPress={() => {}} aria-label="Price info">
+                                    <Touchable onPress={() => {}} aria-label="VAT details">
                                         <IconInformationRegular size={16} style={{display: 'block'}} />
                                     </Touchable>
                                 }
@@ -837,7 +837,7 @@ const tableSnippets: Array<Snippet> = [
                             <Tooltip
                                 description="Price per serving, VAT included"
                                 target={
-                                    <Touchable onPress={() => {}} aria-label="Price info">
+                                    <Touchable onPress={() => {}} aria-label="VAT details">
                                         <IconInformationRegular size={16} style={{display: 'block'}} />
                                     </Touchable>
                                 }

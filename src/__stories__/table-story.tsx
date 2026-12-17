@@ -81,7 +81,7 @@ const caloriesHeaderSlot = (
     <Tooltip
         description="Kilocalories per serving"
         target={
-            <Touchable onPress={() => {}} aria-label="Calories info">
+            <Touchable onPress={() => {}} aria-label="Serving details">
                 <IconInformationRegular size={16} style={{display: 'block'}} />
             </Touchable>
         }
