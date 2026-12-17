@@ -828,8 +828,15 @@ const [sort, setSort] = React.useState<TableSort | null>({column: 1, direction: 
 
 A sortable column with a node title (for example an icon and a text) needs `columnName`, the name of the
 column in words for the announcement. `sortLabels` changes the words of the directions, for example
-`{ascending: 'de menor a mayor', descending: 'de mayor a menor'}`. Screen readers hear the next action as the
-description of the sort control ("Ordenar ascendente"), with or without `sortTooltip`.
+`{ascending: 'de menor a mayor', descending: 'de mayor a menor'}`.
+
+What screen readers hear:
+
+- On the sort control, the next action as a hint, with or without `sortTooltip`: "Pulsa para ordenar
+  ascendente". The visible tooltip says "Ordenar ascendente".
+- After a press, the new state and then the next action: "Ordenado por Calorías, en orden ascendente. Pulsa
+  para ordenar descendente". A sort from outside the Table says only the state.
+- When they enter a sorted Table, its current order: "Ordenado por Calorías, en orden ascendente".
 
 Filtering: a heading item with `filter` gets a filter trigger, and the Table needs `renderFilter`, which
 decides what the trigger opens. Pass `renderTrigger` to a Menu as its `renderTarget`, or call it with
