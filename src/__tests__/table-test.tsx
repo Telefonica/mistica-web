@@ -789,13 +789,13 @@ test('headerControlsDisabled keeps the filter trigger focusable, and a press or 
     expect(menuTrigger).toHaveAttribute('aria-disabled', 'true');
     expect(rarityTrigger).toHaveAttribute('aria-disabled', 'true');
 
-    rarityTrigger.focus();
+    act(() => rarityTrigger.focus());
     expect(rarityTrigger).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     fireEvent.click(rarityTrigger);
     expect(onPressSpy).not.toHaveBeenCalled();
 
-    menuTrigger.focus();
+    act(() => menuTrigger.focus());
     await userEvent.keyboard('{Enter}');
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
 });
