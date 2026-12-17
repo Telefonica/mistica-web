@@ -83,6 +83,7 @@ type Args = {
     headerControlsDisabled: boolean;
     priceTitleNode: boolean;
     filterable: boolean;
+    filterLabel: string;
 };
 
 const SORTABLE_COLUMNS = [1, 2, 3];
@@ -156,12 +157,30 @@ export const Default: StoryComponent<Args> = ({
     headerControlsDisabled,
     priceTitleNode,
     filterable,
+    filterLabel,
 }) => {
     const [sort, setSort] = React.useState<TableSort | null>(null);
     const [caloriesFilter, setCaloriesFilter] = React.useState<CaloriesFilter>('');
     const [rarityFilter, setRarityFilter] = React.useState<RarityFilter>('');
     const [isRarityDrawerOpen, setIsRarityDrawerOpen] = React.useState(false);
-    const hasActiveFilter = !!caloriesFilter || !!rarityFilter;
+    const [isFiltersDrawerOpen, setIsFiltersDrawerOpen] = React.useState(false);
+    const activeFiltersCount = [caloriesFilter, rarityFilter].filter(Boolean).length;
+    const hasActiveFilter = activeFiltersCount > 0;
+
+    const rarityRadioGroup = (
+        <RadioGroup
+            name="rarity"
+            aria-label="Rarity"
+            value={rarityFilter}
+            onChange={(value) => setRarityFilter(value as RarityFilter)}
+        >
+            <Stack space={16}>
+                <RadioButton value="">All</RadioButton>
+                <RadioButton value="Common">Common</RadioButton>
+                <RadioButton value="Rare">Rare</RadioButton>
+            </Stack>
+        </RadioGroup>
+    );
 
     const caloriesFilterHeading = filterable
         ? {filter: {'aria-label': 'Filter calories', active: !!caloriesFilter}}
@@ -200,6 +219,15 @@ export const Default: StoryComponent<Args> = ({
                     )}
                 />
             );
+        }
+
+        // undefined: the single trigger of the collapse-rows Controls area, which opens every filter
+        if (column === undefined) {
+            return renderTrigger({
+                onPress: () => setIsFiltersDrawerOpen(true),
+                'aria-haspopup': 'dialog',
+                'aria-expanded': isFiltersDrawerOpen,
+            });
         }
 
         return renderTrigger({
@@ -304,6 +332,7 @@ export const Default: StoryComponent<Args> = ({
         scrollOverResponsiveLayout,
         hideHeaders: hideHeaders === 'true' || hideHeaders === 'false' ? hideHeaders === 'true' : hideHeaders,
         renderFilter,
+        filterLabel: activeFiltersCount ? `${filterLabel}, ${activeFiltersCount} applied` : filterLabel,
     };
 
     return (
@@ -327,18 +356,34 @@ export const Default: StoryComponent<Args> = ({
                         onClose={() => setIsRarityDrawerOpen(false)}
                         onDismiss={() => {}}
                     >
-                        <RadioGroup
-                            name="rarity"
-                            aria-label="Rarity"
-                            value={rarityFilter}
-                            onChange={(value) => setRarityFilter(value as RarityFilter)}
-                        >
-                            <Stack space={16}>
-                                <RadioButton value="">All</RadioButton>
-                                <RadioButton value="Common">Common</RadioButton>
-                                <RadioButton value="Rare">Rare</RadioButton>
-                            </Stack>
-                        </RadioGroup>
+                        {rarityRadioGroup}
+                    </Drawer>
+                )}
+                {isFiltersDrawerOpen && (
+                    <Drawer
+                        title="Filters"
+                        onClose={() => setIsFiltersDrawerOpen(false)}
+                        onDismiss={() => {}}
+                    >
+                        <Stack space={32}>
+                            <RadioGroup
+                                name="calories"
+                                aria-label="Calories"
+                                value={caloriesFilter}
+                                onChange={(value) => setCaloriesFilter(value as CaloriesFilter)}
+                            >
+                                <Stack space={16}>
+                                    <RadioButton value="">All</RadioButton>
+                                    <RadioButton value="light">
+                                        Up to {CALORIES_FILTER_LIMIT} kcal
+                                    </RadioButton>
+                                    <RadioButton value="heavy">
+                                        More than {CALORIES_FILTER_LIMIT} kcal
+                                    </RadioButton>
+                                </Stack>
+                            </RadioGroup>
+                            {rarityRadioGroup}
+                        </Stack>
                     </Drawer>
                 )}
             </Box>
@@ -371,6 +416,7 @@ Default.args = {
     headerControlsDisabled: false,
     priceTitleNode: false,
     filterable: false,
+    filterLabel: 'Filters',
 };
 Default.argTypes = {
     variantOutside: {
@@ -421,5 +467,10 @@ Default.argTypes = {
     filterable: {
         description:
             'Calories gets a filter trigger that opens a Menu, Rarity one that opens a Drawer. The story filters the rows',
+    },
+    filterLabel: {
+        description:
+            'Name of the single filter trigger of the collapse-rows Controls area on mobile. The story adds the number of active filters',
+        if: {arg: 'filterable'},
     },
 };

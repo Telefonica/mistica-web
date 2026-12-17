@@ -20,23 +20,11 @@ import {
     useTableSortAnnouncementText,
     useTableSortTexts,
 } from './table-sort';
-import {isSortableHeading, isTableHeadingCell} from './table-heading';
+import {getHeadingColumnName, getHeadingTitle, isSortableHeading, isTableHeadingCell} from './table-heading';
 
 import type {SortableHeadingCell, TableHeading} from './table-heading';
 import type {TableSort} from './table-sort';
 import type {ExclusifyUnion} from './utils/utility-types';
-
-const getHeadingTitle = (heading: TableHeading): React.ReactNode =>
-    isTableHeadingCell(heading) ? heading.title : heading;
-
-const getHeadingColumnName = (heading: TableHeading): string | undefined => {
-    if (isSortableHeading(heading) && heading.columnName !== undefined) {
-        return heading.columnName;
-    }
-
-    const title = getHeadingTitle(heading);
-    return typeof title === 'string' ? title : undefined;
-};
 
 const getHeadingSlot = (heading: TableHeading): React.ReactNode =>
     isTableHeadingCell(heading) ? heading.slot : undefined;
@@ -90,7 +78,7 @@ const useValueFrozenWhileFocusWithin = <T,>(
 /** A sort control tells the table which column it sorted, so the announcement can add the next action */
 const TableSortPressContext = React.createContext<(column: number) => void>(() => {});
 
-// Figma 2904:7730: 56 px with one control (12 + 32 + 12), 104 px with the sort and the filter controls
+// 56 px with one control (12 + 32 + 12), 104 px with the sort and the filter controls
 const COLUMN_WITH_ONE_CONTROL_MIN_WIDTH = '56px';
 const COLUMN_WITH_TWO_CONTROLS_MIN_WIDTH = '104px';
 
@@ -106,7 +94,7 @@ const getControlsMinWidth = (columnWidth: number | string | undefined, controlsC
     return `max(${minWidth}, ${typeof columnWidth === 'number' ? `${columnWidth}px` : columnWidth})`;
 };
 
-const getSortIcon = (direction: TableSort['direction'] | undefined) => {
+export const getSortIcon = (direction: TableSort['direction'] | undefined): typeof IconArrowUpDownRegular => {
     if (direction === 'ascending') {
         return IconArrowLineUpRegular;
     }
@@ -290,7 +278,7 @@ export const TableHeaderCell = ({
 
     const hasVisibleTooltip = !!heading.sortTooltip && isDesktopOrBigger;
     /**
-     * Figma: when the whole cell is the sort button, the tooltip points to the middle of the cell. With a
+     * When the whole cell is the sort button, the tooltip points to the middle of the cell. With a
      * filter trigger in the cell, the tooltip goes on the sort control instead: the Tooltip opens on the
      * hover and the focus events that bubble from its target, so a cell target would open it on the trigger
      */

@@ -2,7 +2,7 @@ import {createVar, fallbackVar, globalStyle, style, styleVariants} from '@vanill
 import * as mq from './media-queries.css';
 import {vars as skinVars} from './skins/skin-contract.css';
 import {vars as responsiveLayoutVars} from './responsive-layout.css';
-import {iconContainerSize} from './icon-button.css';
+import {bleedArea, iconContainerSize} from './icon-button.css';
 import {browserDefaultFocusOutline} from './text-field-components.css';
 
 const responsiveLayoutSideMargin = fallbackVar(responsiveLayoutVars.sideMargin, '0px');
@@ -89,8 +89,62 @@ export const scrollOverResponsiveLayout = style({
             boxSizing: 'content-box', // because we need the padding to be included in the width (we need width: fit-content + paddings)
             margin: `0 calc(${responsiveLayoutSideMargin} * -1)`,
             padding: `0 ${responsiveLayoutSideMargin}`,
+            selectors: {
+                // The Controls area goes above the cards, not next to them
+                [`${collapsedRowsInMobile}&`]: {
+                    flexDirection: 'column',
+                },
+            },
         },
     },
+});
+
+// 16 px between the Select, the direction button and the filter trigger
+const CONTROLS_SPACE = 16;
+
+/** Only in collapse-rows on mobile, where the header is hidden */
+export const controls = style({
+    display: 'none',
+    '@media': {
+        [mq.tabletOrSmaller]: {
+            display: 'flex',
+            alignItems: 'center',
+            gap: CONTROLS_SPACE,
+            paddingTop: 16,
+            paddingBottom: 16,
+        },
+    },
+});
+
+// With only the filter trigger, 8 px below
+export const controlsFilterOnly = style({
+    '@media': {
+        [mq.tabletOrSmaller]: {
+            paddingBottom: 8,
+        },
+    },
+});
+
+// The Select takes the width that the buttons leave
+export const controlsSelect = style({
+    flex: 1,
+    minWidth: 0,
+});
+
+export const controlsFilterTrigger = style({
+    display: 'flex',
+    marginLeft: 'auto',
+});
+
+// A Mística Menu wraps the trigger in a block div, which would give the inline-flex IconButton a line box.
+// The hidden description of an active filter must keep its display: none
+globalStyle(`${controlsFilterTrigger} > *:not([hidden])`, {
+    display: 'flex',
+});
+
+// The last icon button bleeds to the right, so its icon lines up with the edge of the cards
+globalStyle(`${controls} > :last-child`, {
+    marginRight: `calc(-1 * ${bleedArea.small})`,
 });
 
 export const verticalAlign = styleVariants({
@@ -231,7 +285,7 @@ export const headerCellClickThrough = style({
     pointerEvents: 'none',
 });
 
-// Figma 2903:7234: the sort and the filter controls are 8 px apart
+// The sort and the filter controls are 8 px apart
 export const headerControls = style({
     display: 'flex',
     flexShrink: 0,
@@ -239,7 +293,7 @@ export const headerControls = style({
     gap: HEADER_CELL_CONTENT_SPACE,
 });
 
-// Figma: in a left aligned column the title and the slot stay together, and the controls go to the end
+// In a left aligned column the title and the slot stay together, and the controls go to the end
 export const headerControlsAtEnd = style({
     marginLeft: 'auto',
 });
@@ -297,7 +351,7 @@ export const fullCellSortIcon = style({
 });
 
 /**
- * Figma 2945:66358: the filter trigger sits above the sort area of the cell and takes its own presses, also
+ * The filter trigger sits above the sort area of the cell and takes its own presses, also
  * inside a cell that lets the presses through to the sort button
  */
 export const filterTrigger = style({
@@ -311,7 +365,7 @@ globalStyle(`${filterTrigger} > *:not([hidden])`, {
     display: 'flex',
 });
 
-// Figma comment 2028366975: a disabled control has 50% opacity
+// A disabled control has 50% opacity
 export const sortIconDisabled = style({
     opacity: 0.5,
 });

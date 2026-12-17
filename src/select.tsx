@@ -440,6 +440,7 @@ const Select = ({
                             name={name}
                             helperText={helperText}
                             required={!optional}
+                            showOptionalLabel={showOptionalLabel}
                             disabled={disabled}
                             id={inputId}
                             error={error}

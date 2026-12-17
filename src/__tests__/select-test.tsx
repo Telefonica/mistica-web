@@ -147,3 +147,36 @@ test('ignores selection when an open desktop select becomes disabled', async () 
         }
     }
 });
+
+test('a desktop select hides the optional suffix with showOptionalLabel={false}', async () => {
+    // The unit test environment otherwise uses the native select, which already hides it
+    const previous = process.env.SSR_TEST;
+    process.env.SSR_TEST = 'true';
+    try {
+        const renderSelect = (showOptionalLabel?: boolean) => (
+            <ThemeContextProvider theme={makeTheme()}>
+                <Select
+                    label="Fruit"
+                    name="fruit"
+                    optional
+                    showOptionalLabel={showOptionalLabel}
+                    options={[{value: 'apple', text: 'Apple'}]}
+                />
+            </ThemeContextProvider>
+        );
+
+        const {rerender} = render(renderSelect(false));
+        // the desktop select replaces the native one after the first render
+        await screen.findByRole('button');
+        expect(screen.queryByText(/opcional/)).not.toBeInTheDocument();
+
+        rerender(renderSelect());
+        expect(screen.getByText(/opcional/)).toBeInTheDocument();
+    } finally {
+        if (previous === undefined) {
+            delete process.env.SSR_TEST;
+        } else {
+            process.env.SSR_TEST = previous;
+        }
+    }
+});
