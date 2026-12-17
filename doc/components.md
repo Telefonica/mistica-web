@@ -804,6 +804,93 @@ Heading items can also be objects with a `title` and a `slot`, rendered next to 
 With `responsive="collapse-rows"`, every card renders its own copy of the slot next to the column label. In
 unit tests, scope the queries for the slot to a `columnheader` or a `row` with `within(...)`.
 
+The Table gives the sort and filter controls, but it never sorts or filters the rows: it shows `content` in
+the order it receives it. The product (or its server, for paginated data) sorts and filters `content`.
+
+With `sort` or `renderFilter`, every row of `content` needs a stable and unique `id`:
+`{id: 'order-42', cells: [...]}`. React uses it as the key of the row, so the state inside the cells (a
+checked box, the focus) stays with its row when the product reorders or filters the rows.
+
+Sorting: a heading item with `sortable: true` gets a sort control, and the Table needs `sort` and
+`onSortChange`. A press goes ascending, descending, unsorted (`null`). Start with a value for a default sort:
+
+```tsx
+const [sort, setSort] = React.useState<TableSort | null>({column: 1, direction: 'ascending'});
+
+<Table
+  heading={['Name', {title: 'Date', sortable: true, sortTooltip: true}]}
+  sort={sort}
+  onSortChange={setSort} // next press: {column: 1, direction: 'descending'}, then null
+  headerControlsDisabled={isLoading} // disables the sort and filter controls while the rows load
+  content={rowsSortedByTheProduct}
+/>;
+```
+
+A sortable column with a node title (for example an icon and a text) needs `columnName`, the name of the
+column in words for the announcement. `sortLabels` changes the words of the directions, for example
+`{ascending: 'de menor a mayor', descending: 'de mayor a menor'}`.
+
+What screen readers hear:
+
+- On the sort control, the next action as a hint, with or without `sortTooltip`: "Pulsa para ordenar
+  ascendente". The visible tooltip says "Ordenar ascendente".
+- After a press, the new state and then the next action: "Ordenado por Calorías, en orden ascendente. Pulsa
+  para ordenar descendente". A sort from outside the Table says only the state.
+- When they enter a sorted Table, its current order: "Ordenado por Calorías, en orden ascendente".
+
+Filtering: a heading item with `filter` gets a filter trigger, and the Table needs `renderFilter`, which
+decides what the trigger opens. Pass `renderTrigger` to a Menu as its `renderTarget`, or call it with
+`onPress` for a Drawer or a Dialog:
+
+```tsx
+<Table
+  heading={['Name', {title: 'Status', filter: {'aria-label': 'Filter status', active: !!status}}]}
+  renderFilter={({column, renderTrigger}) =>
+    column === 1 ? (
+      <Menu renderTarget={renderTrigger} renderMenu={...} />
+    ) : (
+      // column is undefined for the single trigger of the collapse-rows Controls area
+      renderTrigger({onPress: () => setDrawerOpen(true), 'aria-haspopup': 'dialog', 'aria-expanded': isDrawerOpen})
+    )
+  }
+  filterLabel="Filters" // name of the single mobile trigger. Default: "Filtrar"
+  content={rowsFilteredByTheProduct}
+/>
+```
+
+An active filter trigger is filled, and screen readers hear "Filtro aplicado" after its name, so keep
+`aria-label` short and stable.
+
+Empty state and announcements: the Table cannot know why `content` is empty or why it changed, so the product
+writes what the Table says and gives the cause:
+
+```tsx
+<Table
+  emptyCase={{
+    noData: 'No rows yet',
+    noResults: 'No rows match the filters',
+    error: 'We could not load the rows',
+  }}
+  emptyCaseType={loadFailed ? 'error' : hasFilters ? 'noResults' : 'noData'} // the Table shows that text
+  rowsAnnouncement={hasFilters ? `${rows.length} rows match Status: ${status}` : undefined}
+  content={rows}
+/>
+```
+
+Screen readers hear the `noResults` text politely and the `error` text at once. `rowsAnnouncement` is
+announced each time it changes, so name the filter in it: two filters with the same count then give two texts.
+Without rows, the `emptyCase` text replaces it. A single `emptyCase` node still works for every cause.
+
+With `responsive="collapse-rows"`, the header is hidden on mobile. An area above the cards then shows a Select
+"Ordenar por" and a direction button (when a column is sortable), and one filter trigger for all the columns
+(when a column has `filter`). The direction button switches between ascending and descending; only the "Sin
+ordenar" option of the Select removes the sort.
+
+The types reject a sortable column without `sort` and `onSortChange`, and a column with `filter` without
+`renderFilter`. For a heading in a variable, use `TableHeading` (sort and filter), `TableNonFilterableHeading`
+(sort only), `TableNonSortableHeading` (filter only), or
+`TableNonSortableHeading & TableNonFilterableHeading`.
+
 ### Grid / GridItem
 
 For CSS Grid layouts (different from `GridLayout`):
