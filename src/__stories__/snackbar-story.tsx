@@ -11,6 +11,7 @@ type Args = {
     message: string;
     persistent: boolean;
     position: 'default' | NonNullable<React.ComponentProps<typeof Snackbar>['position']>;
+    defaultSnackbarPosition: 'default' | NonNullable<React.ComponentProps<typeof Snackbar>['position']>;
     type: React.ComponentProps<typeof Snackbar>['type'];
     dismiss: boolean;
 };
@@ -45,10 +46,24 @@ Default.args = {
     dismiss: false,
     persistent: false,
     position: 'default',
+    defaultSnackbarPosition: 'default',
 };
 
 Default.argTypes = {
     position: {
+        options: [
+            'default',
+            'bottom-center',
+            'bottom-left',
+            'bottom-right',
+            'top-center',
+            'top-left',
+            'top-right',
+        ],
+        control: {type: 'select'},
+    },
+    defaultSnackbarPosition: {
+        description: 'Default desktop position configured in ThemeContextProvider.',
         options: [
             'default',
             'bottom-center',

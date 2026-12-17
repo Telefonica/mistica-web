@@ -8,6 +8,55 @@ import {makeTheme} from './test-utils';
 import * as bridge from '@tef-novum/webview-bridge';
 import * as styles from '../snackbar.css';
 
+import type {SnackbarPosition} from '../theme';
+
+const positionCases = [
+    {defaultSnackbarPosition: undefined, position: undefined, expectedPosition: 'bottom-center'},
+    {defaultSnackbarPosition: 'top-right', position: undefined, expectedPosition: 'top-right'},
+    {defaultSnackbarPosition: 'top-right', position: 'bottom-left', expectedPosition: 'bottom-left'},
+    {defaultSnackbarPosition: 'top-right', position: 'bottom-center', expectedPosition: 'bottom-center'},
+] as const;
+
+test.each(positionCases)(
+    'Snackbar uses $expectedPosition with provider=$defaultSnackbarPosition and position=$position',
+    async ({defaultSnackbarPosition, position, expectedPosition}) => {
+        render(
+            <ThemeContextProvider theme={{...makeTheme(), defaultSnackbarPosition}}>
+                <Snackbar message="Some message" position={position} duration="PERSISTENT" />
+            </ThemeContextProvider>
+        );
+
+        expect(await screen.findByRole('alert')).toHaveClass(styles.position[expectedPosition]);
+    }
+);
+
+test.each(positionCases)(
+    'openSnackbar uses $expectedPosition with provider=$defaultSnackbarPosition and position=$position',
+    async ({defaultSnackbarPosition, position, expectedPosition}) => {
+        const OpenSnackbarButton = ({position}: {position?: SnackbarPosition}) => {
+            const {openSnackbar} = useSnackbar();
+
+            return (
+                <button
+                    onClick={() => openSnackbar({message: 'Some message', position, duration: 'PERSISTENT'})}
+                >
+                    Open Snackbar
+                </button>
+            );
+        };
+
+        render(
+            <ThemeContextProvider theme={{...makeTheme(), defaultSnackbarPosition}}>
+                <OpenSnackbarButton position={position} />
+            </ThemeContextProvider>
+        );
+
+        await userEvent.click(screen.getByRole('button', {name: 'Open Snackbar'}));
+
+        expect(await screen.findByRole('alert')).toHaveClass(styles.position[expectedPosition]);
+    }
+);
+
 test('Snackbar', async () => {
     const onCloseSpy = jest.fn();
 

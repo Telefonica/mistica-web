@@ -142,6 +142,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'verfügbarer Orb',
         ],
     },
+    accessibility: {
+        category: ['People and users'],
+        keywords: [
+            'accessibility',
+            'inclusive access',
+            'accesibilidad',
+            'acceso inclusivo',
+            'acessibilidade',
+            'acesso inclusivo',
+            'Barrierefreiheit',
+            'barrierefreier Zugang',
+        ],
+    },
     accessories: {
         category: ['Home and devices'],
         keywords: ['add-ons', 'extras', 'attachments', 'accesorios', 'acessórios', 'Zubehör'],
@@ -723,6 +736,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'linearer Pfeil nach unten links',
         ],
     },
+    'arrow-line-down-right': {
+        category: ['Arrows'],
+        keywords: [
+            'diagonal arrow',
+            'down right',
+            'flecha diagonal',
+            'abajo a la derecha',
+            'seta diagonal',
+            'baixo à direita',
+            'diagonaler Pfeil',
+            'rechts unten',
+        ],
+    },
     'arrow-line-left': {
         category: ['Arrows'],
         keywords: [
@@ -754,6 +780,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'flecha lineal hacia arriba',
             'seta linear ascendente',
             'linearer Pfeil nach oben',
+        ],
+    },
+    'arrow-line-up-left': {
+        category: ['Arrows'],
+        keywords: [
+            'diagonal arrow',
+            'up left',
+            'flecha diagonal',
+            'arriba a la izquierda',
+            'seta diagonal',
+            'cima à esquerda',
+            'diagonaler Pfeil',
+            'links oben',
         ],
     },
     'arrow-line-up-right': {
@@ -873,6 +912,32 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
         category: ['Media'],
         keywords: ['sound', 'audio signal', 'soundwave', 'sonido', 'sinal de áudio', 'Ton'],
     },
+    'audio-description': {
+        category: ['Media'],
+        keywords: [
+            'audio description',
+            'described video',
+            'audiodescripción',
+            'descripción de audio',
+            'audiodescrição',
+            'descrição de áudio',
+            'Audiodeskription',
+            'Bildbeschreibung',
+        ],
+    },
+    'audio-transcription': {
+        category: ['Media'],
+        keywords: [
+            'audio transcription',
+            'speech to text',
+            'transcripción de audio',
+            'voz a texto',
+            'transcrição de áudio',
+            'voz para texto',
+            'Audiotranskription',
+            'Sprache zu Text',
+        ],
+    },
     aura: {
         category: ['Telco and comms'],
         keywords: ['assistant', 'virtual', 'helper', 'aura', 'aura virtual', 'Helfer'],
@@ -919,6 +984,32 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
     bacteria: {
         category: ['Health'],
         keywords: ['microorganisms', 'germs', 'microbes', 'bacterias', 'bactérias', 'Bakterien'],
+    },
+    'bacteria-long': {
+        category: ['Health'],
+        keywords: [
+            'bacteria',
+            'rod-shaped bacteria',
+            'bacterias',
+            'bacilo',
+            'bactérias',
+            'bacilos',
+            'Bakterien',
+            'Stäbchenbakterien',
+        ],
+    },
+    'bacteria-round': {
+        category: ['Health'],
+        keywords: [
+            'bacteria',
+            'round bacteria',
+            'bacterias',
+            'bacterias redondas',
+            'bactérias',
+            'bactérias redondas',
+            'Bakterien',
+            'Kugelbakterien',
+        ],
     },
     balance: {
         category: ['Files'],
@@ -1083,6 +1174,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'Pfundanfragen',
         ],
     },
+    birthday: {
+        category: ['Activities'],
+        keywords: [
+            'birthday',
+            'celebration',
+            'cumpleaños',
+            'celebración',
+            'aniversário',
+            'comemoração',
+            'Geburtstag',
+            'Feier',
+        ],
+    },
     blog: {category: ['Media'], keywords: ['weblog', 'online journal', 'blogging', 'blog', 'blogue', 'Blog']},
     bluetooth: {
         category: ['Actions and system'],
@@ -1161,6 +1265,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'benefits',
             'beneficios',
             'Vortaile',
+        ],
+    },
+    braille: {
+        category: ['People and users'],
+        keywords: [
+            'braille',
+            'tactile reading',
+            'braille',
+            'lectura táctil',
+            'braille',
+            'leitura tátil',
+            'Brailleschrift',
+            'Tastschrift',
         ],
     },
     brain: {
@@ -1848,6 +1965,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'elektronische Chip-SIM-Karte',
         ],
     },
+    christmas: {
+        category: ['Activities'],
+        keywords: [
+            'Christmas',
+            'holiday',
+            'Navidad',
+            'fiesta navideña',
+            'Natal',
+            'festa natalina',
+            'Weihnachten',
+            'Weihnachtsfest',
+        ],
+    },
     circuits: {
         category: ['Development'],
         keywords: [
@@ -1924,6 +2054,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
     close: {
         category: ['Actions and system'],
         keywords: ['shut', 'seal', 'lock', 'cerrar', 'fechar', 'schließen'],
+    },
+    'close-caption': {
+        category: ['Media'],
+        keywords: [
+            'closed captions',
+            'subtitles',
+            'subtítulos cerrados',
+            'subtitulado accesible',
+            'legendas ocultas',
+            'legendagem acessível',
+            'geschlossene Untertitel',
+            'barrierefreie Untertitel',
+        ],
     },
     cloud: {
         category: ['Nature and sustainability'],
@@ -2027,6 +2170,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
     comment: {
         category: ['Telco and comms'],
         keywords: ['remark', 'opinion', 'observation', 'comentario', 'comentário', 'Kommentar'],
+    },
+    compass: {
+        category: ['Maps and vehicles'],
+        keywords: [
+            'compass',
+            'navigation',
+            'brújula',
+            'orientación',
+            'bússola',
+            'orientação',
+            'Kompass',
+            'Navigation',
+        ],
     },
     computer: {
         category: ['Home and devices'],
@@ -3017,6 +3173,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
         keywords: ['exportation', 'transfer', 'send out', 'exportación', 'transferencia', 'exportieren'],
     },
     eye: {category: ['Actions and system'], keywords: ['sight', 'vision', 'gaze', 'ojo', 'visão', 'Auge']},
+    'eye-close': {
+        category: ['People and users'],
+        keywords: [
+            'closed eye',
+            'vision',
+            'ojo cerrado',
+            'visión',
+            'olho fechado',
+            'visão',
+            'geschlossenes Auge',
+            'Sehen',
+        ],
+    },
     'eye-off': {
         category: ['Actions and system'],
         keywords: ['closed eye', 'inactive vision', 'shut gaze', 'ojo cerrado', 'visão inativa', 'Auge aus'],
@@ -3525,6 +3694,10 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'Fußball',
         ],
     },
+    footprint: {
+        category: ['People and users'],
+        keywords: ['footprint', 'footstep', 'huella', 'pisada', 'pegada', 'passo', 'Fußabdruck', 'Fußspur'],
+    },
     'forwad-arrow': {
         category: ['Arrows'],
         keywords: [
@@ -3796,6 +3969,45 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'rund-um-das-Ohr-Kopfhör',
         ],
     },
+    'hearing-aid': {
+        category: ['Health'],
+        keywords: [
+            'hearing aid',
+            'hearing assistance',
+            'audífono',
+            'ayuda auditiva',
+            'aparelho auditivo',
+            'auxílio auditivo',
+            'Hörgerät',
+            'Hörhilfe',
+        ],
+    },
+    'hearing-aid-telephone': {
+        category: ['Telco and comms'],
+        keywords: [
+            'hearing aid telephone',
+            'accessible calling',
+            'teléfono compatible con audífono',
+            'llamada accesible',
+            'telefone com aparelho auditivo',
+            'ligação acessível',
+            'Hörgerätetelefon',
+            'barrierefreies Telefonieren',
+        ],
+    },
+    'hearing-impairment': {
+        category: ['People and users'],
+        keywords: [
+            'hearing impairment',
+            'hearing loss',
+            'discapacidad auditiva',
+            'pérdida auditiva',
+            'deficiência auditiva',
+            'perda auditiva',
+            'Hörbehinderung',
+            'Hörverlust',
+        ],
+    },
     heart: {category: ['Health'], keywords: ['love', 'affection', 'emotion', 'corazón', 'coração', 'Herz']},
     'heart-bubble': {
         category: ['Telco and comms'],
@@ -3823,6 +4035,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'Seelengruß',
             'Gefühlsklammer',
             'Geistgriff',
+        ],
+    },
+    'high-contrast': {
+        category: ['Actions and system'],
+        keywords: [
+            'high contrast',
+            'contrast settings',
+            'alto contraste',
+            'ajustes de contraste',
+            'alto contraste',
+            'ajustes de contraste',
+            'hoher Kontrast',
+            'Kontrasteinstellungen',
         ],
     },
     'high-priority': {
@@ -4456,6 +4681,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
         category: ['Maps and vehicles'],
         keywords: ['place', 'position', 'site', 'ubicación', 'localização', 'Ort'],
     },
+    'location-check': {
+        category: ['Maps and vehicles'],
+        keywords: [
+            'verified location',
+            'location check',
+            'ubicación verificada',
+            'comprobar ubicación',
+            'localização verificada',
+            'confirmar localização',
+            'bestätigter Standort',
+            'Standortprüfung',
+        ],
+    },
     'location-error': {
         category: ['Maps and vehicles'],
         keywords: [
@@ -4476,6 +4714,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'ubicación en el mapa',
             'localização no mapa',
             'Kartenposition',
+        ],
+    },
+    'location-shield': {
+        category: ['Security'],
+        keywords: [
+            'secure location',
+            'location protection',
+            'ubicación segura',
+            'protección de ubicación',
+            'localização segura',
+            'proteção de localização',
+            'sicherer Standort',
+            'Standortschutz',
         ],
     },
     'lock-closed': {
@@ -4744,6 +4995,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'Multimedia-Nachrichtendienst',
         ],
     },
+    'mobile-add': {
+        category: ['Telco and comms'],
+        keywords: [
+            'add mobile',
+            'new device',
+            'añadir móvil',
+            'nuevo dispositivo',
+            'adicionar celular',
+            'novo dispositivo',
+            'Mobiltelefon hinzufügen',
+            'neues Gerät',
+        ],
+    },
     'mobile-add-user': {
         category: ['People and users'],
         keywords: [
@@ -4897,6 +5161,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
         category: ['Nature and sustainability'],
         keywords: ['lunar', 'celestial body', 'natural satellite', 'luna', 'lua', 'Mond'],
     },
+    'motorized-wheelchair': {
+        category: ['People and users'],
+        keywords: [
+            'motorized wheelchair',
+            'powered mobility',
+            'silla de ruedas eléctrica',
+            'movilidad eléctrica',
+            'cadeira de rodas motorizada',
+            'mobilidade elétrica',
+            'Elektrorollstuhl',
+            'elektrische Mobilität',
+        ],
+    },
     mouse: {
         category: ['Home and devices'],
         keywords: [
@@ -4906,6 +5183,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'ratón de computadora',
             'rato de PC',
             'Computermaus',
+        ],
+    },
+    movement: {
+        category: ['People and users'],
+        keywords: [
+            'movement',
+            'motion',
+            'movimiento',
+            'desplazamiento',
+            'movimento',
+            'deslocamento',
+            'Bewegung',
+            'Fortbewegung',
         ],
     },
     multidevice: {
@@ -5196,6 +5486,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
         category: ['Business and finance'],
         keywords: ['unseal', 'unlock', 'reveal', 'abrir', 'abrir', 'öffnen'],
     },
+    'open-caption': {
+        category: ['Media'],
+        keywords: [
+            'open captions',
+            'visible subtitles',
+            'subtítulos abiertos',
+            'subtítulos permanentes',
+            'legendas abertas',
+            'legendas permanentes',
+            'offene Untertitel',
+            'dauerhafte Untertitel',
+        ],
+    },
     'open-email': {
         category: ['Actions and system'],
         keywords: [
@@ -5317,6 +5620,23 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'estacionamiento',
             'estacionamento',
             'Parken',
+        ],
+    },
+    party: {
+        category: ['Activities'],
+        keywords: ['party', 'celebration', 'fiesta', 'celebración', 'festa', 'comemoração', 'Party', 'Feier'],
+    },
+    'party-hat': {
+        category: ['Activities'],
+        keywords: [
+            'party hat',
+            'celebration hat',
+            'gorro de fiesta',
+            'sombrero festivo',
+            'chapéu de festa',
+            'chapéu comemorativo',
+            'Partyhut',
+            'Festhut',
         ],
     },
     pause: {category: ['Media'], keywords: ['break', 'intermission', 'halt', 'pausa', 'pausa', 'Pause']},
@@ -5477,6 +5797,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'cámara de fotos',
             'câmera fotográfica',
             'Fotokamera',
+        ],
+    },
+    'physical-mobility': {
+        category: ['People and users'],
+        keywords: [
+            'physical mobility',
+            'mobility accessibility',
+            'movilidad física',
+            'accesibilidad motriz',
+            'mobilidade física',
+            'acessibilidade motora',
+            'körperliche Mobilität',
+            'motorische Barrierefreiheit',
         ],
     },
     pickpocket: {
@@ -5642,6 +5975,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'nach Verbrauch',
         ],
     },
+    'postpay-clock': {
+        category: ['Telco and comms'],
+        keywords: [
+            'postpaid',
+            'billing cycle',
+            'pospago',
+            'ciclo de facturación',
+            'pós-pago',
+            'ciclo de cobrança',
+            'Postpaid',
+            'Abrechnungszeitraum',
+        ],
+    },
     'pound-symbol-circle': {
         category: ['Business and finance'],
         keywords: [
@@ -5788,6 +6134,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'QR-Code lesen',
         ],
     },
+    'receive-money': {
+        category: ['Business and finance'],
+        keywords: [
+            'receive money',
+            'incoming payment',
+            'recibir dinero',
+            'pago recibido',
+            'receber dinheiro',
+            'pagamento recebido',
+            'Geld empfangen',
+            'Zahlungseingang',
+        ],
+    },
     recording: {
         category: ['Media'],
         keywords: [
@@ -5825,6 +6184,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'reciclar',
             'reciclar',
             'recyceln',
+        ],
+    },
+    'reduced-mobility': {
+        category: ['People and users'],
+        keywords: [
+            'reduced mobility',
+            'limited mobility',
+            'movilidad reducida',
+            'movilidad limitada',
+            'mobilidade reduzida',
+            'mobilidade limitada',
+            'eingeschränkte Mobilität',
+            'Mobilitätseinschränkung',
         ],
     },
     refresh: {
@@ -6136,6 +6508,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'Euro senden',
         ],
     },
+    'send-money': {
+        category: ['Business and finance'],
+        keywords: [
+            'send money',
+            'outgoing transfer',
+            'enviar dinero',
+            'transferencia saliente',
+            'enviar dinheiro',
+            'transferência de saída',
+            'Geld senden',
+            'ausgehende Überweisung',
+        ],
+    },
     'send-pound': {
         category: ['Business and finance'],
         keywords: [
@@ -6344,6 +6729,19 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'barajar círculo',
             'embaralhar círculo',
             'Kreis mischen',
+        ],
+    },
+    'sign-language': {
+        category: ['People and users'],
+        keywords: [
+            'sign language',
+            'signing',
+            'lengua de signos',
+            'lengua de señas',
+            'língua de sinais',
+            'Libras',
+            'Gebärdensprache',
+            'Gebärden',
         ],
     },
     silence: {
@@ -6994,6 +7392,32 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'Eingabe/Ausgabe-Gerät',
         ],
     },
+    'text-scaling-large': {
+        category: ['Actions and system'],
+        keywords: [
+            'larger text',
+            'increase font size',
+            'texto más grande',
+            'aumentar fuente',
+            'texto maior',
+            'aumentar fonte',
+            'größerer Text',
+            'Schrift vergrößern',
+        ],
+    },
+    'text-scaling-small': {
+        category: ['Actions and system'],
+        keywords: [
+            'smaller text',
+            'decrease font size',
+            'texto más pequeño',
+            'reducir fuente',
+            'texto menor',
+            'diminuir fonte',
+            'kleinerer Text',
+            'Schrift verkleinern',
+        ],
+    },
     'text-size': {
         category: ['Actions and system'],
         keywords: [
@@ -7437,6 +7861,32 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'Virenscan',
         ],
     },
+    'vision-low': {
+        category: ['People and users'],
+        keywords: [
+            'low vision',
+            'visual impairment',
+            'baja visión',
+            'discapacidad visual',
+            'baixa visão',
+            'deficiência visual',
+            'Sehschwäche',
+            'Sehbehinderung',
+        ],
+    },
+    'visual-mobility': {
+        category: ['People and users'],
+        keywords: [
+            'visual mobility',
+            'accessible navigation',
+            'movilidad visual',
+            'navegación accesible',
+            'mobilidade visual',
+            'navegação acessível',
+            'visuelle Mobilität',
+            'barrierefreie Navigation',
+        ],
+    },
     'vivo-valoriza': {
         category: ['Others'],
         keywords: [
@@ -7762,6 +8212,32 @@ const iconMetadata: {[key: string]: {keywords: Array<string>; category: Array<st
             'escrita',
             'autoria',
             'Inschrift',
+        ],
+    },
+    'zoom-in': {
+        category: ['Actions and system'],
+        keywords: [
+            'zoom in',
+            'magnify',
+            'acercar',
+            'ampliar',
+            'aproximar',
+            'ampliar',
+            'vergrößern',
+            'heranzoomen',
+        ],
+    },
+    'zoom-out': {
+        category: ['Actions and system'],
+        keywords: [
+            'zoom out',
+            'reduce magnification',
+            'alejar',
+            'reducir zoom',
+            'afastar',
+            'reduzir zoom',
+            'verkleinern',
+            'herauszoomen',
         ],
     },
 };

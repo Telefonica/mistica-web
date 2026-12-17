@@ -6,7 +6,7 @@
  */
 
 import * as React from 'react';
-import {useThemeVariant, skinVars as vars, useIconGradient} from '@telefonica/mistica/icon-runtime';
+import {useTheme, useThemeVariant, skinVars as vars, useIconGradient} from '@telefonica/mistica/icon-runtime';
 
 import type {IconProps} from '@telefonica/mistica/icon-runtime';
 
@@ -21,7 +21,20 @@ const IconAppIconFilled = ({color, size = 24, ...rest}: IconProps): JSX.Element 
 
     const {fillValue: fillColor, gradientDef} = useIconGradient(color ?? defaultColor);
 
+    const {skinName} = useTheme();
+
     const getSvgContent = () => {
+        if (skinName.match(/^vivo-evolution/i)) {
+            return (
+                <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>
+                    <path
+                        fill={fillColor}
+                        d="M2 5.751a3.75 3.75 0 0 1 3.75-3.75h12.5A3.75 3.75 0 0 1 22 5.751v12.498A3.75 3.75 0 0 1 18.25 22H5.75A3.75 3.75 0 0 1 2 18.25zm9.38.33c-.523.144-.979.46-1.288.897-.645.88-.48 2.214.355 2.923.087.081.187.147.287.212.103.067.206.134.295.218.175.195-.055.525-.31.435-.383-.076-.763-.167-1.144-.258-.298-.07-.597-.142-.897-.206a.86.86 0 0 0-.59.093.83.83 0 0 0-.381.45c-.067.237-.13.476-.174.717a.82.82 0 0 0 .14.576.85.85 0 0 0 .495.34q.467.115.934.223.463.108.925.22c.218.056.445.204.477.44.049.22-.077.423-.214.587l-.573.694q-.678.82-1.35 1.643c-.302.35-.226.935.156 1.202.071.05.14.108.21.166.193.161.389.325.652.342a.9.9 0 0 0 .454-.072.86.86 0 0 0 .354-.288l.63-.76q.387-.463.769-.927a.75.75 0 0 1 .324-.248c.181-.045.342.084.45.21l.566.68q.468.571.948 1.132c.288.34.859.371 1.193.079q.098-.083.204-.16c.206-.154.413-.31.496-.556a.82.82 0 0 0-.152-.811l-1.927-2.34c-.129-.159-.253-.356-.205-.566.037-.233.251-.39.473-.444q.457-.113.916-.219.495-.113.985-.237a.83.83 0 0 0 .591-.965l-.045-.19a5 5 0 0 0-.14-.526.84.84 0 0 0-.396-.41.87.87 0 0 0-.573-.07q-.48.108-.96.223-.452.108-.905.211l-.081.015c-.097.02-.197.04-.286-.008-.17-.066-.222-.317-.077-.434.091-.079.192-.146.293-.213a2 2 0 0 0 .387-.305c.583-.598.793-1.526.503-2.305a2.28 2.28 0 0 0-1.114-1.239 2.37 2.37 0 0 0-1.68-.17"
+                    />
+                </svg>
+            );
+        }
+
         return (
             <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>
                 <path
