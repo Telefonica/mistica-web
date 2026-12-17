@@ -50,6 +50,16 @@ type TableHeadingSorting = ExclusifyUnion<
       } & TableSortableHeadingSettings)
 >;
 
+export type TableHeadingFilter = {
+    /** Accessible name of the filter trigger of this column, for example "Filter status" */
+    'aria-label': string;
+    /**
+     * The column has a filter applied: the trigger shows the filled icon, and screen readers hear "Filter applied"
+     * (the `tableFilterActive` text of the theme) as its description
+     */
+    active?: boolean;
+};
+
 export type TableHeadingCell = {
     /**
      * Custom content next to the title, in the header cell and next to the column label of every
@@ -58,12 +68,23 @@ export type TableHeadingCell = {
      * or a row
      */
     slot?: React.ReactNode;
+    /**
+     * Renders the filter trigger of this column, after the sort control. Needs the `renderFilter` prop of
+     * the Table, which decides what the trigger opens
+     */
+    filter?: TableHeadingFilter;
 } & TableHeadingSorting;
 
 export type TableHeading = React.ReactNode | TableHeadingCell;
 
 /** The heading of a Table with no `sort` and `onSortChange` props, where no column can be sortable */
 export type TableNonSortableHeading = React.ReactNode | Extract<TableHeadingCell, {sortable?: false}>;
+
+/**
+ * The heading of a Table with no `renderFilter` prop, where no column can have a filter trigger. For a Table
+ * with neither the sort props nor `renderFilter`: `TableNonSortableHeading & TableNonFilterableHeading`
+ */
+export type TableNonFilterableHeading = React.ReactNode | (TableHeadingCell & {filter?: undefined});
 
 export type SortableHeadingCell = Extract<TableHeadingCell, {sortable: true}>;
 
@@ -72,3 +93,6 @@ export const isTableHeadingCell = (heading: TableHeading): heading is TableHeadi
 
 export const isSortableHeading = (heading: TableHeading): heading is SortableHeadingCell =>
     isTableHeadingCell(heading) && heading.sortable === true;
+
+export const getHeadingFilter = (heading: TableHeading): TableHeadingFilter | undefined =>
+    isTableHeadingCell(heading) ? heading.filter : undefined;

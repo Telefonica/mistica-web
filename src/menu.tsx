@@ -440,6 +440,7 @@ export const Menu = ({
         [focusedItem, menu]
     );
 
+    // todo https://github.com/Telefonica/mistica-web/issues/1784 move the focus to the first item for every open method
     React.useEffect(() => {
         if (!isMenuOpen) {
             setFocusedItem(null);
