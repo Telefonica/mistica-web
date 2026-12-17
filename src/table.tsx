@@ -12,9 +12,13 @@ import {IconButton, ToggleIconButton} from './icon-button';
 import {iconContainerSize, iconSize} from './icon-button.css';
 import {TableActionsHeader} from './table-actions-header';
 import TableCellText from './table-cell-text';
-import {TableCardColumnLabel, TableHeaderCell} from './table-header-cell';
+import {TableCardColumnLabel, TableElementWithSortStatus, TableHeaderCell} from './table-header-cell';
+import {isSortableHeading} from './table-heading';
 
-import type {TableHeading} from './table-header-cell';
+import type {TableHeaderCellSortProps} from './table-header-cell';
+import type {TableHeading, TableNonSortableHeading} from './table-heading';
+import type {TableSort} from './table-sort';
+import type {ExclusifyUnion} from './utils/utility-types';
 import type {CardAction} from './card-internal';
 import type {DataAttributes} from './utils/types';
 
@@ -28,14 +32,26 @@ const BORDER_SIZE = '1px';
 type TextAlign = 'left' | 'right' | 'center';
 type VerticalAlign = 'top' | 'middle';
 
-type TableRowObject = {
-    /**
-     * Stable identity of the row, used as its React key. Set it when the rows are sorted or filtered,
-     * so focus and the state inside the cells follow the row
-     */
-    id?: string;
+type TableRowContent = {
     cells: Array<React.ReactNode>;
     actions?: ReadonlyArray<CardAction | React.ReactElement>;
+};
+
+type TableRowObject = TableRowContent & {
+    /**
+     * Stable and unique identity of the row, used as its React key, so focus and the state inside the cells
+     * follow the row
+     */
+    id?: string;
+};
+
+/**
+ * A row of a Table with sort controls. The product reorders the rows, and without an id React would move the
+ * state of the cells (a checked box, the focus) to another row
+ */
+type TableIdentifiedRow = TableRowContent & {
+    /** Stable and unique identity of the row, used as its React key */
+    id: string;
 };
 
 type TableRow = Array<React.ReactNode> | TableRowObject;
@@ -43,13 +59,69 @@ type TableRow = Array<React.ReactNode> | TableRowObject;
 const getRowKey = (row: TableRow, rowIndex: number): string | number =>
     !Array.isArray(row) && row.id !== undefined ? `id:${row.id}` : rowIndex;
 
+// The Table cannot use an effect (it has no "use client"), so it remembers what it logged during render
+const loggedDuplicatedIdsMessages = new Set<string>();
+
+const logDuplicatedRowIds = (content: ReadonlyArray<TableRow>) => {
+    const seenIds = new Set<string>();
+    const duplicatedIds = new Set<string>();
+
+    for (const row of content) {
+        if (Array.isArray(row) || row.id === undefined) {
+            continue;
+        }
+
+        if (seenIds.has(row.id)) {
+            duplicatedIds.add(row.id);
+        }
+        seenIds.add(row.id);
+    }
+
+    if (duplicatedIds.size === 0) {
+        return;
+    }
+
+    const message = `Table: every row id must be unique. Duplicated ids: ${[...duplicatedIds].join(', ')}`;
+    if (loggedDuplicatedIdsMessages.has(message)) {
+        return;
+    }
+
+    loggedDuplicatedIdsMessages.add(message);
+    console.error(message);
+};
+
+type TableSortingProps = ExclusifyUnion<
+    | {
+          /**
+           * Every item can be a plain node or an object with a `title`, an optional `slot`, and the sort
+           * settings of the column
+           */
+          heading?: Array<TableHeading>;
+          /** Every row needs an `id`, because the product reorders the rows */
+          content?: Array<TableIdentifiedRow>;
+          /**
+           * The sorted column, or null. The Table does not reorder the rows: `content` must come already
+           * sorted, for example from the server
+           */
+          sort: TableSort | null;
+          /** Called with the next state by the header sort controls */
+          onSortChange: (sort: TableSort | null) => void;
+          /**
+           * Disables the controls of the header while the content loads, for example while the server answers.
+           * The sorted column and direction stay visible, and the controls keep the focus
+           */
+          headerControlsDisabled?: boolean;
+      }
+    | {
+          /** A sortable column needs the `sort` and `onSortChange` props */
+          heading?: Array<TableNonSortableHeading>;
+          content?: Array<TableRow>;
+          sort?: undefined;
+          onSortChange?: undefined;
+      }
+>;
+
 type TableProps = {
-    /**
-     * Every item can be a plain node or an object with a `title` and an optional `slot`, which renders
-     * custom content next to the title
-     */
-    heading?: Array<TableHeading>;
-    content?: Array<TableRow>;
     boxed?: boolean;
     emptyCase?: React.ReactNode;
     /**
@@ -84,7 +156,7 @@ type TableProps = {
     'aria-label'?: string;
     'aria-labelledby'?: string;
     'aria-describedby'?: string;
-};
+} & TableSortingProps;
 
 const CellActionIconButton = (props: CardAction) => {
     // We render IconButton if Icon prop was passed. Otherwise, ToggleIconButton will be used
@@ -136,6 +208,9 @@ export const Table = React.forwardRef(
             hideHeaders,
             scrollOverResponsiveLayout,
             rowHeaderIndex,
+            sort,
+            onSortChange,
+            headerControlsDisabled,
             ...otherProps
         }: TableProps,
         ref: React.Ref<HTMLDivElement>
@@ -147,14 +222,27 @@ export const Table = React.forwardRef(
             return columnTextAlign;
         };
 
+        // The types already forbid a sortable heading without the sort props, but a JavaScript consumer can still send one.
+        // onSortChange comes first: after `sort !== undefined` TypeScript considers it always defined
+        const getHeaderCellSortProps = (header: TableHeading): TableHeaderCellSortProps =>
+            isSortableHeading(header) && onSortChange && sort !== undefined
+                ? {heading: header, sort, onSortChange, sortDisabled: headerControlsDisabled}
+                : {heading: header, sort};
+
         const collapsedRowsMode = responsive === 'collapse-rows';
         const hideHeadersInMobile = hideHeaders === true || hideHeaders === 'mobile';
         const hideHeadersInDesktop = hideHeaders === true || hideHeaders === 'desktop';
 
         const hasActionsColumn = content.some((row) => !Array.isArray(row) && !!row.actions?.length);
 
+        if (process.env.NODE_ENV !== 'production') {
+            logDuplicatedRowIds(content);
+        }
+
         const table = (
-            <table
+            <TableElementWithSortStatus
+                heading={heading}
+                sort={sort}
                 className={classNames(styles.table, {
                     [styles.boxed]: boxed,
                     [styles.collapsedRowsInMobile]: collapsedRowsMode,
@@ -178,7 +266,6 @@ export const Table = React.forwardRef(
                             {heading.map((header, idx) => (
                                 <TableHeaderCell
                                     key={idx}
-                                    heading={header}
                                     textAlign={getColumnTextAlign(idx)}
                                     verticalAlign={rowVerticalAlign}
                                     className={classNames(
@@ -190,7 +277,9 @@ export const Table = React.forwardRef(
                                                 idx === heading.length - 1 && !hasActionsColumn,
                                         }
                                     )}
-                                    style={{minWidth: columnWidth?.[idx], width: columnWidth?.[idx]}}
+                                    columnWidth={columnWidth?.[idx]}
+                                    column={idx}
+                                    {...getHeaderCellSortProps(header)}
                                 />
                             ))}
                             {hasActionsColumn && <TableActionsHeader />}
@@ -363,7 +452,7 @@ export const Table = React.forwardRef(
                         </tr>
                     )}
                 </tbody>
-            </table>
+            </TableElementWithSortStatus>
         );
 
         const getScrollContainerStyles = (overResponsiveLayout = false) => {

@@ -746,7 +746,7 @@ const tableSnippets: Array<Snippet> = [
                             <Tooltip
                                 description="Kilocalories per serving"
                                 target={
-                                    <Touchable onPress={() => {}} aria-label="Calories info">
+                                    <Touchable onPress={() => {}} aria-label="Serving details">
                                         <IconInformationRegular size={16} style={{display: 'block'}} />
                                     </Touchable>
                                 }
@@ -762,6 +762,101 @@ const tableSnippets: Array<Snippet> = [
                     ['Hamburger', '350', '87%', '3,50€'],
                     ['Salad', '150', '70%', '4,00€'],
                 ]}
+            />`,
+    },
+    {
+        group: 'Table',
+        name: 'Table with sortable columns',
+        code: `
+            <Table
+                heading={[
+                    'Type of food',
+                    {
+                        title: 'Calories',
+                        sortable: true,
+                        sortTooltip: true,
+                        sortLabels: {ascending: 'de menor a mayor', descending: 'de mayor a menor'},
+                    },
+                    {
+                        title: 'Price',
+                        sortable: true,
+                        slot: (
+                            <Tooltip
+                                description="Price per serving, VAT included"
+                                target={
+                                    <Touchable onPress={() => {}} aria-label="VAT details">
+                                        <IconInformationRegular size={16} style={{display: 'block'}} />
+                                    </Touchable>
+                                }
+                            />
+                        ),
+                    },
+                ]}
+                columnTextAlign={["left", "right", "right"]}
+                sort={getState("sort", null)}
+                onSortChange={setState("sort")}
+                content={[
+                    ['Slice of pizza', 450, 5],
+                    ['Hamburger', 350, 3.5],
+                    ['Salad', 150, 4],
+                ].sort((first, second) => {
+                    const sort = getState("sort", null);
+                    if (!sort) return 0;
+                    return (sort.direction === 'ascending' ? 1 : -1) * (first[sort.column] - second[sort.column]);
+                }).map((row) => ({id: row[0], cells: row}))}
+            />`,
+    },
+    {
+        group: 'Table',
+        name: 'Table with a node title in a sortable column',
+        code: `
+            <Table
+                heading={[
+                    'Type of food',
+                    {
+                        title: (
+                            <Inline space={4} alignItems="center">
+                                <IconFireRegular size={16} />
+                                kcal
+                            </Inline>
+                        ),
+                        columnName: 'Calories',
+                        sortable: true,
+                        sortTooltip: true,
+                    },
+                    {
+                        title: (
+                            <Inline space={4} alignItems="center">
+                                <IconEuroSymbolRegular size={16} />
+                                Price
+                            </Inline>
+                        ),
+                        columnName: 'Price',
+                        sortable: true,
+                        slot: (
+                            <Tooltip
+                                description="Price per serving, VAT included"
+                                target={
+                                    <Touchable onPress={() => {}} aria-label="VAT details">
+                                        <IconInformationRegular size={16} style={{display: 'block'}} />
+                                    </Touchable>
+                                }
+                            />
+                        ),
+                    },
+                ]}
+                columnTextAlign={["left", "right", "right"]}
+                sort={getState("sort", null)}
+                onSortChange={setState("sort")}
+                content={[
+                    ['Slice of pizza', 450, 5],
+                    ['Hamburger', 350, 3.5],
+                    ['Salad', 150, 4],
+                ].sort((first, second) => {
+                    const sort = getState("sort", null);
+                    if (!sort) return 0;
+                    return (sort.direction === 'ascending' ? 1 : -1) * (first[sort.column] - second[sort.column]);
+                }).map((row) => ({id: row[0], cells: row}))}
             />`,
     },
 ];
