@@ -132,6 +132,7 @@
     --mistica-color-buttonDangerBackground: var(--mistica-o2-o2Red60);
     --mistica-color-buttonDangerBackgroundPressed: var(--mistica-o2-o2Red65);
     --mistica-color-buttonDangerBackgroundHover: var(--mistica-o2-o2Red65);
+    --mistica-color-buttonDangerBackgroundMedia: var(--mistica-o2-o2Red60);
     --mistica-color-buttonLinkDangerBackgroundInverse: var(--mistica-o2-white);
     --mistica-color-buttonLinkDangerBackgroundNegative: var(--mistica-o2-white);
     --mistica-color-buttonLinkDangerBackgroundBrand: var(--mistica-o2-white);
@@ -208,6 +209,7 @@
     --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-o2-white);
     --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-o2-white);
     --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-o2-white);
+    --mistica-color-textButtonDangerMedia: var(--mistica-o2-white);
     --mistica-color-textLink: var(--mistica-o2-beyondBlue);
     --mistica-color-textLinkInverse: var(--mistica-o2-white);
     --mistica-color-textLinkNegative: var(--mistica-o2-white);
@@ -569,6 +571,7 @@
     --mistica-color-buttonDangerBackground: var(--mistica-o2-o2Red60);
     --mistica-color-buttonDangerBackgroundPressed: var(--mistica-o2-o2Red65);
     --mistica-color-buttonDangerBackgroundHover: var(--mistica-o2-o2Red65);
+    --mistica-color-buttonDangerBackgroundMedia: var(--mistica-o2-o2Red60);
     --mistica-color-buttonLinkDangerBackgroundInverse: rgba(var(--mistica-o2-raw-white), 0);
     --mistica-color-buttonLinkDangerBackgroundNegative: rgba(var(--mistica-o2-raw-white), 0);
     --mistica-color-buttonLinkDangerBackgroundBrand: rgba(var(--mistica-o2-raw-white), 0);
@@ -645,6 +648,7 @@
     --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-o2-grey30);
     --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-o2-grey30);
     --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-o2-white);
+    --mistica-color-textButtonDangerMedia: var(--mistica-o2-white);
     --mistica-color-textLink: var(--mistica-o2-beyondBlue40);
     --mistica-color-textLinkInverse: var(--mistica-o2-beyondBlue40);
     --mistica-color-textLinkNegative: var(--mistica-o2-beyondBlue40);
@@ -897,6 +901,7 @@
         --mistica-color-buttonDangerBackground: var(--mistica-o2-o2Red60);
         --mistica-color-buttonDangerBackgroundPressed: var(--mistica-o2-o2Red65);
         --mistica-color-buttonDangerBackgroundHover: var(--mistica-o2-o2Red65);
+        --mistica-color-buttonDangerBackgroundMedia: var(--mistica-o2-o2Red60);
         --mistica-color-buttonLinkDangerBackgroundInverse: rgba(var(--mistica-o2-raw-white), 0);
         --mistica-color-buttonLinkDangerBackgroundNegative: rgba(var(--mistica-o2-raw-white), 0);
         --mistica-color-buttonLinkDangerBackgroundBrand: rgba(var(--mistica-o2-raw-white), 0);
@@ -973,6 +978,7 @@
         --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-o2-grey30);
         --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-o2-grey30);
         --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-o2-white);
+        --mistica-color-textButtonDangerMedia: var(--mistica-o2-white);
         --mistica-color-textLink: var(--mistica-o2-beyondBlue40);
         --mistica-color-textLinkInverse: var(--mistica-o2-beyondBlue40);
         --mistica-color-textLinkNegative: var(--mistica-o2-beyondBlue40);
@@ -1234,6 +1240,7 @@
         --mistica-color-buttonDangerBackground: var(--mistica-o2-o2Red60);
         --mistica-color-buttonDangerBackgroundPressed: var(--mistica-o2-o2Red65);
         --mistica-color-buttonDangerBackgroundHover: var(--mistica-o2-o2Red65);
+        --mistica-color-buttonDangerBackgroundMedia: var(--mistica-o2-o2Red60);
         --mistica-color-buttonLinkDangerBackgroundInverse: var(--mistica-o2-white);
         --mistica-color-buttonLinkDangerBackgroundNegative: var(--mistica-o2-white);
         --mistica-color-buttonLinkDangerBackgroundBrand: var(--mistica-o2-white);
@@ -1310,6 +1317,7 @@
         --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-o2-white);
         --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-o2-white);
         --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-o2-white);
+        --mistica-color-textButtonDangerMedia: var(--mistica-o2-white);
         --mistica-color-textLink: var(--mistica-o2-beyondBlue);
         --mistica-color-textLinkInverse: var(--mistica-o2-white);
         --mistica-color-textLinkNegative: var(--mistica-o2-white);

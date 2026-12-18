@@ -133,6 +133,7 @@
     --mistica-color-buttonDangerBackground: var(--mistica-esimflag-tomato55);
     --mistica-color-buttonDangerBackgroundPressed: var(--mistica-esimflag-tomato65);
     --mistica-color-buttonDangerBackgroundHover: var(--mistica-esimflag-tomato60);
+    --mistica-color-buttonDangerBackgroundMedia: var(--mistica-esimflag-tomato55);
     --mistica-color-buttonLinkDangerBackgroundInverse: var(--mistica-esimflag-white);
     --mistica-color-buttonLinkDangerBackgroundNegative: var(--mistica-esimflag-white);
     --mistica-color-buttonLinkDangerBackgroundBrand: var(--mistica-esimflag-white);
@@ -209,6 +210,7 @@
     --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-esimflag-white);
     --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-esimflag-white);
     --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-esimflag-white);
+    --mistica-color-textButtonDangerMedia: var(--mistica-esimflag-white);
     --mistica-color-textLink: var(--mistica-esimflag-purple);
     --mistica-color-textLinkInverse: var(--mistica-esimflag-white);
     --mistica-color-textLinkNegative: var(--mistica-esimflag-white);
@@ -570,6 +572,7 @@
     --mistica-color-buttonDangerBackground: var(--mistica-esimflag-tomato55);
     --mistica-color-buttonDangerBackgroundPressed: var(--mistica-esimflag-tomato60);
     --mistica-color-buttonDangerBackgroundHover: var(--mistica-esimflag-tomato60);
+    --mistica-color-buttonDangerBackgroundMedia: var(--mistica-esimflag-tomato55);
     --mistica-color-buttonLinkDangerBackgroundInverse: rgba(var(--mistica-esimflag-raw-white), 0);
     --mistica-color-buttonLinkDangerBackgroundNegative: rgba(var(--mistica-esimflag-raw-white), 0);
     --mistica-color-buttonLinkDangerBackgroundBrand: rgba(var(--mistica-esimflag-raw-white), 0);
@@ -646,6 +649,7 @@
     --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-esimflag-grey2);
     --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-esimflag-grey2);
     --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-esimflag-white);
+    --mistica-color-textButtonDangerMedia: var(--mistica-esimflag-white);
     --mistica-color-textLink: var(--mistica-esimflag-purple30);
     --mistica-color-textLinkInverse: var(--mistica-esimflag-purple30);
     --mistica-color-textLinkNegative: var(--mistica-esimflag-purple30);
@@ -898,6 +902,7 @@
         --mistica-color-buttonDangerBackground: var(--mistica-esimflag-tomato55);
         --mistica-color-buttonDangerBackgroundPressed: var(--mistica-esimflag-tomato60);
         --mistica-color-buttonDangerBackgroundHover: var(--mistica-esimflag-tomato60);
+        --mistica-color-buttonDangerBackgroundMedia: var(--mistica-esimflag-tomato55);
         --mistica-color-buttonLinkDangerBackgroundInverse: rgba(var(--mistica-esimflag-raw-white), 0);
         --mistica-color-buttonLinkDangerBackgroundNegative: rgba(var(--mistica-esimflag-raw-white), 0);
         --mistica-color-buttonLinkDangerBackgroundBrand: rgba(var(--mistica-esimflag-raw-white), 0);
@@ -995,6 +1000,7 @@
         --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-esimflag-grey2);
         --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-esimflag-grey2);
         --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-esimflag-white);
+        --mistica-color-textButtonDangerMedia: var(--mistica-esimflag-white);
         --mistica-color-textLink: var(--mistica-esimflag-purple30);
         --mistica-color-textLinkInverse: var(--mistica-esimflag-purple30);
         --mistica-color-textLinkNegative: var(--mistica-esimflag-purple30);
@@ -1256,6 +1262,7 @@
         --mistica-color-buttonDangerBackground: var(--mistica-esimflag-tomato55);
         --mistica-color-buttonDangerBackgroundPressed: var(--mistica-esimflag-tomato65);
         --mistica-color-buttonDangerBackgroundHover: var(--mistica-esimflag-tomato60);
+        --mistica-color-buttonDangerBackgroundMedia: var(--mistica-esimflag-tomato55);
         --mistica-color-buttonLinkDangerBackgroundInverse: var(--mistica-esimflag-white);
         --mistica-color-buttonLinkDangerBackgroundNegative: var(--mistica-esimflag-white);
         --mistica-color-buttonLinkDangerBackgroundBrand: var(--mistica-esimflag-white);
@@ -1347,6 +1354,7 @@
         --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-esimflag-white);
         --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-esimflag-white);
         --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-esimflag-white);
+        --mistica-color-textButtonDangerMedia: var(--mistica-esimflag-white);
         --mistica-color-textLink: var(--mistica-esimflag-purple);
         --mistica-color-textLinkInverse: var(--mistica-esimflag-white);
         --mistica-color-textLinkNegative: var(--mistica-esimflag-white);
