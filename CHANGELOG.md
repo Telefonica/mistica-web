@@ -1,3 +1,19 @@
+# [18.6.0](https://github.com/Telefonica/mistica-web/compare/v18.5.0...v18.6.0) (2026-12-18)
+
+
+### Bug Fixes
+
+* **DateField:** keep fallback calendars within the viewport ([#1869](https://github.com/Telefonica/mistica-web/issues/1869)) ([4ea8f31](https://github.com/Telefonica/mistica-web/commit/4ea8f315d57a6d81561619c85e2c773d60a046b1)), closes [#1754](https://github.com/Telefonica/mistica-web/issues/1754)
+* **Message:** include component name in Playroom snippets and document usage ([#1864](https://github.com/Telefonica/mistica-web/issues/1864)) ([d0d1d7f](https://github.com/Telefonica/mistica-web/commit/d0d1d7f54e5d4f7185c737aa0fff0f527cfaf892)), closes [#1816](https://github.com/Telefonica/mistica-web/issues/1816)
+* **Tag, Chip, Table, Sheet, Snackbar:** Remove text truncation ([#1868](https://github.com/Telefonica/mistica-web/issues/1868)) ([b0c8896](https://github.com/Telefonica/mistica-web/commit/b0c8896109bac613ae904ad35936abc842b1da23)), closes [/github.com/Telefonica/mistica-web/pull/1868#issuecomment-7588239450](https://github.com//github.com/Telefonica/mistica-web/pull/1868/issues/issuecomment-7588239450) [/github.com/Telefonica/mistica-web/pull/1868#issuecomment-7739097059](https://github.com//github.com/Telefonica/mistica-web/pull/1868/issues/issuecomment-7739097059) [#1884](https://github.com/Telefonica/mistica-web/issues/1884) [#1846](https://github.com/Telefonica/mistica-web/issues/1846) [#1866](https://github.com/Telefonica/mistica-web/issues/1866) [#1866](https://github.com/Telefonica/mistica-web/issues/1866)
+
+
+### Features
+
+* **Chore:** support density (Cozy/Compact) in mistica-figma skill ([#1880](https://github.com/Telefonica/mistica-web/issues/1880)) ([0f44cc6](https://github.com/Telefonica/mistica-web/commit/0f44cc6714a4b6597970ee5ab7bb844e98fab50b)), closes [Telefonica/mistica-design#2926](https://github.com/Telefonica/mistica-design/issues/2926) [#1879](https://github.com/Telefonica/mistica-web/issues/1879) [#1860](https://github.com/Telefonica/mistica-web/issues/1860)
+* **Icons:** import Vivo Evolution pack 09 and correct default arrow ([#1882](https://github.com/Telefonica/mistica-web/issues/1882)) ([96f2282](https://github.com/Telefonica/mistica-web/commit/96f22820a21267f5ff478d803c2b35b6ee4c230d)), closes [Telefonica/mistica-icons#377](https://github.com/Telefonica/mistica-icons/issues/377) [Telefonica/mistica-design#2918](https://github.com/Telefonica/mistica-design/issues/2918)
+* **Snackbar:** Allow configuring the default desktop position through the provider ([#1862](https://github.com/Telefonica/mistica-web/issues/1862)) ([99ce7db](https://github.com/Telefonica/mistica-web/commit/99ce7dba2a742888cb37a17d482711110724e36e)), closes [#1849](https://github.com/Telefonica/mistica-web/issues/1849)
+
 # [18.5.0](https://github.com/Telefonica/mistica-web/compare/v18.4.0...v18.5.0) (2026-12-11)
 
 

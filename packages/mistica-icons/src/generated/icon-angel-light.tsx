@@ -6,7 +6,7 @@
  */
 
 import * as React from 'react';
-import {useThemeVariant, skinVars as vars, useIconGradient} from '@telefonica/mistica/icon-runtime';
+import {useTheme, useThemeVariant, skinVars as vars, useIconGradient} from '@telefonica/mistica/icon-runtime';
 
 import type {IconProps} from '@telefonica/mistica/icon-runtime';
 
@@ -21,7 +21,20 @@ const IconAngelLight = ({color, size = 24, ...rest}: IconProps): JSX.Element => 
 
     const {fillValue: fillColor, gradientDef} = useIconGradient(color ?? defaultColor);
 
+    const {skinName} = useTheme();
+
     const getSvgContent = () => {
+        if (skinName.match(/^vivo-evolution/i)) {
+            return (
+                <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>
+                    <path
+                        fill={fillColor}
+                        d="M11.925 2c-1.163 0-2.237.173-3.04.47-.399.148-.756.335-1.024.57-.266.232-.489.556-.489.96s.223.727.49.96c.267.234.624.422 1.024.57.802.296 1.876.47 3.039.47 1.162 0 2.237-.174 3.04-.47.398-.148.756-.336 1.023-.57s.49-.556.49-.96-.223-.728-.49-.96c-.267-.235-.625-.422-1.024-.57-.802-.297-1.877-.47-3.04-.47M8.372 4c0-.01.004-.082.148-.208.143-.125.378-.26.713-.384.664-.246 1.616-.409 2.692-.409s2.027.163 2.692.409c.334.123.57.259.713.384.144.126.147.197.147.208s-.003.081-.147.207c-.143.125-.379.26-.713.385C13.952 4.838 13 5 11.925 5s-2.028-.162-2.692-.408c-.335-.124-.57-.26-.713-.385-.144-.126-.148-.197-.148-.207m-.301 6.495a3.3 3.3 0 0 1 3.3-3.3h1.26a3.3 3.3 0 0 1 3.3 3.3v1.26a3.3 3.3 0 0 1-3.3 3.3h-1.26a3.3 3.3 0 0 1-3.3-3.3zm3.3-2.3a2.3 2.3 0 0 0-2.3 2.3v1.26a2.3 2.3 0 0 0 2.3 2.3h1.26a2.3 2.3 0 0 0 2.3-2.3v-1.26a2.3 2.3 0 0 0-2.3-2.3zm-5.339 9.174c.583-.654 1.395-1.114 2.255-1.114h7.426c.857 0 1.669.46 2.252 1.114.588.658.99 1.561.99 2.534v1.598a.5.5 0 0 1-.5.5H5.544a.5.5 0 0 1-.5-.5v-1.598c0-.972.4-1.875.987-2.534m.747.665a2.85 2.85 0 0 0-.733 1.87V21h11.908v-1.097c0-.7-.291-1.371-.735-1.869-.448-.502-1.007-.78-1.506-.78H8.287c-.503 0-1.062.278-1.508.78"
+                    />
+                </svg>
+            );
+        }
+
         return (
             <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>
                 <path

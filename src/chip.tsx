@@ -75,13 +75,13 @@ const Chip = (props: ChipProps): JSX.Element => {
                     <Icon color="currentColor" size={pxToRem(20)} />
                 </div>
             )}
-            <Box paddingRight={badge ? 8 : 0 || onClose ? 4 : 0}>
+            <Box className={styles.label} paddingRight={badge ? 8 : 0 || onClose ? 4 : 0}>
                 <Text
+                    as="div"
                     id={id}
                     {...getTextSizesWithWeight({
                         textPreset: props.small ? textPresets.chipLabelSmall : textPresets.chipLabel,
                     })}
-                    truncate={1}
                     color="currentColor"
                 >
                     {children}
@@ -126,6 +126,7 @@ const Chip = (props: ChipProps): JSX.Element => {
                         display: 'flex',
                         justifyContent: 'center',
                         alignItems: 'center',
+                        flexShrink: 0,
                         width: pxToRem(24),
                         height: pxToRem(24),
                     }}
