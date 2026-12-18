@@ -977,9 +977,46 @@ const tooltipSnippets = [
         name: 'Tooltip',
         code: `
         <Tooltip
-          target={<Text3>some target, this can be any component</Text3>}
-          description="Settings"
+          target={<ButtonPrimary onPress={() => {}}>Save</ButtonPrimary>}
+          description="Saves the changes"
         />
+        `,
+    },
+    {
+        group: 'Tooltip',
+        name: 'Tooltip with a custom target',
+        code: `
+        <Tooltip
+          description="Enter your full name"
+          target={(targetProps) => <TextField name="name" label="Name" inputProps={targetProps} />}
+        />
+        `,
+    },
+    {
+        group: 'Tooltip',
+        name: 'Visual-only tooltip',
+        code: `
+        <Tooltip
+          description="Home"
+          disableAccessibleDescription
+          target={<IconButton aria-label="Home" Icon={IconHomeRegular} onPress={() => {}} />}
+        />
+        `,
+    },
+    {
+        group: 'Tooltip',
+        name: 'Tooltip with native form fields',
+        code: `
+        <Stack space={24}>
+          <Tooltip
+            description="Enter the account holder's name"
+            target={<TextField name="name" label="Name" />}
+          />
+          <Tooltip
+            description="Choose your country of residence"
+            target={<Select native name="country" label="Country" options={[{value: 'es', text: 'Spain'}, {value: 'pt', text: 'Portugal'}]} />}
+          />
+        </Stack>
         `,
     },
 ];

@@ -10,6 +10,7 @@ import {getAriaLabelledByText, getPrefixedDataAttributes} from './utils/dom';
 import {redirect} from './utils/browser';
 import * as tokens from './text-tokens';
 import {useDefaultTracking} from './utils/analytics';
+import {useTooltipDescription} from './tooltip-target-context';
 
 import type {ExclusifyUnion} from './utils/utility-types';
 import type {DataAttributes, TrackingEvent} from './utils/types';
@@ -124,6 +125,7 @@ export type TouchableElement = HTMLDivElement | HTMLAnchorElement | HTMLButtonEl
 const RawTouchable = React.forwardRef<TouchableElement, RawTouchableProps>((props, ref) => {
     const {texts, analytics, platformOverrides, Link, useHrefDecorator, t} = useTheme();
     const hrefDecorator = useHrefDecorator();
+    const describedBy = useTooltipDescription(props['aria-describedby']);
     const isClicked = React.useRef(false);
     const getTrackingEvents = (element: HTMLElement): ReadonlyArray<TrackingEvent> => {
         const trackingEvent =
@@ -162,7 +164,7 @@ const RawTouchable = React.forwardRef<TouchableElement, RawTouchableProps>((prop
         'aria-label': props['aria-label'],
         'aria-labelledby': props['aria-labelledby'],
         'aria-description': props['aria-description'],
-        'aria-describedby': props['aria-describedby'],
+        'aria-describedby': describedBy,
     };
 
     const type = props.type ? props.type : 'button';

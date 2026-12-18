@@ -1,5 +1,6 @@
 'use client';
 import * as React from 'react';
+import {useTooltipDescription} from './tooltip-target-context';
 import classnames from 'classnames';
 import {useForm} from './form-context';
 import {useTheme} from './hooks';
@@ -17,6 +18,7 @@ import {Portal} from './portal';
 import {applyCssVars, pxToRem} from './utils/css';
 import {ThemeVariant} from './theme-variant-context';
 import {vars} from './skins/skin-contract.css';
+import TooltipNativeControl from './tooltip-native-control';
 
 import type {DataAttributes} from './utils/types';
 
@@ -87,6 +89,7 @@ const Select = ({
     const lastElementSelectionScrollTop = React.useRef<number>(null);
     const reactId = React.useId();
     const inputId = id || reactId;
+    const describedBy = useTooltipDescription();
     const {
         rawValues,
         setRawValue,
@@ -329,7 +332,7 @@ const Select = ({
 
     const MenuText = small ? Text2 : Text3;
 
-    return (
+    const field = (
         <ThemeVariant variant="default">
             {shouldUseNative || isServerSide ? (
                 <FieldContainer
@@ -362,6 +365,7 @@ const Select = ({
                             label ? textStyles.inputWithLabel : textStyles.inputWithoutLabel
                         )}
                         id={inputId}
+                        aria-describedby={describedBy}
                         aria-invalid={!!error}
                         value={selectedValue}
                         required={!optional}
@@ -417,6 +421,7 @@ const Select = ({
                     <div
                         className={styles.selectContainerVariants[fullWidth ? 'fullWidth' : 'default']}
                         role="button"
+                        aria-describedby={describedBy}
                         aria-haspopup="listbox"
                         ref={focusableRef as React.Ref<HTMLDivElement>}
                         {...(!disabled && containerActiveProps)}
@@ -525,6 +530,17 @@ const Select = ({
                 </>
             )}
         </ThemeVariant>
+    );
+
+    return (
+        <TooltipNativeControl
+            controlRef={inputRef}
+            label={label}
+            enabled={!!shouldUseNative && !disabled && !autoFocus}
+            fullWidth={fullWidth}
+        >
+            {field}
+        </TooltipNativeControl>
     );
 };
 
