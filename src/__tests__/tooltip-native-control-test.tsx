@@ -68,6 +68,7 @@ test('iOS Select has one browsing stop and exposes its native control only when 
     await user.click(container);
     const select = screen.getByRole('combobox', {name: 'Choice'});
     expect(select).toHaveFocus();
+    expect(select).toHaveAccessibleDescription('Tooltip description');
     expect(screen.queryByRole('group', {name: 'Choice'})).not.toBeInTheDocument();
 
     await user.selectOptions(select, 'two');
@@ -92,7 +93,7 @@ test('Escape returns the native field to its single browsing stop', async () => 
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
 });
 
-test('a forwarded input ref exposes the native field when focused programmatically', () => {
+test('a forwarded input ref exposes the native field when focused programmatically', async () => {
     const ref = React.createRef<HTMLInputElement>();
     render(
         <ThemeContextProvider theme={iosTheme}>
@@ -103,7 +104,7 @@ test('a forwarded input ref exposes the native field when focused programmatical
         </ThemeContextProvider>
     );
 
-    act(() => ref.current?.focus());
+    await act(async () => ref.current?.focus());
 
     expect(screen.getByRole('textbox', {name: 'Name'})).toHaveFocus();
     expect(screen.queryByRole('group', {name: 'Name'})).not.toBeInTheDocument();
@@ -173,4 +174,40 @@ test.each([
 
     expect(screen.getByRole('textbox', {name: 'Name'})).toBeInTheDocument();
     expect(screen.queryByRole('group')).not.toBeInTheDocument();
+});
+
+test('an iOS password input never includes its value in the browsing name', async () => {
+    const user = userEvent.setup();
+    const nativeInputProps = {inputProps: {type: 'password'}};
+    render(
+        <ThemeContextProvider theme={iosTheme}>
+            <Tooltip
+                description="Password requirements"
+                target={
+                    <TextField
+                        {...nativeInputProps}
+                        name="password"
+                        label="Password"
+                        defaultValue="initial-secret"
+                    />
+                }
+            />
+            <ButtonPrimary onPress={() => {}}>Next control</ButtonPrimary>
+        </ThemeContextProvider>
+    );
+    const container = screen.getByRole('group', {name: 'Password', exact: true});
+    expect(container).toHaveAccessibleDescription('Password requirements');
+
+    await user.click(container);
+    const input = screen.getByLabelText('Password', {exact: true});
+    expect(input).toHaveAttribute('type', 'password');
+    expect(input).toHaveAccessibleDescription('Password requirements');
+    await user.clear(input);
+    await user.type(input, 'changed-secret');
+    await user.tab();
+
+    expect(screen.getByRole('button', {name: 'Next control'})).toHaveFocus();
+    expect(screen.getByRole('group', {name: 'Password', exact: true})).toHaveAccessibleDescription(
+        'Password requirements'
+    );
 });

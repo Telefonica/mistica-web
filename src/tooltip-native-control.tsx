@@ -43,7 +43,7 @@ const getControlDescription = (
 
     return {
         name,
-        value,
+        value: control instanceof HTMLInputElement && control.type === 'password' ? '' : value,
         describedBy: mergeDescriptionIds(control?.getAttribute('aria-describedby') || undefined, tooltipId),
         invalid: control?.getAttribute('aria-invalid') === 'true',
     };

@@ -1,6 +1,6 @@
 'use client';
 import * as React from 'react';
-import {useBoundingRect, useTheme, useWindowSize} from './hooks';
+import {useBoundingRect, useIsomorphicLayoutEffect, useTheme, useWindowSize} from './hooks';
 import {Portal} from './portal';
 import {Transition} from 'react-transition-group';
 import * as styles from './tooltip.css';
@@ -256,8 +256,23 @@ export const BaseTooltip = ({
 
     const [arrowComputedStyles, setArrowComputedStyles] = React.useState<React.CSSProperties>();
 
+    const targetContainerRef = React.useRef<HTMLDivElement>(null);
     const [targetElement, setTargetElement] = React.useState<Element | null>(null);
     const targetRef = React.useMemo(() => ({current: targetElement}), [targetElement]);
+    useIsomorphicLayoutEffect(() => {
+        const container = targetContainerRef.current;
+        if (!container) {
+            return;
+        }
+
+        const updateTarget = () => setTargetElement(container.firstElementChild);
+        updateTarget();
+
+        const observer = new MutationObserver(updateTarget);
+        observer.observe(container, {childList: true});
+        return () => observer.disconnect();
+    }, []);
+
     const tooltipRef = React.useRef<HTMLDivElement | null>(null);
     const contentRef = React.useRef<HTMLDivElement | null>(null);
     const [tooltip, setTooltip] = React.useState<HTMLElement | null>(null);
@@ -596,18 +611,7 @@ export const BaseTooltip = ({
             <div
                 style={targetStyle}
                 data-tooltip-target={tooltipId}
-                ref={(element) => {
-                    /**
-                     * Hack to set the target ref to the target element that was actually passed as prop.
-                     * If the target is absolutely positioned and we attach targetRef to the container div instead,
-                     * its size will be 0 (and we need the target dimensions to compute the tooltip's position).
-                     * Keep this callback inline to detect child DOM replacements on the next render.
-                     * Store the element in state so the positioning hooks observe the new target.
-                     */
-                    if (element) {
-                        setTargetElement(element.firstElementChild);
-                    }
-                }}
+                ref={targetContainerRef}
                 onMouseOver={() => {
                     if (!isTouchable && !hasPointerInteractionOnly) {
                         setIsMouseOverTarget(true);

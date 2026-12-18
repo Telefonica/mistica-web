@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {render, fireEvent, screen, waitFor} from '@testing-library/react';
+import {act, render, fireEvent, screen, waitFor} from '@testing-library/react';
 import Tooltip from '../tooltip';
 import {
     ButtonPrimary,
@@ -501,4 +501,34 @@ test('automatic association does not guess whether the tooltip repeats the targe
     );
 
     expect(screen.getByRole('button', {name: 'Home'})).toHaveAccessibleDescription('Home');
+});
+
+test('a controlled tooltip follows a target that removes and restores its own DOM', async () => {
+    type TargetHandle = {setVisible: (visible: boolean) => void};
+    const targetRef = React.createRef<TargetHandle>();
+    const ChangingTarget = React.forwardRef<TargetHandle>((_, ref) => {
+        const [visible, setVisible] = React.useState(true);
+        React.useImperativeHandle(ref, () => ({setVisible}), []);
+
+        return visible ? <ButtonPrimary onPress={() => {}}>Changing target</ButtonPrimary> : null;
+    });
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Tooltip open target={<ChangingTarget ref={targetRef} />} description="Target description" />
+        </ThemeContextProvider>
+    );
+    const tooltip = screen.getByRole('tooltip', {hidden: true});
+    await waitFor(() => expect(tooltip).not.toHaveAttribute('aria-hidden'));
+
+    act(() => targetRef.current?.setVisible(false));
+
+    await waitFor(() => expect(tooltip).toHaveAttribute('aria-hidden', 'true'));
+    expect(screen.queryByRole('button', {name: 'Changing target'})).not.toBeInTheDocument();
+
+    act(() => targetRef.current?.setVisible(true));
+
+    await waitFor(() => expect(tooltip).not.toHaveAttribute('aria-hidden'));
+    expect(screen.getByRole('button', {name: 'Changing target'})).toHaveAccessibleDescription(
+        'Target description'
+    );
 });
