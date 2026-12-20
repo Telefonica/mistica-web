@@ -8,6 +8,7 @@ directory with a `SKILL.md` inside, in plain markdown, and it belongs to no vend
 | [run-in-browser](./skills/run-in-browser/SKILL.md)                         | Drive a component in the dockerized Chromium: interact, catch errors, measure, see |
 | [read-component-specs](./skills/read-component-specs/SKILL.md)             | Load the issue and the Figma design of a component                                 |
 | [improve-code-rules-from-pr](./skills/improve-code-rules-from-pr/SKILL.md) | Turn the review comments of a PR into rules for CLAUDE.md, AGENTS.md, or memory    |
+| [write-pr-description](./skills/write-pr-description/SKILL.md)             | Write a PR title and body: one sentence and one usage example, no wall of text     |
 
 [AGENTS.md](../AGENTS.md) at the root carries the always-on rules, and links here.
 
