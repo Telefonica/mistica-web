@@ -23,6 +23,7 @@ directory, so one skill serves every tool, and no copy can drift.
 | `CLAUDE.md`                                   | Claude Code                                              | `AGENTS.md`                     |
 | `.github/copilot-instructions.md`             | Copilot in VS Code                                       | `AGENTS.md`                     |
 | `.claude/skills/<name>/SKILL.md`              | Claude Code, on demand by `description`                  | `agents/skills/<name>/SKILL.md` |
+| `.agents/skills/<name>/SKILL.md`              | Codex, on demand by `description`                        | `agents/skills/<name>/SKILL.md` |
 | `.github/instructions/<name>.instructions.md` | Copilot, by the `applyTo` key                            | `agents/skills/<name>/SKILL.md` |
 | `.cursor/rules/<name>.mdc`                    | Cursor, by the `globs` key                               | `agents/skills/<name>/SKILL.md` |
 
