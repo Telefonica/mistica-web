@@ -1,8 +1,8 @@
 ---
 name: run-in-browser
 description:
-  Drive a component in the dockerized Chromium that CI uses, to interact with it, catch runtime errors,
-  measure it, screenshot it, and read its accessibility tree
+  Drive a component in the dockerized Playwright Chromium that CI uses, to interact with it, catch runtime
+  errors, measure it, screenshot it, and read its accessibility tree
 applyTo: 'src/**/*.tsx,src/**/*.css.ts,src/**/__screenshot_tests__/**,playroom/**'
 globs: src/**/*.tsx,src/**/*.css.ts,src/**/__screenshot_tests__/**,playroom/**
 alwaysApply: false
@@ -13,8 +13,9 @@ alwaysApply: false
 Before you claim that a component works or matches its specification, drive it in a browser. A unit test in
 jsdom proves logic. It does not prove layout, appearance, or interaction.
 
-This repository ships one browser for that purpose: the dockerized Chromium of
-`@telefonica/acceptance-testing`, on port 9223. CI uses that browser and no other.
+This repository ships one browser for that purpose: the Chromium of the `playwright` service in
+`docker-compose.playwright.yml`, on port 3000. CI runs the screenshot tests in the same image
+(`mcr.microsoft.com/playwright`), with the same Playwright version.
 
 ## What the browser answers
 
@@ -23,19 +24,20 @@ This repository ships one browser for that purpose: the dockerized Chromium of
 2. **Runtime errors.** An uncaught exception, a React warning, a failed request.
 3. **Measurement.** A rect and the computed styles, against the numbers of the specification.
 4. **Appearance.** A screenshot that you read yourself.
-5. **Structure.** The rendered HTML and the accessibility tree, which tell you what a screen reader announces.
+5. **Structure.** The rendered HTML and the ARIA snapshot, which tell you what a screen reader announces.
 
 ## Rules
 
-1. Measure and screenshot in the dockerized Chromium, and connect to it, never launch it. A local browser
-   answers a question about behaviour, never a question about a pixel. `--ui` is the one exception, and a
-   human asks for it.
-2. Do not change `platform: linux/amd64` in the `docker-compose.yaml` of `@telefonica/acceptance-testing`. The
-   team pinned that architecture so that gradients, backgrounds, and antialiasing render exactly as they do in
-   CI. The emulation costs time, and the team accepts that price.
-3. Take every number with `getBoundingClientRect` or `getComputedStyle`. Never estimate from an image.
-4. Report the measured values against the specification values, in a table.
-5. Look at the screenshot. A correct number can still look wrong.
+1. Measure and screenshot in the dockerized Chromium. A local browser answers a question about behaviour,
+   never a question about a pixel. `--ui` is the one exception, and a human asks for it.
+2. Do not change `platform: linux/amd64` in `docker-compose.playwright.yml`. The team pinned that architecture
+   so that gradients, backgrounds, and antialiasing render exactly as they do in CI. The emulation costs time
+   on an arm64 Mac, and the team accepts that price.
+3. Keep the image tag and the Playwright version of `docker-compose.playwright.yml` aligned with
+   `package.json` and `.github/workflows/ci.yml`.
+4. Take every number with `getBoundingClientRect` or `getComputedStyle`. Never estimate from an image.
+5. Report the measured values against the specification values, in a table.
+6. Look at the screenshot. A correct number can still look wrong.
 
 ## The command
 
@@ -47,46 +49,49 @@ you.
 yarn browse <story-id> [options] [steps…]
 ```
 
-The command starts the container if port 9223 is silent. It applies each step in the order you write it, then
-prints a JSON report with the results, the console messages, the uncaught errors, and the failed requests.
+If port 3000 is silent, the command runs
+`docker compose -f docker-compose.playwright.yml up -d --wait playwright`. It applies each step in the order
+you write it, then prints a JSON report with the results, the console messages, the uncaught errors, and the
+failed requests.
 
-Options: `--device`, `--skin`, `--args`, `--dark`, `--real-motion`, `--fail-on-console`, `--ui`. Steps:
-`--click`, `--click-text`, `--hover`, `--press`, `--wait`, `--measure`, `--html`, `--a11y`, `--shot`. Run
-`yarn browse` with no argument for the full list.
+Options: `--device`, `--skin`, `--density`, `--args`, `--dark`, `--real-motion`, `--fail-on-console`, `--ui`.
+Steps: `--click`, `--click-text`, `--hover`, `--press`, `--wait`, `--measure`, `--html`, `--a11y`, `--shot`.
+Run `yarn browse` with no argument for the full list.
 
-Example, which opens the second column of the sidenav and measures it:
+Example, which opens the first accordion item on an iPhone in dark mode, and measures it:
 
 ```bash
-yarn browse components-sidenavbar-bar--double-panel \
-    --click '[data-sidenav-item-id="projects"]' \
-    --measure '[role="group"][aria-label="Projects"]' \
-    --shot nav
+yarn browse components-accordions--accordion-story --device MOBILE_IOS --dark \
+    --click 'role=button' \
+    --measure 'main' \
+    --a11y main \
+    --shot main
 ```
 
-`--shot` writes the PNG in the temporary directory of the system and prints the path. Read that file.
+- A selector is a Playwright selector, so CSS, `text=…`, and `role=…` all work.
+- `--press` takes a Playwright key name, for example `Escape`, `Tab`, or `Shift+Tab`.
+- `--a11y [selector]` prints the ARIA snapshot of Playwright, in YAML.
+- `--shot` writes the PNG in the temporary directory of the system and prints the path. Read that file.
 
-By default the page runs in acceptance mode, the same as CI: the user agent carries `acceptance-test`,
-animations and transitions stop, and the scrollbars hide. Add `--real-motion` when you must debug a
-transition, and never for a baseline.
+The browser in the container reaches the Storybook of your machine as `localhost`, because the connection
+exposes the loopback network (`exposeNetwork: '<loopback>'`). Set `PLAYWRIGHT_WS_ENDPOINT` to use a different
+Playwright server.
+
+By default the page runs in acceptance mode, the same as a screenshot test: the user agent carries
+`acceptance-test`, animations and transitions stop, and the scrollbars hide. Add `--real-motion` when you must
+debug a transition, and never for a baseline.
 
 ## Watch the page with your own eyes
 
-`--ui` copies `test-acceptance --ui`: it opens a real browser window on your machine, and it slows every
-action by 50 ms, so your eye follows it. It applies your steps, then it waits for you. Press Enter to close
-the browser.
+`--ui` opens a local Chromium window of Playwright, and it slows every action by 50 ms, so your eye follows
+it. It applies your steps, then it waits for you. Press Enter to close the browser.
 
 ```bash
-yarn browse components-sidenavbar-bar--double-panel --ui --real-motion
+yarn browse components-accordions--accordion-story --ui --real-motion
 ```
 
-That window is not the engine of CI. Trust it for a behaviour, never for a pixel.
-
-The command tries the Chromium of Puppeteer first, because its version matches CI. That binary is x86_64, so
-it fails on an arm64 Mac. The command then tries the Chrome for Testing of `~/.cache/puppeteer`, then Google
-Chrome, then Chromium, then Edge. `BROWSE_BROWSER=<path>` puts your own choice first.
-
-If no local browser starts, the command keeps the page in the container and opens the DevTools of that page
-instead. The container has no screen, so that live view is the only way to watch the engine of CI itself.
+That window is not the engine of CI. Trust it for a behaviour, never for a pixel. If the browser does not
+start, run `yarn playwright install chromium`.
 
 `--ui` needs a human. Do not use it in an automated run: it holds the browser until Enter, or for five minutes
 when no terminal answers.
@@ -99,52 +104,53 @@ resolves:
 ```js
 const {openStory, measure} = require('./scripts/open-story');
 
-const {page, errors, close} = await openStory('components-sidenavbar-bar--double-panel', {
+const {page, errors, close} = await openStory('components-accordions--accordion-story', {
   device: 'DESKTOP',
-  args: {collapsed: '!true'},
+  args: {title: 'Hello'},
 });
 
-await page.click('[data-sidenav-item-id="projects"]');
-console.log(await measure(page, '[role="group"]'), errors);
+await page.getByRole('button', {name: /Hello/}).first().click();
+console.log(await measure(page, 'main'), errors);
 await close();
 ```
 
-`errors` collects from before the first navigation, because React logs its warnings during the first render.
-Delete the script when you finish.
+`page` is a Playwright `Page`. `errors` collects from before the first navigation, because React logs its
+warnings during the first render. Delete the script when you finish.
 
 ## Screenshot baselines
 
-Never write a baseline by hand. Run the screenshot test of the repository:
+Never write a baseline by hand. Run the screenshot test of the repository in Docker, which matches CI:
 
 ```bash
-PATH="$PWD/node_modules/.bin:$PATH" node node_modules/.bin/test-acceptance src/<component>/tests/__screenshot_tests__/<name>-screenshot-test.tsx
+yarn test-acceptance-docker src/<path>/__screenshot_tests__/<name>-screenshot-test.tsx
 ```
 
-It sets `HEADLESS=true`, which selects the dockerized Chromium. The library refuses `toMatchImageSnapshot`
-from any other browser: the expectation passes, then `afterEach` throws.
+That command builds the static Storybook first, which takes some minutes. For many runs, start the server
+once, build the static Storybook once, and connect to the server:
 
-A local run reuses a development Storybook, while CI serves a production build. If a baseline file is new, say
-so, and let the author decide whether to keep it or to let CI write it.
+```bash
+docker compose -f docker-compose.playwright.yml up -d --wait playwright
+yarn storybook-static
+PLAYWRIGHT_WS_ENDPOINT=ws://127.0.0.1:3000/ yarn test-acceptance <file> -g "<test title>"
+```
 
-## One caveat about the old engine
+- With `PLAYWRIGHT_WS_ENDPOINT`, the configuration serves the static Storybook. Build it again after each
+  change to the source, and stop any server on port 6006 first.
+- Filter with a file, `file:line`, or `-g`. Jest's `-t` does not exist in Playwright.
+- To write a new baseline, add `--update-snapshots` to a filtered run, so that no other baseline changes.
+- The configuration has `updateSnapshots: 'none'`, so a run without that flag fails on a missing baseline.
 
-The container runs Chromium 93, from 2021. For a pixel it is the only correct engine. For an error hunt it can
-mislead you, because a modern API or a modern syntax can fail there while a current browser stays silent.
-
-- A pixel or a measurement: the container, always.
-- An unexplained runtime error: reproduce it in the container, then confirm it in a current Chrome before you
-  call it a defect of the component.
+If a baseline file is new, say so, and let the author decide whether to keep it or to let CI write it.
 
 ## Troubleshooting
 
-| Symptom                          | Cause                                     | Action                                        |
-| -------------------------------- | ----------------------------------------- | --------------------------------------------- |
-| `spawn Unknown system error -88` | The Chromium of Puppeteer is x86_64       | Connect to port 9223, or let `--ui` fall back |
-| `Cannot find module 'puppeteer'` | The script sits outside the repository    | Move it to the root of the repository         |
-| The page loads empty             | The URL uses `localhost` inside docker    | Use `host.docker.internal`                    |
-| `Storybook does not answer`      | No server on port 6006                    | Run `yarn storybook`                          |
-| The story does not exist         | A guessed id                              | Read `http://localhost:6006/index.json`       |
-| `jest: command not found`        | `test-acceptance` shells out to `jest`    | Prefix `PATH="$PWD/node_modules/.bin:$PATH"`  |
-| `Node is either not clickable`   | The element is hidden in this state       | Check the state, or click a visible ancestor  |
-| A click by text finds nothing    | A hidden accessibility token in the label | Use `--click` with a selector                 |
-| `yarn` dies on a shell error     | The shell of the agent loads `nvm` lazily | Run `node scripts/browse-story.js …`          |
+| Symptom                                                                              | Cause                                         | Action                                                                        |
+| ------------------------------------------------------------------------------------ | --------------------------------------------- | ----------------------------------------------------------------------------- |
+| `Storybook does not answer`                                                          | No server on port 6006                        | Run `yarn storybook`                                                          |
+| The story does not exist                                                             | A guessed id                                  | Read `http://localhost:6006/index.json`                                       |
+| `ECONNREFUSED 127.0.0.1:3000`                                                        | The `playwright` container stopped or crashed | Run `docker compose -f docker-compose.playwright.yml up -d --wait playwright` |
+| `Target page, context or browser has been closed`, or every later test fails in 0 ms | The server crashed under x86_64 emulation     | Run the command again, which starts the server. Run the failed tests alone    |
+| `Cannot start the local Chromium`                                                    | `--ui` and no local browser of Playwright     | Run `yarn playwright install chromium`                                        |
+| `Cannot find module 'playwright'`                                                    | The script sits outside the repository        | Move it to the root of the repository                                         |
+| A screenshot test shows old code                                                     | The static Storybook is stale                 | Run `yarn storybook-static` again                                             |
+| `yarn` dies on a shell error                                                         | The shell of the agent loads `nvm` lazily     | Run `node scripts/browse-story.js …`                                          |

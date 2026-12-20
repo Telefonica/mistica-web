@@ -1,59 +1,60 @@
-const fs = require('fs');
-const os = require('os');
+const net = require('net');
 const path = require('path');
 const {execSync} = require('child_process');
-const puppeteer = require('puppeteer');
+const {chromium} = require('playwright');
 
-const CDP_URL = 'http://localhost:9223';
-const CDP_HOST = CDP_URL.replace(/^https?:\/\//, '');
-const DOCKER_COMPOSE_FILE = path.join(
-    __dirname,
-    '..',
-    'node_modules',
-    '@telefonica',
-    'acceptance-testing',
-    'docker-compose.yaml'
-);
+// Same server as `yarn test-acceptance-docker-ui` and `yarn audit-accessibility-docker`.
+const PLAYWRIGHT_PORT = 3000;
+const PLAYWRIGHT_WS_ENDPOINT = process.env.PLAYWRIGHT_WS_ENDPOINT || `ws://127.0.0.1:${PLAYWRIGHT_PORT}/`;
+const DOCKER_COMPOSE_FILE = path.join(__dirname, '..', 'docker-compose.playwright.yml');
 const STORYBOOK_PORT = 6006;
-const STORYBOOK_HOST = process.platform === 'linux' ? '172.17.0.1' : 'host.docker.internal';
 
+// Keep DEVICES, the launch options, and the stability styles aligned with src/test-utils and playwright.config.ts,
+// so a page here renders as it does in a screenshot test.
 const IOS_USER_AGENT =
     'Mozilla/5.0 (iPhone; CPU iPhone OS 11_0 like Mac OS X) AppleWebKit/604.1.38 (KHTML, like Gecko) Version/11.0 Mobile/15A372 Safari/604.1';
 const ANDROID_USER_AGENT =
-    'Mozilla/5.0 (Linux; Android 8.0.0; Pixel 2 XL Build/OPD1.170816.004) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/70.0.3538.110 Mobile Safari/537.36';
+    'Mozilla/5.0 (Linux; Android 8.0; Pixel 2 Build/OPD3.170816.012) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.130 Mobile Safari/537.36';
+
+const MOBILE_VIEWPORT = {deviceScaleFactor: 2, isMobile: true, hasTouch: true};
+const DESKTOP_VIEWPORT = {deviceScaleFactor: 1, isMobile: false, hasTouch: false};
 
 const DEVICES = {
     MOBILE_IOS_SMALL: {
         platform: 'ios',
         userAgent: IOS_USER_AGENT,
-        viewport: {width: 320, height: 480, deviceScaleFactor: 2, isMobile: true, hasTouch: true},
+        viewport: {width: 320, height: 480, ...MOBILE_VIEWPORT},
     },
     MOBILE_IOS: {
         platform: 'ios',
         userAgent: IOS_USER_AGENT,
-        viewport: {width: 375, height: 667, deviceScaleFactor: 2, isMobile: true, hasTouch: true},
+        viewport: {width: 375, height: 667, ...MOBILE_VIEWPORT},
+    },
+    MOBILE_IOS_INSET: {
+        platform: 'ios',
+        userAgent: IOS_USER_AGENT,
+        viewport: {width: 375, height: 667, ...MOBILE_VIEWPORT, safeAreaInset: {bottom: '34px'}},
     },
     MOBILE_ANDROID: {
         platform: 'android',
         userAgent: ANDROID_USER_AGENT,
-        viewport: {width: 411, height: 823, deviceScaleFactor: 2, isMobile: true, hasTouch: true},
+        viewport: {width: 411, height: 731, ...MOBILE_VIEWPORT},
     },
     TABLET: {
         userAgent: '',
         viewport: {width: 800, height: 600, deviceScaleFactor: 1, isMobile: true, hasTouch: true},
     },
-    DESKTOP: {
-        viewport: {width: 1280, height: 800, deviceScaleFactor: 1, isMobile: false, hasTouch: false},
-    },
-    LARGE_DESKTOP: {
-        viewport: {width: 1600, height: 900, deviceScaleFactor: 1, isMobile: false, hasTouch: false},
-    },
-    EXTRA_LARGE_DESKTOP: {
-        viewport: {width: 1920, height: 1080, deviceScaleFactor: 1, isMobile: false, hasTouch: false},
-    },
+    DESKTOP: {viewport: {width: 1280, height: 800, ...DESKTOP_VIEWPORT}},
+    LARGE_DESKTOP: {viewport: {width: 1600, height: 900, ...DESKTOP_VIEWPORT}},
+    EXTRA_LARGE_DESKTOP: {viewport: {width: 1920, height: 1080, ...DESKTOP_VIEWPORT}},
 };
 
-const STABILITY_STYLES = `
+const LAUNCH_OPTIONS = {
+    env: {...process.env, LANG: 'es_ES.UTF-8', LANGUAGE: 'es_ES:es'},
+    args: ['--lang=es-ES', '--font-render-hinting=none', '--disable-lcd-text', '--disable-smooth-scrolling'],
+};
+
+const stabilityStyles = (safeAreaInset = {}) => `
     *, *:after, *:before {
         transition-delay: 0s !important;
         transition-duration: 0s !important;
@@ -63,125 +64,36 @@ const STABILITY_STYLES = `
         caret-color: transparent !important;
         font-variant-ligatures: none !important;
     }
-    *::-webkit-scrollbar {
-        display: none !important;
-        width: 0 !important;
-        height: 0 !important;
-    }
+    *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+    :root { ${Object.entries(safeAreaInset)
+        .map(([position, value]) => `--acceptance-test-override-safe-area-inset-${position}: ${value};`)
+        .join('\n')} }
 `;
-
-const LOCAL_BROWSER_ARGS = [
-    '--no-sandbox',
-    '--font-render-hinting=none',
-    '--disable-background-networking',
-    '--disable-background-timer-throttling',
-    '--disable-breakpad',
-    '--disable-client-side-phishing-detection',
-    '--disable-default-apps',
-    '--disable-dev-shm-usage',
-    '--disable-extensions',
-    '--disable-features=site-per-process',
-    '--disable-hang-monitor',
-    '--disable-popup-blocking',
-    '--disable-prompt-on-repost',
-    '--disable-sync',
-    '--disable-translate',
-    '--disable-smooth-scrolling',
-];
-
-const INSTALLED_BROWSERS = [
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/Applications/Chromium.app/Contents/MacOS/Chromium',
-    '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium',
-    '/usr/bin/chromium-browser',
-];
-
-const CACHED_BROWSER_EXECUTABLES = [
-    'Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing',
-    'chrome',
-    'chrome.exe',
-];
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const cachedBrowsers = () => {
-    const root = path.join(os.homedir(), '.cache', 'puppeteer', 'chrome');
-    if (!fs.existsSync(root)) {
-        return [];
-    }
+const isPortOpen = (port) =>
+    new Promise((resolve) => {
+        const socket = net.connect(port, '127.0.0.1');
+        socket.setTimeout(2000);
+        socket.on('connect', () => {
+            socket.destroy();
+            resolve(true);
+        });
+        socket.on('timeout', () => {
+            socket.destroy();
+            resolve(false);
+        });
+        socket.on('error', () => resolve(false));
+    });
 
-    return fs
-        .readdirSync(root)
-        .sort()
-        .reverse()
-        .flatMap((build) =>
-            fs
-                .readdirSync(path.join(root, build))
-                .flatMap((folder) =>
-                    CACHED_BROWSER_EXECUTABLES.map((executable) => path.join(root, build, folder, executable))
-                )
-        );
-};
-
-const localBrowserPaths = () =>
-    [process.env.BROWSE_BROWSER, ...cachedBrowsers(), ...INSTALLED_BROWSERS].filter(
-        (candidate) => candidate && fs.existsSync(candidate)
-    );
-
-const launchLocalBrowser = async ({viewport, slowMo, log}) => {
-    const candidates = [undefined, ...localBrowserPaths()];
-
-    for (const executablePath of candidates) {
-        const name = executablePath ?? 'the Chromium of puppeteer';
-
-        try {
-            const browser = await puppeteer.launch({
-                headless: false,
-                slowMo,
-                ignoreHTTPSErrors: true,
-                executablePath,
-                defaultViewport: null,
-                args: [...LOCAL_BROWSER_ARGS, `--window-size=${viewport.width},${viewport.height + 90}`],
-                env: {...process.env, TZ: 'UTC', LANG: 'es_ES', LANGUAGE: 'es_ES'},
-            });
-
-            log(`Local browser: ${name}`);
-            return browser;
-        } catch (error) {
-            log(`Cannot start ${name}: ${error.message.split('\n')[0]}`);
-        }
-    }
-
-    return null;
-};
-
-const isContainerReady = async () => {
-    try {
-        const response = await fetch(`${CDP_URL}/json/version`, {signal: AbortSignal.timeout(2000)});
-        return response.ok;
-    } catch (error) {
-        return false;
-    }
-};
-
-const ensureContainer = async ({log = console.log} = {}) => {
-    if (await isContainerReady()) {
+const ensurePlaywrightServer = async ({log = console.log} = {}) => {
+    if (process.env.PLAYWRIGHT_WS_ENDPOINT || (await isPortOpen(PLAYWRIGHT_PORT))) {
         return;
     }
 
-    log('Starting the dockerized Chromium…');
-    execSync(`docker compose -f ${DOCKER_COMPOSE_FILE} up -d`, {stdio: 'inherit'});
-
-    for (let attempt = 0; attempt < 60; attempt++) {
-        if (await isContainerReady()) {
-            return;
-        }
-        await wait(1000);
-    }
-
-    throw new Error(`The dockerized Chromium did not answer at ${CDP_URL}`);
+    log('Starting the Playwright server of docker-compose.playwright.yml…');
+    execSync(`docker compose -f ${DOCKER_COMPOSE_FILE} up -d --wait playwright`, {stdio: 'inherit'});
 };
 
 const isStorybookReady = async () => {
@@ -195,7 +107,7 @@ const isStorybookReady = async () => {
     }
 };
 
-const buildStoryUrl = (storyId, {skin, platform, args, host = STORYBOOK_HOST}) => {
+const buildStoryUrl = (storyId, {skin, platform, args, density}) => {
     const params = new URLSearchParams();
     params.set('id', storyId);
     params.set('viewMode', 'story');
@@ -208,6 +120,10 @@ const buildStoryUrl = (storyId, {skin, platform, args, host = STORYBOOK_HOST}) =
         params.set('platform', platform);
     }
 
+    if (density) {
+        params.set('density', density);
+    }
+
     if (args && Object.keys(args).length > 0) {
         params.set(
             'args',
@@ -217,15 +133,30 @@ const buildStoryUrl = (storyId, {skin, platform, args, host = STORYBOOK_HOST}) =
         );
     }
 
-    return `http://${host}:${STORYBOOK_PORT}/iframe.html?${params.toString()}`;
+    return `http://localhost:${STORYBOOK_PORT}/iframe.html?${params.toString()}`;
 };
 
-const devtoolsUrl = async (page) => {
-    const client = await page.target().createCDPSession();
-    const {targetInfo} = await client.send('Target.getTargetInfo');
-    await client.detach();
+const launchLocalBrowser = async ({slowMo, log}) => {
+    try {
+        const browser = await chromium.launch({...LAUNCH_OPTIONS, headless: false, slowMo});
+        log(`Local browser: Chromium ${browser.version()} of Playwright`);
+        return browser;
+    } catch (error) {
+        throw new Error(
+            `Cannot start the local Chromium of Playwright. Run "yarn playwright install chromium". ${
+                error.message.split('\n')[0]
+            }`
+        );
+    }
+};
 
-    return `${CDP_URL}/devtools/inspector.html?ws=${CDP_HOST}/devtools/page/${targetInfo.targetId}`;
+const connectToServer = async ({slowMo, log}) => {
+    await ensurePlaywrightServer({log});
+
+    // '<loopback>' lets the browser in the container reach the Storybook of this machine as localhost.
+    const browser = await chromium.connect(PLAYWRIGHT_WS_ENDPOINT, {exposeNetwork: '<loopback>', slowMo});
+    log(`Dockerized browser: Chromium ${browser.version()} at ${PLAYWRIGHT_WS_ENDPOINT}`);
+    return browser;
 };
 
 const openStory = async (storyId, options = {}) => {
@@ -233,6 +164,7 @@ const openStory = async (storyId, options = {}) => {
         device = 'DESKTOP',
         args,
         skin = 'Movistar',
+        density,
         darkMode = false,
         viewport,
         acceptanceMode = true,
@@ -252,23 +184,27 @@ const openStory = async (storyId, options = {}) => {
         );
     }
 
-    const targetViewport = viewport ?? deviceConfig.viewport;
-    const localBrowser = headed ? await launchLocalBrowser({viewport: targetViewport, slowMo, log}) : null;
+    const browser = headed ? await launchLocalBrowser({slowMo, log}) : await connectToServer({slowMo, log});
 
-    if (headed && !localBrowser) {
-        log('No local browser started. Falling back to the dockerized Chromium.');
-    }
+    const {width, height, deviceScaleFactor, isMobile, hasTouch, safeAreaInset} =
+        viewport ?? deviceConfig.viewport;
 
-    const connectToContainer = async () => {
-        await ensureContainer({log});
-        const {webSocketDebuggerUrl} = await fetch(`${CDP_URL}/json/version`).then((response) =>
-            response.json()
-        );
-        return puppeteer.connect({browserWSEndpoint: webSocketDebuggerUrl, slowMo});
-    };
+    const probe = await browser.newPage();
+    const browserUserAgent = await probe.evaluate(() => navigator.userAgent);
+    await probe.close();
 
-    const browser = localBrowser ?? (await connectToContainer());
-    const context = await browser.createIncognitoBrowserContext();
+    const userAgent = deviceConfig.userAgent || browserUserAgent;
+
+    const context = await browser.newContext({
+        viewport: {width, height},
+        deviceScaleFactor,
+        isMobile,
+        hasTouch,
+        userAgent: acceptanceMode ? `${userAgent} acceptance-test` : userAgent,
+        colorScheme: darkMode ? 'dark' : 'light',
+        locale: 'es-ES',
+        timezoneId: 'UTC',
+    });
     const page = await context.newPage();
 
     const messages = [];
@@ -285,50 +221,31 @@ const openStory = async (storyId, options = {}) => {
         failedRequests.push({url: request.url(), reason: request.failure()?.errorText});
     });
 
-    await page.setViewport(targetViewport);
-
-    const currentUserAgent = await browser.userAgent();
-    await page.setUserAgent(
-        `${deviceConfig.userAgent ?? currentUserAgent}${acceptanceMode ? ' acceptance-test' : ''}`
-    );
-    await page.emulateMediaFeatures([{name: 'prefers-color-scheme', value: darkMode ? 'dark' : 'light'}]);
-
     if (acceptanceMode) {
-        await page.evaluateOnNewDocument((stabilityStyles) => {
-            const style = document.createElement('style');
-            style.innerHTML = stabilityStyles;
+        await page.addInitScript((styles) => {
             window.addEventListener('DOMContentLoaded', () => {
+                const style = document.createElement('style');
+                style.textContent = styles;
                 document.head.appendChild(style);
             });
-        }, STABILITY_STYLES);
+        }, stabilityStyles(safeAreaInset));
     }
 
-    const url = buildStoryUrl(storyId, {
-        skin,
-        platform: deviceConfig.platform,
-        args,
-        host: localBrowser ? 'localhost' : STORYBOOK_HOST,
-    });
+    const url = buildStoryUrl(storyId, {skin, platform: deviceConfig.platform, args, density});
     log(`Opening ${url}`);
-    await page.goto(url, {waitUntil: 'networkidle0'});
-    await page.waitForFunction('document.fonts.status === "loaded"');
+    await page.goto(url, {waitUntil: 'networkidle'});
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
 
     const close = async () => {
-        if (localBrowser) {
-            await localBrowser.close();
-            return;
-        }
-
-        await page.close();
         await context.close();
-        browser.disconnect();
+        await browser.close();
     };
 
     return {
         browser,
         context,
         page,
-        headed: Boolean(localBrowser),
+        headed,
         errors: {messages, pageErrors, failedRequests},
         close,
     };
@@ -359,39 +276,12 @@ const measure = (page, selector) =>
         };
     }, selector);
 
-const findByText = async (page, text) => {
-    const handle = await page.evaluateHandle((currentText) => {
-        const isVisible = (element) => {
-            const rect = element.getBoundingClientRect();
-            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== 'hidden';
-        };
-
-        const candidates = Array.from(document.querySelectorAll('body *')).filter(
-            (element) =>
-                element.children.length === 0 &&
-                element.textContent.trim().includes(currentText) &&
-                isVisible(element)
-        );
-
-        const target = candidates[0];
-        if (!target) {
-            return null;
-        }
-
-        return target.closest('a, button, [role="button"], [role="link"], [tabindex]') ?? target;
-    }, text);
-
-    return handle.asElement();
-};
-
 module.exports = {
-    CDP_URL,
     DEVICES,
+    PLAYWRIGHT_WS_ENDPOINT,
     STORYBOOK_PORT,
     buildStoryUrl,
-    devtoolsUrl,
-    ensureContainer,
-    findByText,
+    ensurePlaywrightServer,
     measure,
     openStory,
     wait,

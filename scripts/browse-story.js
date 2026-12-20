@@ -1,7 +1,6 @@
 const os = require('os');
 const path = require('path');
-const {spawn} = require('child_process');
-const {DEVICES, devtoolsUrl, findByText, measure, openStory, wait} = require('./open-story');
+const {DEVICES, measure, openStory, wait} = require('./open-story');
 
 const UI_TIMEOUT = 5 * 60 * 1000;
 
@@ -11,26 +10,27 @@ Usage: yarn browse <story-id> [options] [steps…]
 Options
   --device <name>        ${Object.keys(DEVICES).join(' | ')} (default DESKTOP)
   --skin <name>          Movistar | Vivo | Vivo-evolution | O2 | Telefonica | Blau | Esimflag | Cyber
+  --density <name>       Storybook density global
   --args <k:v;k2:v2>     Storybook args. Booleans need a bang: collapsed:!true
   --dark                 Emulate prefers-color-scheme: dark
   --real-motion          Keep animations and transitions. Use it to debug motion, never for a baseline
   --fail-on-console      Exit with 1 if the story logs a console error or warning
-  --ui                   Open a real browser window, drive the steps slowly, and wait for you
+  --ui                   Open a local Chromium window, drive the steps slowly, and wait for you
 
 Steps, applied in the order you write them
   --click <selector>
   --click-text <text>
   --hover <selector>
-  --press <key>          A key name of the CDP protocol, for example Escape, Enter, Tab
+  --press <key>          A Playwright key name, for example Escape, Enter, Tab, Shift+Tab
   --wait <ms>
   --measure <selector>   Rect plus the computed styles that matter for a specification
   --html <selector>      Outer HTML of the element
-  --a11y                 Accessibility tree of the page
+  --a11y [selector]      ARIA snapshot (YAML) of the element, or of the page when you give no selector
   --shot [selector]      PNG of the element, or of the page when you give no selector
 
 Example
-  yarn browse components-sidenavbar-bar--double-panel --args collapsed:!false \\
-      --click '[data-sidenav-item-id="projects"]' --measure '[role="group"]' --shot nav
+  yarn browse components-accordions--accordion-story --device MOBILE_IOS --dark \\
+      --click 'role=button' --measure main --a11y main --shot main
 `;
 
 const STEP_FLAGS = new Set([
@@ -63,7 +63,8 @@ const parseArgs = (argv) => {
 
         if (STEP_FLAGS.has(arg)) {
             const next = argv[index + 1];
-            const takesValue = arg !== '--a11y' && (arg !== '--shot' || (next && !next.startsWith('--')));
+            const valueIsOptional = arg === '--a11y' || arg === '--shot';
+            const takesValue = !valueIsOptional || Boolean(next && !next.startsWith('--'));
             steps.push({kind: arg.slice(2), value: takesValue ? next : undefined});
             if (takesValue) {
                 index++;
@@ -74,6 +75,7 @@ const parseArgs = (argv) => {
         switch (arg) {
             case '--device':
             case '--skin':
+            case '--density':
             case '--args':
                 options[arg.slice(2)] = argv[++index];
                 break;
@@ -116,13 +118,6 @@ const parseStoryArgs = (value) => {
 const shotPath = (storyId, index) =>
     path.join(os.tmpdir(), `browse-${storyId.replace(/[^a-z0-9-]/gi, '-')}-${index}.png`);
 
-const openInLocalBrowser = (url) => {
-    const command = process.platform === 'darwin' ? 'open' : 'xdg-open';
-    const child = spawn(command, [url], {detached: true, stdio: 'ignore'});
-    child.on('error', () => console.error('Could not open a browser. Open the link yourself.'));
-    child.unref();
-};
-
 const waitForEnter = () =>
     new Promise((resolve) => {
         process.stdin.resume();
@@ -132,17 +127,8 @@ const waitForEnter = () =>
         });
     });
 
-const showUi = async (session, {acceptanceMode}) => {
-    if (session.headed) {
-        console.error('\nThe browser window is yours. It renders faster, but not with the engine of CI.');
-    } else {
-        const inspectorUrl = await devtoolsUrl(session.page);
-        console.error(`\nLive view of this page, with its DOM and its console:\n  ${inspectorUrl}`);
-        console.error(
-            'If the live view stays blank, open chrome://inspect, press Configure, and add localhost:9223.'
-        );
-        openInLocalBrowser(inspectorUrl);
-    }
+const showUi = async ({acceptanceMode}) => {
+    console.error('\nThe browser window is yours. It is a local Chromium, not the dockerized browser of CI.');
 
     if (acceptanceMode !== false) {
         console.error('Animations are frozen. Add --real-motion to watch them.');
@@ -167,11 +153,7 @@ const runStep = async (page, step, storyId, index) => {
     }
 
     if (kind === 'click-text') {
-        const handle = await findByText(page, value);
-        if (!handle) {
-            throw new Error(`No element with the text "${value}"`);
-        }
-        await handle.click();
+        await page.locator(`text=${value} >> visible=true`).first().click();
         return {step: `click-text ${value}`, done: true};
     }
 
@@ -203,15 +185,16 @@ const runStep = async (page, step, storyId, index) => {
     }
 
     if (kind === 'a11y') {
-        return {step: 'a11y', result: await page.accessibility.snapshot()};
+        const snapshot = await page
+            .locator(value ?? 'body')
+            .first()
+            .ariaSnapshot();
+        return {step: `a11y ${value ?? 'page'}`, result: snapshot};
     }
 
     if (kind === 'shot') {
         const file = shotPath(storyId, index);
-        const target = value ? await page.$(value) : page;
-        if (!target) {
-            throw new Error(`No element matches "${value}"`);
-        }
+        const target = value ? page.locator(value).first() : page;
         await target.screenshot({path: file});
         return {step: `shot ${value ?? 'page'}`, result: file};
     }
@@ -232,6 +215,7 @@ const main = async () => {
     const session = await openStory(storyId, {
         device: options.device,
         skin: options.skin,
+        density: options.density,
         args: storyArgs,
         darkMode: options.darkMode,
         acceptanceMode: options.acceptanceMode,
@@ -258,7 +242,7 @@ const main = async () => {
         process.once('SIGINT', () => closeAndExit(130));
         process.once('SIGTERM', () => closeAndExit(143));
 
-        await showUi(session, options);
+        await showUi(options);
     }
 
     await session.close();
