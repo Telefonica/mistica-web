@@ -300,6 +300,7 @@ export const BaseTooltip = ({
     const activatedTriggerRef = React.useRef<HTMLElement | null>(null);
     const focusAtActivationRef = React.useRef<Element | null>(null);
     const restoreFocusOnCloseRef = React.useRef(false);
+    const didHandlePopoverOpenRef = React.useRef(false);
 
     useIsomorphicLayoutEffect(() => {
         if (!isPopover || !tooltip) {
@@ -308,20 +309,23 @@ export const BaseTooltip = ({
 
         if (isTooltipOpen) {
             tooltip.removeAttribute('inert');
-            if (tooltipComputedStyles && focusAtActivationRef.current) {
+            if (tooltipComputedStyles && !didHandlePopoverOpenRef.current) {
+                didHandlePopoverOpenRef.current = true;
                 const focusAtActivation = focusAtActivationRef.current;
                 focusAtActivationRef.current = null;
 
-                if (
+                const activeElement = document.activeElement;
+                const targetHasFocus = targetContainerRef.current?.contains(activeElement);
+                const activationRetainedFocus =
                     activatedTriggerRef.current &&
-                    (document.activeElement === focusAtActivation ||
-                        document.activeElement === activatedTriggerRef.current ||
-                        document.activeElement === document.body)
-                ) {
+                    (activeElement === focusAtActivation || activeElement === document.body);
+
+                if (targetHasFocus || activationRetainedFocus) {
                     const title = popover?.labelledBy ? document.getElementById(popover.labelledBy) : null;
                     (title ?? tooltip).focus({preventScroll: true});
                 }
             }
+
             return;
         }
 
@@ -336,6 +340,7 @@ export const BaseTooltip = ({
         }
 
         tooltip.setAttribute('inert', '');
+        didHandlePopoverOpenRef.current = false;
         activatedTriggerRef.current = null;
         focusAtActivationRef.current = null;
         restoreFocusOnCloseRef.current = false;
@@ -796,7 +801,11 @@ export const BaseTooltip = ({
                                     data-focus-lock={isPopover && isTooltipOpen ? focusTrapGroup : undefined}
                                     role={isPopover ? 'dialog' : undefined}
                                     aria-labelledby={popover?.labelledBy}
-                                    aria-label={popover?.label}
+                                    aria-label={
+                                        popover && !popover.labelledBy
+                                            ? popover.label || t(tokens.popoverLabel)
+                                            : undefined
+                                    }
                                     aria-hidden={isPopover && !isTooltipOpen ? true : undefined}
                                     tabIndex={isPopover ? -1 : undefined}
                                     onKeyDown={isPopover ? handlePopoverEscape : undefined}

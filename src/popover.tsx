@@ -56,6 +56,7 @@ const Popover = ({
     ...props
 }: Props): JSX.Element => {
     const titleId = React.useId();
+    const hasTitle = !!title?.trim();
 
     return (
         <BaseTooltip
@@ -91,8 +92,8 @@ const Popover = ({
             centerContent={false}
             open={open}
             popover={{
-                labelledBy: title ? titleId : undefined,
-                label: title ? undefined : ariaLabel || description,
+                labelledBy: hasTitle ? titleId : undefined,
+                label: hasTitle ? undefined : ariaLabel?.trim() || description?.trim(),
             }}
             delay={false}
             onClose={onClose}

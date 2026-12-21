@@ -307,6 +307,49 @@ describe('focus management', () => {
         expect(trigger).toHaveFocus();
     });
 
+    test('a popover with only slot content has an accessible name', async () => {
+        const user = userEvent.setup();
+
+        render(
+            <ThemeContextProvider theme={makeTheme()}>
+                <Popover
+                    target={<button type="button">Show hours</button>}
+                    slot={<p>Open Monday to Friday</p>}
+                />
+            </ThemeContextProvider>
+        );
+
+        await user.click(screen.getByRole('button', {name: 'Show hours'}));
+
+        expect(await screen.findByRole('dialog', {name: 'Información adicional'})).toBeInTheDocument();
+    });
+
+    test.each([
+        {initialFocus: 'Show contact', expectedRole: 'heading', expectedName: 'Amanda Harvey'},
+        {initialFocus: 'Next element', expectedRole: 'button', expectedName: 'Next element'},
+    ] as const)(
+        'opening a controlled popover externally moves focus from $initialFocus to $expectedName',
+        async ({initialFocus, expectedRole, expectedName}) => {
+            const renderExample = (open: boolean) => (
+                <ThemeContextProvider theme={makeTheme()}>
+                    <Popover
+                        open={open}
+                        title="Amanda Harvey"
+                        target={<button type="button">Show contact</button>}
+                    />
+                    <button type="button">Next element</button>
+                </ThemeContextProvider>
+            );
+            const {rerender} = render(renderExample(false));
+            screen.getByRole('button', {name: initialFocus}).focus();
+
+            rerender(renderExample(true));
+
+            await screen.findByRole('dialog', {name: 'Amanda Harvey'});
+            expect(screen.getByRole(expectedRole, {name: expectedName})).toHaveFocus();
+        }
+    );
+
     test('a native trigger controls a popover named by aria-label', async () => {
         const user = userEvent.setup();
 
