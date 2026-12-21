@@ -73,6 +73,7 @@ export type Colors = {
     buttonDangerBackground: string;
     buttonDangerBackgroundPressed: string;
     buttonDangerBackgroundHover: string;
+    buttonDangerBackgroundMedia: string;
     buttonLinkDangerBackgroundInverse: string;
     buttonLinkDangerBackgroundNegative: string;
     buttonLinkDangerBackgroundBrand: string;
@@ -149,6 +150,7 @@ export type Colors = {
     textButtonSecondaryNegativePressed: string;
     textButtonSecondaryBrandPressed: string;
     textButtonSecondaryMediaPressed: string;
+    textButtonDangerMedia: string;
     textLink: string;
     textLinkInverse: string;
     textLinkNegative: string;
