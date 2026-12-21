@@ -897,9 +897,9 @@ const tableSnippets: Array<Snippet> = [
                                     {
                                         title: 'Calories',
                                         sortable: true,
-                                        filter: {'aria-label': 'Filter calories', active: !!getState('calories')},
+                                        filter: {active: !!getState('calories')},
                                     },
-                                    {title: 'Rarity', filter: {'aria-label': 'Filter rarity', active: !!getState('rarity')}},
+                                    {title: 'Rarity', filter: {active: !!getState('rarity')}},
                                 ]}
                                 columnTextAlign={['left', 'right', 'left']}
                                 sort={getState('sort', null)}

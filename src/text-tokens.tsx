@@ -97,6 +97,7 @@ export type Dictionary = {
     tableRemoveSortActionHint: string;
     tableSortedAnnouncement: string;
     tableUnsortedAnnouncement: string;
+    tableFilter: string;
     tableFilterActive: string;
     ratingVeryBadLabel: string;
     ratingBadLabel: string;
@@ -781,6 +782,17 @@ export const tableUnsortedAnnouncement: TextToken = {
     en: 'Table not sorted',
     de: 'Tabelle nicht sortiert',
     pt: 'Tabela sem ordenação',
+};
+
+/**
+ * Short on purpose (gist comment 6541306): iOS VoiceOver reads the name of every control of a header cell
+ * before each cell of the column, so a column name in it would be read twice
+ */
+export const tableFilter: TextToken = {
+    es: 'Filtro',
+    en: 'Filter',
+    de: 'Filter',
+    pt: 'Filtro',
 };
 
 export const tableFilterActive: TextToken = {

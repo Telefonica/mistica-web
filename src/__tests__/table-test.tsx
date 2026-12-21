@@ -639,18 +639,13 @@ type FilterableTableProps = {
 
 const FilterableTable = ({
     renderFilter,
-    caloriesHeading = {title: 'Calories', sortable: true, filter: {'aria-label': 'Filter calories'}},
+    caloriesHeading = {title: 'Calories', sortable: true, filter: {}},
     onSortChange = () => {},
     headerControlsDisabled,
 }: FilterableTableProps) => (
     <ThemeContextProvider theme={makeTheme()}>
         <Table
-            heading={[
-                'Type of food',
-                caloriesHeading,
-                {title: 'Rarity', filter: {'aria-label': 'Filter rarity', active: true}},
-                'Price',
-            ]}
+            heading={['Type of food', caloriesHeading, {title: 'Rarity', filter: {active: true}}, 'Price']}
             content={[{id: 'pizza', cells: ['Slice of pizza', '450', 'Common', '5,00€']}]}
             sort={null}
             onSortChange={onSortChange}
@@ -659,6 +654,13 @@ const FilterableTable = ({
         />
     </ThemeContextProvider>
 );
+
+// Every trigger has the same short name, so only its column header tells them apart
+const queryFilterTrigger = (columnName: string) =>
+    within(screen.getByRole('columnheader', {name: columnName})).queryByRole('button', {name: 'Filtro'});
+
+const getFilterTrigger = (columnName: string) =>
+    within(screen.getByRole('columnheader', {name: columnName})).getByRole('button', {name: 'Filtro'});
 
 test('renderFilter is called for every column with filter, and a null result renders no trigger', () => {
     const renderedColumns: Array<number | undefined> = [];
@@ -672,37 +674,45 @@ test('renderFilter is called for every column with filter, and a null result ren
     );
 
     expect(new Set(renderedColumns)).toEqual(new Set([1, 2]));
-    expect(screen.getByRole('button', {name: 'Filter calories'})).toBeInTheDocument();
-    expect(screen.queryByRole('button', {name: 'Filter rarity'})).not.toBeInTheDocument();
+    expect(getFilterTrigger('Calories')).toBeInTheDocument();
+    expect(queryFilterTrigger('Rarity')).not.toBeInTheDocument();
 });
 
 test('Without renderFilter, a column with filter renders no trigger', () => {
     // @ts-expect-error a filter needs renderFilter, but a JavaScript consumer can still send one
-    const table = <Table heading={[{title: 'Calories', filter: {'aria-label': 'Filter calories'}}]} />;
+    const table = <Table heading={[{title: 'Calories', filter: {}}]} />;
     render(<ThemeContextProvider theme={makeTheme()}>{table}</ThemeContextProvider>);
 
-    expect(screen.queryByRole('button', {name: 'Filter calories'})).not.toBeInTheDocument();
+    expect(queryFilterTrigger('Calories')).not.toBeInTheDocument();
 });
 
-test('The filter trigger is not part of the column name', () => {
+test('The filter trigger is not part of the column name, and its own name is short', () => {
     render(<FilterableTable renderFilter={({renderTrigger}) => renderTrigger({onPress: () => {}})} />);
 
-    const caloriesHeader = screen.getByRole('columnheader', {name: 'Calories'});
-    const rarityHeader = screen.getByRole('columnheader', {name: 'Rarity'});
+    expect(getFilterTrigger('Calories')).toBeInTheDocument();
+    expect(getFilterTrigger('Rarity')).toBeInTheDocument();
+});
 
-    expect(within(caloriesHeader).getByRole('button', {name: 'Filter calories'})).toBeInTheDocument();
-    expect(within(rarityHeader).getByRole('button', {name: 'Filter rarity'})).toBeInTheDocument();
+test('The theme texts can rename the filter trigger', () => {
+    render(
+        <ThemeContextProvider theme={makeTheme({texts: {tableFilter: 'Filtrar'}})}>
+            <Table
+                heading={[{title: 'Calories', filter: {}}]}
+                renderFilter={({renderTrigger}) => renderTrigger({onPress: () => {}})}
+            />
+        </ThemeContextProvider>
+    );
+
+    expect(screen.getByRole('button', {name: 'Filtrar'})).toBeInTheDocument();
 });
 
 test('An active filter trigger is described as applied, an inactive one has no description', () => {
     render(<FilterableTable renderFilter={({renderTrigger}) => renderTrigger({onPress: () => {}})} />);
 
-    expect(screen.getByRole('button', {name: 'Filter rarity'})).toHaveAccessibleDescription(
-        'Filtro aplicado'
-    );
+    expect(getFilterTrigger('Rarity')).toHaveAccessibleDescription('Filtro aplicado');
     // A display rule of the trigger container must not show the hidden description
     expect(getComputedStyle(screen.getByText('Filtro aplicado')).display).toBe('none');
-    expect(screen.getByRole('button', {name: 'Filter calories'})).not.toHaveAttribute('aria-describedby');
+    expect(getFilterTrigger('Calories')).not.toHaveAttribute('aria-describedby');
 });
 
 test('A press on the filter trigger focuses it, gives it to onPress, and does not sort', () => {
@@ -721,7 +731,7 @@ test('A press on the filter trigger focuses it, gives it to onPress, and does no
         />
     );
 
-    const trigger = screen.getByRole('button', {name: 'Filter calories'});
+    const trigger = getFilterTrigger('Calories');
     // fireEvent and not userEvent: userEvent focuses the button itself, like Chrome, but Safari does not
     fireEvent.click(trigger);
 
@@ -746,7 +756,7 @@ test('A dialog trigger gets aria-haspopup and aria-expanded', () => {
     );
 
     const {rerender} = render(renderTable(false));
-    const trigger = screen.getByRole('button', {name: 'Filter calories'});
+    const trigger = getFilterTrigger('Calories');
     expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
 
@@ -757,7 +767,7 @@ test('A dialog trigger gets aria-haspopup and aria-expanded', () => {
 test('A trigger with no popup gets no aria-haspopup and no aria-expanded', () => {
     render(<FilterableTable renderFilter={({renderTrigger}) => renderTrigger({onPress: () => {}})} />);
 
-    const trigger = screen.getByRole('button', {name: 'Filter calories'});
+    const trigger = getFilterTrigger('Calories');
     expect(trigger).not.toHaveAttribute('aria-haspopup');
     expect(trigger).not.toHaveAttribute('aria-expanded');
 });
@@ -784,8 +794,8 @@ test('headerControlsDisabled keeps the filter trigger focusable, and a press or 
         />
     );
 
-    const menuTrigger = screen.getByRole('button', {name: 'Filter calories'});
-    const rarityTrigger = screen.getByRole('button', {name: 'Filter rarity'});
+    const menuTrigger = getFilterTrigger('Calories');
+    const rarityTrigger = getFilterTrigger('Rarity');
     expect(menuTrigger).toHaveAttribute('aria-disabled', 'true');
     expect(rarityTrigger).toHaveAttribute('aria-disabled', 'true');
 
@@ -818,7 +828,7 @@ test('A Menu takes renderTrigger as its target: it opens, closes with Escape and
         />
     );
 
-    const trigger = screen.getByRole('button', {name: 'Filter calories'});
+    const trigger = getFilterTrigger('Calories');
     expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
 

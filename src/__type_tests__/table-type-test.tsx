@@ -80,7 +80,7 @@ const plainHeadings: Array<TableNonSortableHeading & TableNonFilterableHeading> 
 ];
 <Table heading={plainHeadings} />;
 
-const filter = {'aria-label': 'Filter calories', active: true};
+const filter = {active: true};
 
 <Table
     heading={['Name', {title: 'Calories', filter}]}

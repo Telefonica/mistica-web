@@ -92,7 +92,7 @@ export const TableFilterTrigger = React.forwardRef<TouchableElement, TableFilter
                     bleedY
                     type="neutral"
                     backgroundType="transparent"
-                    aria-label={filter['aria-label']}
+                    aria-label={texts.tableFilter || t(tokens.tableFilter)}
                     aria-describedby={filter.active ? activeDescriptionId : undefined}
                     aria-disabled={disabled}
                     aria-haspopup={ariaHasPopup}

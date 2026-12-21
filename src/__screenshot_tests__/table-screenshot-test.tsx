@@ -1,5 +1,5 @@
 import {test, expectScreenshot} from '../test-utils/playwright';
-import {openStoryPage, screen} from '../test-utils';
+import {openStoryPage, screen, within} from '../test-utils';
 
 const cases = [
     [
@@ -401,10 +401,16 @@ test('Table desktop filterable, regular triggers', async () => {
     await expectScreenshot(page, {fullPage: false});
 });
 
+// Every trigger is named "Filtro" or "Filter", by the locale of the skin: only the column tells them apart
+const findCaloriesFilterTrigger = async () =>
+    within(await screen.findByRole('columnheader', {name: 'Calories'})).findByRole('button', {
+        name: /^filt(ro|er)$/i,
+    });
+
 test('Table desktop sortable and filterable, active filter', async () => {
     const page = await openSortableTable({filterable: true});
 
-    await (await screen.findByRole('button', {name: 'Filter calories'})).click();
+    await (await findCaloriesFilterTrigger()).click();
     await (await screen.findByRole('menuitemcheckbox', {name: 'Up to 300 kcal'})).click();
     await page.mouse.move(0, 0);
 
@@ -414,7 +420,7 @@ test('Table desktop sortable and filterable, active filter', async () => {
 test('Table desktop sortable and filterable, Menu open', async () => {
     const page = await openSortableTable({filterable: true});
 
-    await (await screen.findByRole('button', {name: 'Filter calories'})).click();
+    await (await findCaloriesFilterTrigger()).click();
     await screen.findByRole('menuitemcheckbox', {name: 'All'});
 
     await expectScreenshot(page, {fullPage: false});
@@ -424,7 +430,7 @@ test('Table desktop sortable with tooltip and filterable, hover on the filter tr
     const page = await openSortableTable({filterable: true, sortTooltip: true});
 
     // Neither the sort hover background nor the sort tooltip shows on the filter trigger
-    await (await screen.findByRole('button', {name: 'Filter calories'})).hover();
+    await (await findCaloriesFilterTrigger()).hover();
 
     await expectScreenshot(page, {fullPage: false});
 });

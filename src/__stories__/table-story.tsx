@@ -163,11 +163,9 @@ export const Default: StoryComponent<Args> = ({
     const [isRarityDrawerOpen, setIsRarityDrawerOpen] = React.useState(false);
     const hasActiveFilter = !!caloriesFilter || !!rarityFilter;
 
-    const caloriesFilterHeading = filterable
-        ? {filter: {'aria-label': 'Filter calories', active: !!caloriesFilter}}
-        : {};
+    const caloriesFilterHeading = filterable ? {filter: {active: !!caloriesFilter}} : {};
     const rarityHeading: TableNonSortableHeading = filterable
-        ? {title: 'Rarity', filter: {'aria-label': 'Filter rarity', active: !!rarityFilter}}
+        ? {title: 'Rarity', filter: {active: !!rarityFilter}}
         : 'Rarity';
 
     // A Menu for Calories and a Drawer for Rarity: each filter chooses its own container

@@ -50,9 +50,8 @@ type TableHeadingSorting = ExclusifyUnion<
       } & TableSortableHeadingSettings)
 >;
 
+/** The Table names every filter trigger "Filter" (the `tableFilter` text of the theme), without the column name */
 export type TableHeadingFilter = {
-    /** Accessible name of the filter trigger of this column, for example "Filter status" */
-    'aria-label': string;
     /**
      * The column has a filter applied: the trigger shows the filled icon, and screen readers hear "Filter applied"
      * (the `tableFilterActive` text of the theme) as its description
