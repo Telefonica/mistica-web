@@ -1008,6 +1008,47 @@ const tooltipSnippets = [
 const popoverSnippets = [
     {
         group: 'Popover',
+        name: 'Popover keyboard interaction',
+        code: `
+        <Box padding={16}>
+          <Inline space={16} alignItems="center">
+            <Popover
+              position="bottom"
+              target={
+                <IconButton
+                  aria-label="Contact details of Amanda Harvey"
+                  Icon={IconLightningRegular}
+                  backgroundType="solid"
+                  onPress={() => setState("contactOpen", !getState("contactOpen"))}
+                />
+              }
+              open={getState("contactOpen") ?? false}
+              onClose={() => setState("contactOpen", false)}
+              closeButtonLabel="Close contact details"
+              asset={
+                <span aria-hidden="true">
+                  <Avatar size={40} initials="AH" />
+                </span>
+              }
+              title="Amanda Harvey"
+              description="Product designer"
+              slot={
+                <Box paddingTop={16}>
+                  <Stack space={8}>
+                    <Text2>Tuenti S.L</Text2>
+                    <Text2>+34 655 444 333</Text2>
+                    <Text2>amanda@example.com</Text2>
+                  </Stack>
+                </Box>
+              }
+            />
+            <ButtonPrimary onPress={() => {}}>Next element</ButtonPrimary>
+          </Inline>
+        </Box>
+        `,
+    },
+    {
+        group: 'Popover',
         name: 'Popover informative',
         code: `
         <Popover

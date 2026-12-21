@@ -2,6 +2,7 @@
 import * as React from 'react';
 import {useBoundingRect, useIsomorphicLayoutEffect, useTheme, useWindowSize} from './hooks';
 import {Portal} from './portal';
+import {FocusTrapGroupContext} from './focus-trap';
 import {Transition} from 'react-transition-group';
 import * as styles from './tooltip.css';
 import Stack from './stack';
@@ -18,9 +19,10 @@ import {isRunningAcceptanceTest} from './utils/platform';
 import {IconButton} from './icon-button';
 import IconCloseRegular from '@telefonica/mistica-icons/icon-close-regular';
 import * as tokens from './text-tokens';
-import {TooltipTargetContext, mergeDescriptionIds} from './tooltip-target-context';
+import {PopoverTriggerContext, TooltipTargetContext, mergeDescriptionIds} from './tooltip-target-context';
 
 import type {NonDeprecatedVariant} from './theme-variant-context';
+import type {PopoverTriggerProps} from './tooltip-target-context';
 import type {BoundingRect} from './hooks';
 import type {DataAttributes, TrackingEvent} from './utils/types';
 
@@ -63,13 +65,9 @@ const getTooltipEnterTransform = (position?: Position) => {
 };
 
 const getElementDimensionsWithoutPadding = (element: HTMLElement) => {
-    const horizontalPadding =
-        parseFloat(getComputedStyle(element, null).paddingLeft) +
-        parseFloat(getComputedStyle(element, null).paddingRight);
-
-    const verticalPadding =
-        parseFloat(getComputedStyle(element, null).paddingTop) +
-        parseFloat(getComputedStyle(element, null).paddingBottom);
+    const {paddingLeft, paddingRight, paddingTop, paddingBottom} = getComputedStyle(element);
+    const horizontalPadding = (parseFloat(paddingLeft) || 0) + (parseFloat(paddingRight) || 0);
+    const verticalPadding = (parseFloat(paddingTop) || 0) + (parseFloat(paddingBottom) || 0);
 
     // Chromium can return different offsetWidth/offsetHeight values at different subpixel positions.
     // Use position-independent dimensions to avoid a measurement/positioning feedback loop.
@@ -120,9 +118,9 @@ export type TooltipTargetProps = Pick<React.AriaAttributes, 'aria-describedby'>;
 
 type TooltipTarget = React.ReactNode | ((props: TooltipTargetProps) => React.ReactNode);
 
-const addAriaDescribedByToFocusableChildren = (
+const addAriaPropsToFocusableChildren = (
     target: React.ReactNode,
-    tooltipId: string
+    ariaProps: TooltipTargetProps | PopoverTriggerProps
 ): React.ReactNode => {
     return React.Children.map(target, (child) => {
         if (
@@ -148,10 +146,17 @@ const addAriaDescribedByToFocusableChildren = (
 
         return React.cloneElement(child, {
             ...(isFocusable && {
-                'aria-describedby': mergeDescriptionIds(child.props['aria-describedby'], tooltipId),
+                ...('aria-expanded' in ariaProps
+                    ? ariaProps
+                    : {
+                          'aria-describedby': mergeDescriptionIds(
+                              child.props['aria-describedby'],
+                              ariaProps['aria-describedby']
+                          ),
+                      }),
             }),
             ...(child.props.children !== undefined && {
-                children: addAriaDescribedByToFocusableChildren(child.props.children, tooltipId),
+                children: addAriaPropsToFocusableChildren(child.props.children, ariaProps),
             }),
         });
     });
@@ -160,17 +165,17 @@ const addAriaDescribedByToFocusableChildren = (
 const renderTarget = (
     target: TooltipTarget,
     tooltipId: string | undefined,
-    hasPointerInteractionOnly: boolean
+    popoverTriggerProps: PopoverTriggerProps | undefined
 ): React.ReactNode => {
     if (typeof target === 'function') {
         return target({'aria-describedby': tooltipId});
     }
 
-    if (hasPointerInteractionOnly || !tooltipId) {
-        return target;
+    if (popoverTriggerProps) {
+        return addAriaPropsToFocusableChildren(target, popoverTriggerProps);
     }
 
-    return addAriaDescribedByToFocusableChildren(target, tooltipId);
+    return tooltipId ? addAriaPropsToFocusableChildren(target, {'aria-describedby': tooltipId}) : target;
 };
 
 type Props = {
@@ -205,7 +210,10 @@ type BaseTooltipProps = {
     dataAttributes?: DataAttributes;
     centerContent?: boolean;
     open?: boolean;
-    hasPointerInteractionOnly?: boolean;
+    popover?: {
+        labelledBy?: string;
+        label?: string;
+    };
     onClose?: () => void;
     closeButtonLabel?: string;
     trackingEvent?: TrackingEvent | ReadonlyArray<TrackingEvent>;
@@ -237,12 +245,14 @@ export const BaseTooltip = ({
     open,
     onClose,
     closeButtonLabel,
-    hasPointerInteractionOnly = false,
+    popover,
     disableAccessibleDescription = false,
     trackingEvent,
     trackEvent,
 }: BaseTooltipProps): JSX.Element => {
     const {texts, t, borderRadii} = useTheme();
+    const isPopover = !!popover;
+    const focusTrapGroup = React.useContext(FocusTrapGroupContext);
     const arrowOffsetFromBorder = parseFloat(borderRadii.popup);
     const minSize = Math.max(
         styles.CONTENT_MIN_WIDTH,
@@ -287,6 +297,50 @@ export const BaseTooltip = ({
     const isTooltipOpen = hasControlledValue ? open : tooltipId === openTooltipId;
     const themeVariant = useThemeVariant();
 
+    const activatedTriggerRef = React.useRef<HTMLElement | null>(null);
+    const focusAtActivationRef = React.useRef<Element | null>(null);
+    const restoreFocusOnCloseRef = React.useRef(false);
+
+    useIsomorphicLayoutEffect(() => {
+        if (!isPopover || !tooltip) {
+            return;
+        }
+
+        if (isTooltipOpen) {
+            tooltip.removeAttribute('inert');
+            if (tooltipComputedStyles && focusAtActivationRef.current) {
+                const focusAtActivation = focusAtActivationRef.current;
+                focusAtActivationRef.current = null;
+
+                if (
+                    activatedTriggerRef.current &&
+                    (document.activeElement === focusAtActivation ||
+                        document.activeElement === activatedTriggerRef.current ||
+                        document.activeElement === document.body)
+                ) {
+                    const title = popover?.labelledBy ? document.getElementById(popover.labelledBy) : null;
+                    (title ?? tooltip).focus({preventScroll: true});
+                }
+            }
+            return;
+        }
+
+        if (
+            tooltip.contains(document.activeElement) ||
+            (restoreFocusOnCloseRef.current && document.activeElement === document.body)
+        ) {
+            const trigger =
+                activatedTriggerRef.current ??
+                targetContainerRef.current?.querySelector<HTMLElement>('[aria-haspopup="dialog"]');
+            trigger?.focus({preventScroll: true});
+        }
+
+        tooltip.setAttribute('inert', '');
+        activatedTriggerRef.current = null;
+        focusAtActivationRef.current = null;
+        restoreFocusOnCloseRef.current = false;
+    }, [isPopover, isTooltipOpen, popover?.labelledBy, tooltip, tooltipComputedStyles]);
+
     const targetRect = useBoundingRect(targetRef, isTooltipOpen);
     const tooltipRect = useBoundingRect(tooltipRef, isTooltipOpen, true);
     const contentRect = useBoundingRect(contentRef, isTooltipOpen, true);
@@ -320,7 +374,7 @@ export const BaseTooltip = ({
         (event: Pick<FocusEvent, 'relatedTarget'>) => {
             const nextTarget = event.relatedTarget instanceof Node ? event.relatedTarget : null;
             if (
-                hasPointerInteractionOnly ||
+                isPopover ||
                 targetRef.current?.contains(nextTarget) ||
                 tooltipRef.current?.contains(nextTarget)
             ) {
@@ -333,11 +387,11 @@ export const BaseTooltip = ({
                 setIsFocused(false);
             }
         },
-        [hasPointerInteractionOnly, isTouchable, resetTooltipInteractions, targetRef]
+        [isPopover, isTouchable, resetTooltipInteractions, targetRef]
     );
 
     React.useEffect(() => {
-        if (!isTouchable || hasPointerInteractionOnly) {
+        if (!isTouchable || isPopover) {
             return;
         }
 
@@ -352,17 +406,17 @@ export const BaseTooltip = ({
 
         document.addEventListener('blur', handleNativeBlur, true);
         return () => document.removeEventListener('blur', handleNativeBlur, true);
-    }, [isTouchable, hasPointerInteractionOnly, handleBlur, targetRef]);
+    }, [isTouchable, isPopover, handleBlur, targetRef]);
 
     React.useEffect(() => {
         if (!isTooltipOpen) {
             // The target may still be hovered or focused when another tooltip takes priority.
             setIsMouseOverTooltip(false);
-            if (isTouchable || hasPointerInteractionOnly) {
+            if (isTouchable || isPopover) {
                 setIsMouseOverTarget(false);
             }
         }
-    }, [isTooltipOpen, isTouchable, hasPointerInteractionOnly]);
+    }, [isTooltipOpen, isTouchable, isPopover]);
 
     React.useEffect(() => {
         if (!tooltip || !isTooltipOpen) {
@@ -538,7 +592,7 @@ export const BaseTooltip = ({
 
             switch (e.key) {
                 case ESC:
-                    if (!hasPointerInteractionOnly) {
+                    if (!isPopover) {
                         resetTooltipInteractions();
                     }
                     break;
@@ -554,7 +608,7 @@ export const BaseTooltip = ({
 
         const handleOnClick = (e: MouseEvent) => {
             if (
-                !hasPointerInteractionOnly &&
+                !isPopover &&
                 isTouchable &&
                 e.target instanceof Node &&
                 !targetRef.current?.contains(e.target) &&
@@ -574,7 +628,7 @@ export const BaseTooltip = ({
             document.removeEventListener('keyup', handleKeyUp, false);
             document.removeEventListener('click', handleOnClick, true);
         };
-    }, [isTouchable, resetTooltipInteractions, hasPointerInteractionOnly, targetRef]);
+    }, [isTouchable, resetTooltipInteractions, isPopover, targetRef]);
 
     const isHovered = isMouseOverTarget || isMouseOverTooltip;
 
@@ -603,8 +657,33 @@ export const BaseTooltip = ({
     // by default, center content only if tooltip has minimum possible width
     const hasCenteredContent = centerContent !== undefined ? centerContent : tooltipRect?.width === minSize;
 
-    const targetDescriptionId = disableAccessibleDescription ? undefined : tooltipId;
-    const renderedTarget = renderTarget(target, targetDescriptionId, hasPointerInteractionOnly);
+    const targetDescriptionId = isPopover || disableAccessibleDescription ? undefined : tooltipId;
+    const popoverTriggerProps = React.useMemo<PopoverTriggerProps | undefined>(
+        () =>
+            isPopover
+                ? {
+                      'aria-expanded': isTooltipOpen,
+                      'aria-haspopup': 'dialog',
+                      'aria-controls': isTooltipOpen ? tooltipId : undefined,
+                  }
+                : undefined,
+        [isPopover, isTooltipOpen, tooltipId]
+    );
+    const renderedTarget = renderTarget(target, targetDescriptionId, popoverTriggerProps);
+
+    const closePopover = () => {
+        restoreFocusOnCloseRef.current = true;
+        setIsMouseOverTarget(false);
+        onClose?.();
+    };
+
+    const handlePopoverEscape = (event: React.KeyboardEvent) => {
+        if (event.key === ESC && !event.defaultPrevented && isTooltipOpen) {
+            event.preventDefault();
+            event.stopPropagation();
+            closePopover();
+        }
+    };
 
     return (
         <>
@@ -613,24 +692,30 @@ export const BaseTooltip = ({
                 data-tooltip-target={tooltipId}
                 ref={targetContainerRef}
                 onMouseOver={() => {
-                    if (!isTouchable && !hasPointerInteractionOnly) {
+                    if (!isTouchable && !isPopover) {
                         setIsMouseOverTarget(true);
                     }
                 }}
                 onMouseLeave={() => {
-                    if (!isTouchable && !hasPointerInteractionOnly) {
+                    if (!isTouchable && !isPopover) {
                         setIsMouseOverTarget(false);
                     }
                 }}
-                onClickCapture={() => {
-                    if (isTouchable || hasPointerInteractionOnly) {
-                        // if hasPointerInteractionOnly is true, pressing on the target should switch the state of the tooltip
-                        setIsMouseOverTarget(hasPointerInteractionOnly ? !isMouseOverTarget : true);
+                onKeyDown={isPopover ? handlePopoverEscape : undefined}
+                onClickCapture={(event) => {
+                    if (isPopover && !isTooltipOpen && event.target instanceof Element) {
+                        activatedTriggerRef.current =
+                            event.target.closest<HTMLElement>('[aria-haspopup="dialog"]');
+                        focusAtActivationRef.current = document.activeElement;
+                    }
+
+                    if (isTouchable || isPopover) {
+                        setIsMouseOverTarget(isPopover ? !isMouseOverTarget : true);
                     }
                 }}
                 onFocus={(e) => {
                     if (
-                        !hasPointerInteractionOnly &&
+                        !isPopover &&
                         (isTouchable || !isPointerInteractionRef.current) &&
                         (isFocusVisible(e.target) ?? isTabKeyDownRef.current)
                     ) {
@@ -638,17 +723,17 @@ export const BaseTooltip = ({
                     }
                 }}
                 onBlur={handleBlur}
-                // todo https://github.com/Telefonica/mistica-web/issues/1889 make the popover accessible
-                aria-describedby={hasPointerInteractionOnly ? tooltipId : undefined}
             >
                 <TooltipTargetContext.Provider
-                    value={
-                        hasPointerInteractionOnly || typeof target === 'function'
-                            ? undefined
-                            : targetDescriptionId
-                    }
+                    value={isPopover || typeof target === 'function' ? undefined : targetDescriptionId}
                 >
-                    {renderedTarget}
+                    {popoverTriggerProps ? (
+                        <PopoverTriggerContext.Provider value={popoverTriggerProps}>
+                            {renderedTarget}
+                        </PopoverTriggerContext.Provider>
+                    ) : (
+                        renderedTarget
+                    )}
                 </TooltipTargetContext.Provider>
             </div>
 
@@ -668,8 +753,8 @@ export const BaseTooltip = ({
                         setTooltipComputedStyles(undefined);
                         setArrowComputedStyles(undefined);
                     }}
-                    mountOnEnter={hasPointerInteractionOnly}
-                    unmountOnExit={hasPointerInteractionOnly}
+                    mountOnEnter={isPopover}
+                    unmountOnExit={isPopover}
                 >
                     {(transitionStatus) => {
                         return (
@@ -684,20 +769,15 @@ export const BaseTooltip = ({
                                     top: 0,
                                     left: 0,
                                     position: 'fixed',
-                                    visibility:
-                                        hasPointerInteractionOnly && !tooltipComputedStyles
-                                            ? 'hidden'
-                                            : 'visible',
+                                    visibility: isPopover && !tooltipComputedStyles ? 'hidden' : 'visible',
                                     pointerEvents: tooltipComputedStyles ? undefined : 'none',
-                                    opacity:
-                                        !hasPointerInteractionOnly && !tooltipComputedStyles ? 0 : undefined,
+                                    opacity: !isPopover && !tooltipComputedStyles ? 0 : undefined,
                                 }}
                                 {...dataAttributes}
-                                role="tooltip"
-                                id={tooltipId}
+                                role={isPopover ? undefined : 'tooltip'}
+                                id={isPopover ? undefined : tooltipId}
                                 aria-hidden={!targetElement || undefined}
-                                hidden={!hasPointerInteractionOnly && transitionStatus === 'exited'}
-                                tabIndex={hasPointerInteractionOnly ? -1 : undefined}
+                                hidden={!isPopover && transitionStatus === 'exited'}
                             >
                                 <div
                                     className={classNames(styles.container)}
@@ -712,18 +792,22 @@ export const BaseTooltip = ({
                                                 : `opacity .1s linear`,
                                     }}
                                     ref={combineRefs(setTooltip, tooltipRef)}
+                                    id={isPopover ? tooltipId : undefined}
+                                    data-focus-lock={isPopover && isTooltipOpen ? focusTrapGroup : undefined}
+                                    role={isPopover ? 'dialog' : undefined}
+                                    aria-labelledby={popover?.labelledBy}
+                                    aria-label={popover?.label}
+                                    aria-hidden={isPopover && !isTooltipOpen ? true : undefined}
+                                    tabIndex={isPopover ? -1 : undefined}
+                                    onKeyDown={isPopover ? handlePopoverEscape : undefined}
                                     onBlur={handleBlur}
                                     onMouseEnter={() => {
-                                        if (
-                                            !isTouchable &&
-                                            transitionStatus === 'entered' &&
-                                            !hasPointerInteractionOnly
-                                        ) {
+                                        if (!isTouchable && transitionStatus === 'entered' && !isPopover) {
                                             setIsMouseOverTooltip(true);
                                         }
                                     }}
                                     onMouseLeave={() => {
-                                        if (!isTouchable && !hasPointerInteractionOnly) {
+                                        if (!isTouchable && !isPopover) {
                                             setIsMouseOverTooltip(false);
                                         }
                                     }}
@@ -753,10 +837,7 @@ export const BaseTooltip = ({
                                                 {onClose && (
                                                     <div className={styles.closeButtonIcon}>
                                                         <IconButton
-                                                            onPress={() => {
-                                                                setIsMouseOverTarget(false);
-                                                                onClose();
-                                                            }}
+                                                            onPress={closePopover}
                                                             trackingEvent={trackingEvent}
                                                             trackEvent={trackEvent}
                                                             aria-label={

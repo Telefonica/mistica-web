@@ -18,6 +18,7 @@ type PopoverArgs = {
     alignment: 'default' | 'start' | 'middle' | 'end';
     title: string;
     description: string;
+    'aria-label': string;
     slot: boolean;
     targetHorizontalPosition: 'left' | 'center' | 'right';
     targetVerticalPosition: 'top' | 'center' | 'bottom';
@@ -31,6 +32,7 @@ export const Default: StoryComponent<PopoverArgs> = ({
     alignment,
     title,
     description,
+    'aria-label': ariaLabel,
     slot,
     targetHorizontalPosition,
     targetVerticalPosition,
@@ -111,6 +113,7 @@ export const Default: StoryComponent<PopoverArgs> = ({
                         </div>
                     }
                     title={title}
+                    aria-label={ariaLabel || undefined}
                     description={description}
                     slot={slot ? <Placeholder /> : undefined}
                 />
@@ -127,12 +130,14 @@ Default.args = {
     alignment: 'default',
     title: 'Title',
     description: 'A description',
+    'aria-label': '',
     slot: false,
     variantOutside: 'default',
     asset: 'icon',
 } as const;
 
 Default.argTypes = {
+    'aria-label': {control: 'text', description: 'Accessible name when the popover has no title.'},
     trackEvent: {options: [undefined, true, false], control: {type: 'select'}},
     targetHorizontalPosition: {
         options: ['left', 'center', 'right'],
