@@ -1,5 +1,6 @@
 import * as React from 'react';
-import {ButtonPrimary, Stack, Title1, Inline, Text3, Grid, IconWarningRegular} from '..';
+import {ButtonPrimary, Stack, Title1, Inline, Text3, Grid} from '..';
+import IconWarningRegular from '@telefonica/mistica-icons/icon-warning-regular';
 
 export default {
     title: 'Private/Inline cases',
@@ -14,7 +15,7 @@ export const Default: StoryComponent = () => {
             <style>{`.border {border: 2px dashed pink}`}</style>
             <Stack space={32}>
                 <Stack space={16}>
-                    <Title1>In this case (space: 16px), the short button shouldn't have ellipsis</Title1>
+                    <Title1>In this case (space: 16px), the short button shouldn't wrap</Title1>
                     <Inline space={16}>
                         <ButtonPrimary fake>{longText}</ButtonPrimary>
                         <ButtonPrimary fake>{shortText}</ButtonPrimary>
@@ -22,7 +23,7 @@ export const Default: StoryComponent = () => {
                 </Stack>
 
                 <Stack space={16}>
-                    <Title1>In this case (space between), the short button shouldn't have ellipsis</Title1>
+                    <Title1>In this case (space between), the short button shouldn't wrap</Title1>
                     <Inline space="between">
                         <ButtonPrimary fake>{longText}</ButtonPrimary>
                         <ButtonPrimary fake style={{marginLeft: 16}}>
@@ -52,7 +53,7 @@ export const Default: StoryComponent = () => {
                 </Stack>
 
                 <Stack space={16}>
-                    <Title1>Ellipsis in first button. Second button should wrap with a vertical gap</Title1>
+                    <Title1>Long text in first button. Second button should wrap with a vertical gap</Title1>
                     <Inline space={16} wrap>
                         <ButtonPrimary fake>{longText} </ButtonPrimary>
                         <ButtonPrimary fake>{shortText}</ButtonPrimary>

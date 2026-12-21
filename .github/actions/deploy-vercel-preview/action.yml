@@ -1,6 +1,6 @@
 name: Deploy Vercel preview
 
-description: Build and deploy a preview to Vercel
+description: Build a preview in GitHub Actions and deploy the prebuilt output to Vercel
 
 inputs:
     github-token:
@@ -31,13 +31,47 @@ outputs:
 runs:
     using: composite
     steps:
-        - name: Prepare build command for preview
-          working-directory: ${{ inputs.working-directory }}
-          run: |
-              sed -i 's/yarn vercel-build/yarn vercel-preview-build/' vercel.json
+        - uses: actions/setup-node@v6
+          with:
+              node-version: 24
+
+        - name: Enable Yarn
+          run: corepack enable
           shell: bash
 
-        - name: Deploy to Vercel
+        - name: Install dependencies
+          working-directory: ${{ inputs.working-directory }}
+          env:
+              PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: 'true'
+          run: yarn install --immutable --immutable-cache
+          shell: bash
+
+        - name: Install Vercel CLI
+          run: npm install --global vercel@latest
+          shell: bash
+
+        - name: Pull Vercel preview environment
+          working-directory: ${{ inputs.working-directory }}
+          env:
+              VERCEL_ORG_ID: ${{ inputs.vercel-org-id }}
+              VERCEL_PROJECT_ID: ${{ inputs.vercel-project-id }}
+          run: vercel pull --yes --environment=preview --token=${{ inputs.vercel-token }}
+          shell: bash
+
+        - name: Prepare preview build command
+          working-directory: ${{ inputs.working-directory }}
+          run: sed -i 's/yarn vercel-build/yarn vercel-preview-build/' vercel.json
+          shell: bash
+
+        - name: Build Vercel artifacts
+          working-directory: ${{ inputs.working-directory }}
+          env:
+              VERCEL_ORG_ID: ${{ inputs.vercel-org-id }}
+              VERCEL_PROJECT_ID: ${{ inputs.vercel-project-id }}
+          run: vercel build --token=${{ inputs.vercel-token }}
+          shell: bash
+
+        - name: Deploy prebuilt output to Vercel
           uses: amondnet/vercel-action@v42.3.0
           id: vercel-deploy
           with:
@@ -46,4 +80,5 @@ runs:
               vercel-org-id: ${{ inputs.vercel-org-id }}
               vercel-project-id: ${{ inputs.vercel-project-id }}
               vercel-project-name: ${{ inputs.vercel-project-name }}
+              vercel-args: '--prebuilt'
               working-directory: ${{ inputs.working-directory }}

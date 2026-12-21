@@ -256,6 +256,21 @@ const accordionSnippets: Array<Snippet> = [
         `,
     },
     {
+        group: 'Boxed',
+        name: 'Boxed (nested, custom border radius)',
+        code: `
+        <Boxed borderRadius={24}>
+          <Box padding={16}>
+            <Boxed borderRadius={8} variant="alternative">
+              <Box padding={16}>
+                <Text2 regular>Nested content</Text2>
+              </Box>
+            </Boxed>
+          </Box>
+        </Boxed>
+        `,
+    },
+    {
         group: 'Accordion',
         name: 'BoxedAccordion',
         code: `
@@ -717,6 +732,228 @@ const tableSnippets: Array<Snippet> = [
                     ['Ice cream', '350', '95%', '3,00€', <Tag>Common</Tag>, '8/10'],
                 ]}
             />`,
+    },
+    {
+        group: 'Table',
+        name: 'Table with header slot',
+        code: `
+            <Table
+                heading={[
+                    'Type of food',
+                    {
+                        title: 'Calories',
+                        slot: (
+                            <Tooltip
+                                description="Kilocalories per serving"
+                                target={
+                                    <Touchable onPress={() => {}} aria-label="Serving details">
+                                        <IconInformationRegular size={16} style={{display: 'block'}} />
+                                    </Touchable>
+                                }
+                            />
+                        ),
+                    },
+                    'Tasty Factor',
+                    'Average Price',
+                ]}
+                columnTextAlign={["left", "right", "right", "right"]}
+                content={[
+                    ['Slice of pizza', '450', '95%', '5,00€'],
+                    ['Hamburger', '350', '87%', '3,50€'],
+                    ['Salad', '150', '70%', '4,00€'],
+                ]}
+            />`,
+    },
+    {
+        group: 'Table',
+        name: 'Table with sortable columns',
+        code: `
+            <Table
+                heading={[
+                    'Type of food',
+                    {
+                        title: 'Calories',
+                        sortable: true,
+                        sortTooltip: true,
+                        sortLabels: {ascending: 'de menor a mayor', descending: 'de mayor a menor'},
+                    },
+                    {
+                        title: 'Price',
+                        sortable: true,
+                        slot: (
+                            <Tooltip
+                                description="Price per serving, VAT included"
+                                target={
+                                    <Touchable onPress={() => {}} aria-label="VAT details">
+                                        <IconInformationRegular size={16} style={{display: 'block'}} />
+                                    </Touchable>
+                                }
+                            />
+                        ),
+                    },
+                ]}
+                columnTextAlign={["left", "right", "right"]}
+                sort={getState("sort", null)}
+                onSortChange={setState("sort")}
+                content={[
+                    ['Slice of pizza', 450, 5],
+                    ['Hamburger', 350, 3.5],
+                    ['Salad', 150, 4],
+                ].sort((first, second) => {
+                    const sort = getState("sort", null);
+                    if (!sort) return 0;
+                    return (sort.direction === 'ascending' ? 1 : -1) * (first[sort.column] - second[sort.column]);
+                }).map((row) => ({id: row[0], cells: row}))}
+            />`,
+    },
+    {
+        group: 'Table',
+        name: 'Table with a node title in a sortable column',
+        code: `
+            <Table
+                heading={[
+                    'Type of food',
+                    {
+                        title: (
+                            <Inline space={4} alignItems="center">
+                                <IconFireRegular size={16} />
+                                kcal
+                            </Inline>
+                        ),
+                        columnName: 'Calories',
+                        sortable: true,
+                        sortTooltip: true,
+                    },
+                    {
+                        title: (
+                            <Inline space={4} alignItems="center">
+                                <IconEuroSymbolRegular size={16} />
+                                Price
+                            </Inline>
+                        ),
+                        columnName: 'Price',
+                        sortable: true,
+                        slot: (
+                            <Tooltip
+                                description="Price per serving, VAT included"
+                                target={
+                                    <Touchable onPress={() => {}} aria-label="VAT details">
+                                        <IconInformationRegular size={16} style={{display: 'block'}} />
+                                    </Touchable>
+                                }
+                            />
+                        ),
+                    },
+                ]}
+                columnTextAlign={["left", "right", "right"]}
+                sort={getState("sort", null)}
+                onSortChange={setState("sort")}
+                content={[
+                    ['Slice of pizza', 450, 5],
+                    ['Hamburger', 350, 3.5],
+                    ['Salad', 150, 4],
+                ].sort((first, second) => {
+                    const sort = getState("sort", null);
+                    if (!sort) return 0;
+                    return (sort.direction === 'ascending' ? 1 : -1) * (first[sort.column] - second[sort.column]);
+                }).map((row) => ({id: row[0], cells: row}))}
+            />`,
+    },
+    {
+        group: 'Table',
+        name: 'Table with filters',
+        code: `
+            <>
+                {(() => {
+                    const appliedFilters = [
+                        getState('calories') && 'Calories: up to 300 kcal',
+                        getState('rarity') && 'Rarity: ' + getState('rarity'),
+                    ].filter(Boolean);
+                    const rows = [
+                        ['Slice of pizza', 450, 'Common'],
+                        ['Sushi', 200, 'Rare'],
+                        ['Salad', 150, 'Common'],
+                    ]
+                        .filter(
+                            (row) =>
+                                (!getState('calories') || row[1] <= 300) &&
+                                (!getState('rarity') || row[2] === getState('rarity'))
+                        )
+                        .sort((first, second) => {
+                            const sort = getState('sort', null);
+                            if (!sort) return 0;
+                            return (sort.direction === 'ascending' ? 1 : -1) * (first[1] - second[1]);
+                        })
+                        .map((row) => ({id: row[0], cells: row}));
+
+                    return (
+                        <Stack space={16}>
+                            <Switch checked={getState('loadFailed', false)} onChange={setState('loadFailed')}>
+                                Simulate a load error
+                            </Switch>
+                            <Table
+                                heading={[
+                                    'Type of food',
+                                    {
+                                        title: 'Calories',
+                                        sortable: true,
+                                        filter: {'aria-label': 'Filter calories', active: !!getState('calories')},
+                                    },
+                                    {title: 'Rarity', filter: {'aria-label': 'Filter rarity', active: !!getState('rarity')}},
+                                ]}
+                                columnTextAlign={['left', 'right', 'left']}
+                                sort={getState('sort', null)}
+                                onSortChange={setState('sort')}
+                                content={getState('loadFailed', false) ? [] : rows}
+                                emptyCase={{
+                                    noData: 'No food yet',
+                                    noResults: 'No food matches the filters',
+                                    error: 'We could not load the food',
+                                }}
+                                emptyCaseType={
+                                    getState('loadFailed', false) ? 'error' : appliedFilters.length ? 'noResults' : 'noData'
+                                }
+                                rowsAnnouncement={
+                                    appliedFilters.length
+                                        ? rows.length + ' food items match ' + appliedFilters.join(', ')
+                                        : undefined
+                                }
+                                renderFilter={({column, renderTrigger}) =>
+                                    column === 1 ? (
+                                        <Menu
+                                            renderTarget={renderTrigger}
+                                            renderMenu={({ref, className, close}) => (
+                                                <div ref={ref} className={className}>
+                                                    <MenuItem label="All" onPress={() => { setState('calories', ''); close(); }} />
+                                                    <MenuItem label="Up to 300 kcal" onPress={() => { setState('calories', 'light'); close(); }} />
+                                                </div>
+                                            )}
+                                        />
+                                    ) : (
+                                        renderTrigger({
+                                            onPress: () => setState('rarityDrawer', true),
+                                            'aria-haspopup': 'dialog',
+                                            'aria-expanded': getState('rarityDrawer', false),
+                                        })
+                                    )
+                                }
+                            />
+                        </Stack>
+                    );
+                })()}
+                {getState('rarityDrawer', false) && (
+                    <Drawer title="Filter rarity" onClose={() => setState('rarityDrawer', false)} onDismiss={() => {}}>
+                        <RadioGroup name="rarity" aria-label="Rarity" value={getState('rarity', '')} onChange={setState('rarity')}>
+                            <Stack space={16}>
+                                <RadioButton value="">All</RadioButton>
+                                <RadioButton value="Common">Common</RadioButton>
+                                <RadioButton value="Rare">Rare</RadioButton>
+                                <RadioButton value="Legendary">Legendary</RadioButton>
+                            </Stack>
+                        </RadioGroup>
+                    </Drawer>
+                )}
+            </>`,
     },
 ];
 
@@ -1270,6 +1507,17 @@ const cardSnippets: Array<Snippet> = [
     },
     {
         group: 'Cards',
+        name: 'Selectable DataCard',
+        code: `
+        <DataCard
+            title="Selectable card"
+            description="Press the card to select it"
+            checkbox={{name: "card", defaultValue: false}}
+            buttonPrimary={<ButtonPrimary small onPress={() => {}}>Action</ButtonPrimary>}
+        />`,
+    },
+    {
+        group: 'Cards',
         name: 'DataCard',
         code: `
         <DataCard
@@ -1720,6 +1968,10 @@ const layoutSnippets: Array<Snippet> = [
     {
         name: 'GridLayout 8+4',
         code: '<ResponsiveLayout><GridLayout template="8+4" left={<Placeholder />} right={<Placeholder />} /></ResponsiveLayout>',
+    },
+    {
+        name: 'GridLayout 7+5',
+        code: '<ResponsiveLayout><GridLayout template="7+5" left={<Placeholder />} right={<Placeholder />} /></ResponsiveLayout>',
     },
     {
         name: 'GridLayout 4+6',
@@ -4599,6 +4851,31 @@ export default [
         name: 'Animation',
         code: '<Animation animationUrl="https://raw.githubusercontent.com/Telefonica/mistica-icons/refs/heads/production/animated-icons/Vivo/success.json" />',
     },
+    {
+        group: 'Animation',
+        name: 'SlideSwap',
+        code: `
+        <Stack space={16}>
+          <SlideSwap
+            showSwappedContent={getState("swapped", false)}
+            announcements={{swapped: "Sending message"}}
+            swappedContent={
+              <Inline space={8} alignItems="center">
+                <Spinner size={20} delay="0s" aria-live="off" />
+                <Text3 regular>Sending…</Text3>
+              </Inline>
+            }
+          >
+            <Text3 regular>Send</Text3>
+          </SlideSwap>
+          <ButtonPrimary
+            small
+            onPress={() => setState("swapped", !getState("swapped", false))}
+          >
+            Toggle
+          </ButtonPrimary>
+        </Stack>`,
+    },
     ...headerSnippets,
     ...accordionSnippets,
     ...listSnippets,
@@ -4771,6 +5048,23 @@ export default [
     ...timelineSnippets,
     ...listItemSnippets,
     {
+        group: 'Utilities',
+        name: 'DensityProvider',
+        code: `
+        <DensityProvider density="compact">
+            <Inline space={16} alignItems="center">
+                <ButtonPrimary onPress={() => {}}>Compact button</ButtonPrimary>
+                <IconButton
+                    aria-label="Lightning"
+                    Icon={IconLightningRegular}
+                    type="brand"
+                    backgroundType="soft"
+                    onPress={() => {}}
+                />
+            </Inline>
+        </DensityProvider>`,
+    },
+    {
         group: 'Forms',
         name: 'FileUpload (with drop zone)',
         code: `
@@ -4802,6 +5096,100 @@ export default [
                 </ButtonPrimary>
             )}
         />`,
+    },
+    {
+        group: 'Message',
+        name: 'Message basic conversation',
+        code: `<Box padding={16}>
+  <Stack space={16}>
+    <Message type="incoming" asset={<Avatar size={40} initials="AP" />} senderName="Adriana" contentText="Hola, ¿confirmamos la visita?" timestamp="16:45" />
+    <Message type="outgoing" contentText="Sí" timestamp="16:46" />
+  </Stack>
+</Box>`,
+    },
+    {
+        group: 'Message',
+        name: 'Message conversation with avatars and groups',
+        code: `<Box padding={16}>
+  <Stack space={24}>
+    <Message type="incoming" asset={<Avatar size={40} initials="AP" />} senderName="Adriana" contentText="Hola, ¿confirmamos la visita?" timestamp="16:45" />
+    <Stack space={4}>
+      <Message type="incoming" position="first" asset={<Avatar size={40} initials="AP" />} senderName="Adriana" contentText="Tengo varias opciones." />
+      <Message type="incoming" position="middle" asset={<Box width={40} />} contentText="Podemos ir el martes o el miércoles." />
+      <Message type="incoming" position="last" asset={<Box width={40} />} contentText="También el jueves por la tarde." timestamp="16:46" />
+    </Stack>
+    <Stack space={4}>
+      <Message type="outgoing" position="first" asset={<Box width={40} />} contentText="El martes me viene bien." />
+      <Message type="outgoing" position="middle" asset={<Box width={40} />} contentText="Estaré en casa a partir de las cinco." />
+      <Message type="outgoing" position="last" asset={<Avatar size={40} initials="YO" />} contentText="¿Podéis venir a esa hora?" timestamp="16:47" />
+    </Stack>
+    <Message type="incoming" asset={<Avatar size={40} initials="AP" />} senderName="Adriana" contentText="Sí, queda confirmado para el martes a las 17:00." timestamp="16:48" />
+    <Message type="outgoing" asset={<Avatar size={40} initials="YO" />} contentText="¡Perfecto, gracias!" timestamp="16:49" />
+  </Stack>
+</Box>`,
+    },
+    {
+        group: 'Message',
+        name: 'Message conversation with error handling',
+        code: `<Box padding={16}>
+  <Stack space={16}>
+    <Message type="incoming" asset={<Avatar size={40} initials="AP" />} senderName="Adriana" contentText="¿Confirmamos la visita del martes?" timestamp="16:45" />
+    {getState('messageSent', false) ? (
+      <Message type="outgoing" contentText="Sí, el martes está bien." timestamp="16:50" />
+    ) : (
+      <Message type="outgoing" contentText="Sí, el martes está bien." error errorMessage="No enviado. Toca para reintentar." onPress={() => setState('messageSent', true)} />
+    )}
+    <Message type="incoming" contentText="Te enviaré los detalles." boxed={false} senderName="Adriana" footerSlot={<IconTimeRegular size={16} />} />
+  </Stack>
+</Box>`,
+    },
+    {
+        group: 'Message',
+        name: 'Message variants and positions',
+        code: `<Stack space={16}>
+  {['default', 'brand', 'alternative', 'negative', 'media'].map(variant => (
+    <ResponsiveLayout key={variant} variant={variant} fullWidth>
+      <Box padding={16}>
+        <Stack space={16}>
+          <Text2 medium>{variant}</Text2>
+          <Message type="incoming" senderName="Adriana" contentText="Mensaje recibido sobre este fondo." timestamp="13:32" />
+          <Message type="outgoing" contentText="Mensaje enviado." timestamp="13:33" />
+          <Stack space={4}>
+            <Message type="incoming" contentText="Primero" position="first" />
+            <Message type="incoming" contentText="En medio" position="middle" />
+            <Message type="incoming" contentText="Último" position="last" />
+          </Stack>
+          <Message type="outgoing" contentText="Error" error errorMessage="No se ha enviado" />
+        </Stack>
+      </Box>
+    </ResponsiveLayout>
+  ))}
+</Stack>`,
+    },
+    {
+        group: 'Message',
+        name: 'Message slots and independent actions',
+        code: `<Box padding={16}>
+  <Stack space={24}>
+    <Message type="incoming"
+      asset={<Avatar size={40} initials="AP" />}
+      onAssetPress={() => alert({title: 'Perfil de Adriana'})}
+      assetLabel="Abrir perfil de Adriana"
+      senderName="Adriana"
+      contentText="Pulsa para ver los detalles"
+      onPress={() => alert({title: 'Detalles del mensaje'})}
+      timestamp="13:32"
+      actionsPosition="side"
+      actions={[{Icon: IconCopyRegular, 'aria-label': 'Copiar mensaje', onPress: () => alert({title: 'Mensaje copiado'})}]}
+    />
+    <Message type="incoming" senderName="Adriana" timestamp="13:33" footerSlot={<Text1 regular>Entregado</Text1>}
+      actions={[{Icon: IconCopyRegular, 'aria-label': 'Copiar contenido', onPress: () => alert({title: 'Copiado'})}]}
+      contentSlot={<Placeholder height={80} />}
+    />
+    <Message type="outgoing" contentText="Sí" timestamp="13:34" sideSlot={<IconCheckRegular size={16} />} />
+    <Message type="incoming" contentText="Este mensaje conserva los saltos de línea y se ajusta al ancho disponible sin puntos suspensivos." maxWidth="100%" />
+  </Stack>
+</Box>`,
     },
     drawerSnippet,
 ].sort((s1, s2) => s1.group.localeCompare(s2.group)) as Array<Snippet>;

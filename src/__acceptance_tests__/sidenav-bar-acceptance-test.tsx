@@ -1,9 +1,11 @@
-import {openStoryPage, screen, waitFor} from '../test-utils';
+import {test, expect} from '../test-utils/playwright';
+import {openStoryPage, screen, waitFor, within} from '../test-utils';
 import {sidenavCollapse, sidenavExpand} from '../text-tokens';
 
 import type {PageApi} from '../test-utils';
 
 const STORY_ID = 'components-sidenavbar-bar--default';
+const CONTROLLED_SELECTION_STORY_ID = 'components-sidenavbar-bar--controlled-selection';
 
 // Storybook renders in `es`, so the collapse action reads the Spanish text of these tokens.
 const COLLAPSE_LABEL = sidenavCollapse.es;
@@ -121,6 +123,105 @@ test('SidenavBar double panel stays open when the user collapses the sidenav', a
 
     await screen.findByRole('button', {name: EXPAND_LABEL});
     await screen.findByRole('list', {name: 'Teams'});
+});
+
+[false, true].forEach((collapsed) => {
+    test(`SidenavBar keeps an open double panel open on external child selection (collapsed=${collapsed})`, async () => {
+        await openStoryPage({
+            id: CONTROLLED_SELECTION_STORY_ID,
+            device: 'DESKTOP',
+            args: {doublePanel: true},
+        });
+
+        if (collapsed) {
+            await (await screen.findByRole('button', {name: COLLAPSE_LABEL})).click();
+            await screen.findByRole('button', {name: EXPAND_LABEL});
+        }
+
+        await (await screen.findByRole('button', {name: 'Water Sports'})).click();
+        const panel = await screen.findByRole('list', {name: 'Water Sports'});
+        const externalSelection = await screen.findByRole('group', {name: 'External selection'});
+
+        await (await within(externalSelection).findByRole('button', {name: 'Sailing'})).click();
+        await screen.findByText('water-sailing');
+
+        await expect(panel).toBeVisible();
+        await within(panel).findByRole('button', {name: 'Sailing', current: 'page'});
+    });
+
+    test(`SidenavBar keeps a closed double panel closed on external child selection (collapsed=${collapsed})`, async () => {
+        await openStoryPage({
+            id: CONTROLLED_SELECTION_STORY_ID,
+            device: 'DESKTOP',
+            args: {doublePanel: true},
+        });
+
+        if (collapsed) {
+            await (await screen.findByRole('button', {name: COLLAPSE_LABEL})).click();
+            await screen.findByRole('button', {name: EXPAND_LABEL});
+        }
+
+        const parent = await screen.findByRole('button', {name: 'Water Sports'});
+        await expect(parent).toHaveAttribute('aria-expanded', 'false');
+        const externalSelection = await screen.findByRole('group', {name: 'External selection'});
+
+        await (await within(externalSelection).findByRole('button', {name: 'Sailing'})).click();
+        await screen.findByText('water-sailing');
+
+        await expect(parent).toHaveAttribute('aria-expanded', 'false');
+
+        await parent.click();
+
+        const panel = await screen.findByRole('list', {name: 'Water Sports'});
+        await within(panel).findByRole('button', {name: 'Sailing', current: 'page'});
+    });
+});
+
+test('SidenavBar closes an externally selected double panel on a later outside click without clearing the selection', async () => {
+    await openStoryPage({
+        id: CONTROLLED_SELECTION_STORY_ID,
+        device: 'DESKTOP',
+        args: {doublePanel: true},
+    });
+
+    await (await screen.findByRole('button', {name: 'Water Sports'})).click();
+    const panel = await screen.findByRole('list', {name: 'Water Sports'});
+    const externalSelection = await screen.findByRole('group', {name: 'External selection'});
+
+    await (await within(externalSelection).findByRole('button', {name: 'Sailing'})).click();
+    await within(panel).findByRole('button', {name: 'Sailing', current: 'page'});
+
+    await (
+        await screen.findByRole('heading', {name: 'Alto Garda Activities - Controlled Selection'})
+    ).click();
+
+    await expect(panel).toHaveCount(0);
+    await screen.findByText('water-sailing');
+    const parent = await screen.findByRole('button', {name: 'Water Sports', expanded: false});
+    await parent.click();
+
+    const reopenedPanel = await screen.findByRole('list', {name: 'Water Sports'});
+    await within(reopenedPanel).findByRole('button', {name: 'Sailing', current: 'page'});
+});
+
+test('SidenavBar switches double panels for a child selected outside the bar', async () => {
+    await openStoryPage({
+        id: CONTROLLED_SELECTION_STORY_ID,
+        device: 'DESKTOP',
+        args: {doublePanel: true},
+    });
+
+    await (await screen.findByRole('button', {name: 'Hiking Trails'})).click();
+    const oldPanel = await screen.findByRole('list', {name: 'Hiking Trails'});
+    const externalSelection = await screen.findByRole('group', {name: 'External selection'});
+
+    await (await within(externalSelection).findByRole('button', {name: 'Arco Castle'})).click();
+
+    await expect(oldPanel).toHaveCount(0);
+    await screen.findByRole('button', {name: 'Castles & History', expanded: true});
+    const newPanel = await screen.findByRole('list', {name: 'Castles & History'});
+    const selected = await within(newPanel).findByRole('button', {name: 'Arco Castle', current: 'page'});
+    await expect(selected).toBeVisible();
 });
 
 test('SidenavBar double panel moves the focus to the first item of the column, and steps in and out with the arrow keys', async () => {

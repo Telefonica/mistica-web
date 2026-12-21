@@ -1,5 +1,6 @@
 import * as React from 'react';
-import {Tooltip, Placeholder, ResponsiveLayout, IconShopRegular, Touchable} from '..';
+import {Tooltip, Placeholder, ResponsiveLayout, Touchable} from '..';
+import IconShopRegular from '@telefonica/mistica-icons/icon-shop-regular';
 
 import type {Variant} from '../theme-variant-context';
 
@@ -14,8 +15,12 @@ export default {
             options: ['top', 'center', 'bottom'],
             control: {type: 'select'},
         },
+        alignment: {
+            options: ['default', 'start', 'middle', 'end'],
+            control: {type: 'select'},
+        },
         position: {
-            options: ['top', 'bottom', 'left', 'right'],
+            options: ['default', 'top', 'bottom', 'left', 'right'],
             control: {type: 'select'},
         },
         variantOutside: {
@@ -29,7 +34,8 @@ export default {
 type Args = {
     targetHorizontalPosition: 'left' | 'center' | 'right';
     targetVerticalPosition: 'top' | 'center' | 'bottom';
-    position: 'top' | 'bottom' | 'left' | 'right';
+    position: 'default' | 'top' | 'bottom' | 'left' | 'right';
+    alignment: 'default' | 'start' | 'middle' | 'end';
     title: string;
     description: string;
     slot: boolean;
@@ -41,6 +47,7 @@ export const Default: StoryComponent<Args> = ({
     targetHorizontalPosition,
     targetVerticalPosition,
     position,
+    alignment,
     title,
     description,
     slot,
@@ -86,7 +93,8 @@ export const Default: StoryComponent<Args> = ({
         <ResponsiveLayout fullWidth variant={variantOutside}>
             <div style={{width: '100vw', height: '100vh'}}>
                 <Tooltip
-                    position={position}
+                    position={position === 'default' ? undefined : position}
+                    alignment={alignment === 'default' ? undefined : alignment}
                     target={
                         <div
                             style={{
@@ -122,10 +130,38 @@ Default.storyName = 'Tooltip';
 Default.args = {
     targetHorizontalPosition: 'center',
     targetVerticalPosition: 'center',
-    position: 'top',
+    position: 'default',
+    alignment: 'default',
     title: 'Title',
     description: 'A description',
     slot: false,
     delay: false,
     variantOutside: 'default',
 };
+
+export const MultipleTargets: StoryComponent = () => (
+    <ResponsiveLayout>
+        <div style={{display: 'flex', gap: 200, padding: 100}}>
+            <Tooltip
+                target={<button>Target A</button>}
+                description="Description A"
+                position="bottom"
+                delay={false}
+            />
+            <Tooltip
+                target={<button>Target B</button>}
+                description="Description B"
+                position="bottom"
+                delay={false}
+            />
+            <Tooltip
+                target={<input aria-label="Text target" />}
+                description="Text description"
+                position="bottom"
+                delay={false}
+            />
+        </div>
+    </ResponsiveLayout>
+);
+
+MultipleTargets.storyName = 'Tooltip with multiple targets';

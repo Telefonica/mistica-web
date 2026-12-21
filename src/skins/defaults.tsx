@@ -1,12 +1,16 @@
 import type {
-    BorderRadiiConfig,
     ComponentPropertiesConfig,
-    SpacingConfig,
+    MaybeDensityConfig,
+    SkinBorderRadiiConfig,
+    SkinSpacingConfig,
     TextPresetsConfig,
     ThemeVariantsConfig,
 } from './types';
 
-export const defaultTextPresetsConfig: TextPresetsConfig = {
+// The defaults replace the config of a skin that does not define them, so they take the skin types, which accept
+// density values. ThemeContextProvider resolves the density after it merges them with the skin.
+
+export const defaultTextPresetsConfig: MaybeDensityConfig<TextPresetsConfig> = {
     text1: {size: {mobile: 12, desktop: 14}, lineHeight: {mobile: 16, desktop: 20}},
     text2: {size: {mobile: 14, desktop: 16}, lineHeight: {mobile: 20, desktop: 24}},
     text3: {size: {mobile: 16, desktop: 18}, lineHeight: {mobile: 24, desktop: 24}},
@@ -24,6 +28,11 @@ export const defaultTextPresetsConfig: TextPresetsConfig = {
     cardDescriptionSnap: {lineHeight: {desktop: 24, mobile: 20}, size: {desktop: 16, mobile: 14}},
     cardPretitleDefault: {lineHeight: {desktop: 24, mobile: 20}, size: {desktop: 16, mobile: 14}},
     cardPretitleSnap: {lineHeight: {desktop: 24, mobile: 20}, size: {desktop: 16, mobile: 14}},
+    headerPretitle: {
+        lineHeight: {desktop: 24, mobile: 22},
+        size: {desktop: 18, mobile: 16},
+        weight: 'regular',
+    },
     cardSubtitleDefault: {lineHeight: {desktop: 24, mobile: 20}, size: {desktop: 16, mobile: 14}},
     cardSubtitleSnap: {lineHeight: {desktop: 24, mobile: 20}, size: {desktop: 16, mobile: 14}},
     cardTitleDefault: {lineHeight: {desktop: 28, mobile: 24}, size: {desktop: 20, mobile: 18}},
@@ -33,6 +42,16 @@ export const defaultTextPresetsConfig: TextPresetsConfig = {
         lineHeight: {desktop: 32, mobile: 24},
         size: {desktop: 28, mobile: 20},
         weight: 'bold',
+    },
+    feedbackScreenDescription: {
+        lineHeight: {desktop: 24, mobile: 24},
+        size: {desktop: 18, mobile: 16},
+        weight: 'regular',
+    },
+    feedbackScreenTitle: {
+        lineHeight: {desktop: 40, mobile: 32},
+        size: {desktop: 32, mobile: 24},
+        weight: 'light',
     },
     title1: {
         lineHeight: {desktop: 20, mobile: 16},
@@ -51,7 +70,12 @@ export const defaultTextPresetsConfig: TextPresetsConfig = {
     tabsLabel: {weight: 'medium', size: {mobile: 16, desktop: 18}, lineHeight: {mobile: 24, desktop: 24}},
     chipLabel: {
         lineHeight: {desktop: 24, mobile: 20},
-        size: {desktop: 16, mobile: 14},
+        size: {desktop: 16, mobile: 16},
+        weight: 'medium',
+    },
+    chipLabelSmall: {
+        lineHeight: {desktop: 24, mobile: 20},
+        size: {desktop: 14, mobile: 14},
         weight: 'medium',
     },
     inputHelperText: {lineHeight: {desktop: 20, mobile: 16}, size: {desktop: 14, mobile: 12}},
@@ -61,7 +85,7 @@ export const defaultTextPresetsConfig: TextPresetsConfig = {
     stepperStepLabel: {lineHeight: {desktop: 24, mobile: 20}, size: {desktop: 16, mobile: 14}},
 };
 
-export const defaultBorderRadiiConfig: BorderRadiiConfig = {
+export const defaultBorderRadiiConfig: SkinBorderRadiiConfig = {
     button: '4px',
     input: '8px',
     container: '8px',
@@ -92,9 +116,20 @@ export const defaultComponentPropertiesConfig: ComponentPropertiesConfig = {
     },
 };
 
-export const defaultSpacing: SpacingConfig = {
-    buttonDefaultPadding: {left: {mobile: 16, desktop: 16}, right: {mobile: 16, desktop: 16}},
-    buttonSmallPadding: {left: {mobile: 8, desktop: 12}, right: {mobile: 8, desktop: 12}},
+export const defaultSpacing: SkinSpacingConfig = {
+    buttonDefaultPadding: {
+        top: {mobile: 12, desktop: 12},
+        bottom: {mobile: 12, desktop: 12},
+        left: {mobile: 16, desktop: 16},
+        right: {mobile: 16, desktop: 16},
+    },
+    buttonSmallPadding: {
+        top: {mobile: 6, desktop: 6},
+        bottom: {mobile: 6, desktop: 6},
+        left: {mobile: 8, desktop: 12},
+        right: {mobile: 8, desktop: 12},
+    },
+    iconButtonDefaultPadding: {mobile: 12, desktop: 12},
     cardDefaultPadding: {
         top: {mobile: 16, desktop: 16},
         bottom: {mobile: 16, desktop: 16},
@@ -123,5 +158,6 @@ export const defaultSpacing: SpacingConfig = {
         right: {mobile: 16, desktop: 24},
     },
     boxedDefaultPadding: {left: {mobile: 16, desktop: 16}, right: {mobile: 16, desktop: 16}},
+    boxedSmallPadding: {top: {mobile: 8, desktop: 8}, bottom: {mobile: 8, desktop: 8}},
     responsiveLayoutMargin: {mobile: 16, desktop: 48},
 };

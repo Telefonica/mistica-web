@@ -3,17 +3,10 @@ import {RowList, Row, BoxedRowList, BoxedRow} from '../list';
 import {RadioGroup} from '../radio-button';
 import {screen, render, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {
-    ButtonPrimary,
-    Form,
-    IconPlayFilled,
-    IconShopRegular,
-    IconTrashCanRegular,
-    Stack,
-    Tag,
-    Text2,
-    ThemeContextProvider,
-} from '..';
+import {ButtonPrimary, Form, Stack, Tag, Text2, ThemeContextProvider} from '..';
+import IconPlayFilled from '@telefonica/mistica-icons/icon-play-filled';
+import IconShopRegular from '@telefonica/mistica-icons/icon-shop-regular';
+import IconTrashCanRegular from '@telefonica/mistica-icons/icon-trash-can-regular';
 import {makeTheme} from './test-utils';
 
 test('RowList has a list role by default', () => {
@@ -48,6 +41,61 @@ test('BoxedRowList has a list role by default', () => {
 
     const items = screen.getAllByRole('listitem');
     expect(items).toHaveLength(2);
+});
+
+test('BoxedRow updates its selected state from custom right content', async () => {
+    const CustomBoxedRow = () => {
+        const [selected, setSelected] = React.useState(false);
+
+        return (
+            <BoxedRow
+                selected={selected}
+                title="Title"
+                right={
+                    <button onClick={() => setSelected(!selected)}>
+                        {selected ? 'Selected' : 'Unselected'}
+                    </button>
+                }
+            />
+        );
+    };
+
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <BoxedRowList>
+                <CustomBoxedRow />
+            </BoxedRowList>
+        </ThemeContextProvider>
+    );
+
+    expect(screen.getByText('Unselected')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', {name: 'Unselected'}));
+
+    expect(screen.getByText('Selected')).toBeInTheDocument();
+});
+
+test('BoxedRow follows checkbox state with an onPress action', async () => {
+    const onPress = jest.fn();
+
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <BoxedRowList>
+                <BoxedRow title="Title" onPress={onPress} checkbox={{defaultValue: false}} />
+            </BoxedRowList>
+        </ThemeContextProvider>
+    );
+
+    const checkbox = screen.getByRole('checkbox', {name: 'Title'});
+
+    await userEvent.click(checkbox);
+
+    expect(checkbox).toBeChecked();
+    expect(onPress).not.toHaveBeenCalled();
+
+    await userEvent.click(checkbox);
+
+    expect(checkbox).not.toBeChecked();
 });
 
 test('Row which navigates', () => {

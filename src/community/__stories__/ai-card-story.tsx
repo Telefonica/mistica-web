@@ -2,7 +2,7 @@ import * as React from 'react';
 import AiCard from '../ai-card';
 import Box from '../../box';
 import ResponsiveLayout from '../../responsive-layout';
-import IconArtificialIntelligenceFilled from '../../generated/mistica-icons/icon-artificial-intelligence-filled';
+import IconArtificialIntelligenceFilled from '@telefonica/mistica-icons/icon-artificial-intelligence-filled';
 import {vars} from '../../skins/skin-contract.css';
 
 export default {
@@ -37,6 +37,7 @@ const assetOptions: Record<string, React.ReactElement> = {
 };
 
 type Args = {
+    trackEvent?: boolean;
     text: string;
     words: string | Array<string>;
     deleteChars: number;
@@ -60,11 +61,13 @@ export const Default: StoryComponent<Args> = ({
     lineBreakAtChars,
     borderColor,
     asset,
+    trackEvent,
 }) => (
     <ResponsiveLayout>
         <Box paddingY={24}>
             <AiCard
                 text={text}
+                trackEvent={trackEvent}
                 words={parseWords(words)}
                 deleteChars={deleteChars > 0 ? deleteChars : undefined}
                 lineBreakAtChars={lineBreakAtChars > 0 ? lineBreakAtChars : undefined}
@@ -79,6 +82,7 @@ export const Default: StoryComponent<Args> = ({
 
 Default.storyName = 'AiCard';
 Default.args = {
+    trackEvent: undefined,
     text: 'Lorem ipsum dolor sit amet, ',
     words: ['consectetur', 'praesent', 'tempor', 'aliquam'],
     deleteChars: 0,
@@ -87,6 +91,7 @@ Default.args = {
     asset: 'AI Icon (gradient)',
 };
 Default.argTypes = {
+    trackEvent: {options: [undefined, true, false], control: {type: 'select'}},
     deleteChars: {control: {type: 'number', min: 0, step: 1}},
     lineBreakAtChars: {control: {type: 'number', min: 0, step: 1}},
     borderColor: {control: {type: 'text'}},
@@ -99,3 +104,9 @@ Default.argTypes = {
         control: {type: 'select'},
     },
 };
+
+export const StaticText: StoryComponent<Args> = (args) => <Default {...args} />;
+
+StaticText.storyName = 'AiCard with static text';
+StaticText.args = {...Default.args, words: []};
+StaticText.argTypes = Default.argTypes;

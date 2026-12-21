@@ -1,3 +1,197 @@
+# [18.5.0](https://github.com/Telefonica/mistica-web/compare/v18.4.0...v18.5.0) (2026-12-11)
+
+
+### Bug Fixes
+
+* **AdvancedDataCard:** Allow pointer interaction with slot controls ([#1795](https://github.com/Telefonica/mistica-web/issues/1795)) ([4930946](https://github.com/Telefonica/mistica-web/commit/49309463560862a4d7f5c39402aa44b8466683b5)), closes [#1796](https://github.com/Telefonica/mistica-web/issues/1796) [#1726](https://github.com/Telefonica/mistica-web/issues/1726)
+* **Image:** don't render the SSR inline script when rendering on the client ([#1828](https://github.com/Telefonica/mistica-web/issues/1828)) ([3092f62](https://github.com/Telefonica/mistica-web/commit/3092f6201cf4003e0f628360c8c39fd997372f50)), closes [#1813](https://github.com/Telefonica/mistica-web/issues/1813) [#1813](https://github.com/Telefonica/mistica-web/issues/1813)
+* **Placeholder:** render svg as block so it obeys the declared height ([#1830](https://github.com/Telefonica/mistica-web/issues/1830)) ([d6b2eef](https://github.com/Telefonica/mistica-web/commit/d6b2eef15bddba6806adec716f1310821ca63dec)), closes [#1785](https://github.com/Telefonica/mistica-web/issues/1785) [#1785](https://github.com/Telefonica/mistica-web/issues/1785)
+* **SidenavBar:** preserve panels when selection changes outside the bar ([#1799](https://github.com/Telefonica/mistica-web/issues/1799)) ([4c89507](https://github.com/Telefonica/mistica-web/commit/4c8950744cdddafd574f8588fd4c2c83341a8235)), closes [/github.com/Telefonica/mistica-web/pull/1799#issuecomment-7277978289](https://github.com//github.com/Telefonica/mistica-web/pull/1799/issues/issuecomment-7277978289) [#1836](https://github.com/Telefonica/mistica-web/issues/1836) [#1726](https://github.com/Telefonica/mistica-web/issues/1726)
+* **Tooltip:** open on any keyboard focus, not only Tab ([#1859](https://github.com/Telefonica/mistica-web/issues/1859)) ([e108e9a](https://github.com/Telefonica/mistica-web/commit/e108e9acd2397c3d115dab865c79f1b5f3f62565)), closes [#1829](https://github.com/Telefonica/mistica-web/issues/1829)
+
+
+### Features
+
+* **Inline:** add justifyContent support ([#1854](https://github.com/Telefonica/mistica-web/issues/1854)) ([d08f73f](https://github.com/Telefonica/mistica-web/commit/d08f73f0205db5e50786d971879579f0578d9e1e)), closes [#1665](https://github.com/Telefonica/mistica-web/issues/1665)
+
+# [18.4.0](https://github.com/Telefonica/mistica-web/compare/v18.3.0...v18.4.0) (2026-12-04)
+
+
+### Bug Fixes
+
+* **Button:** wrap long texts instead of truncating them ([#1846](https://github.com/Telefonica/mistica-web/issues/1846)) ([9c8e8d9](https://github.com/Telefonica/mistica-web/commit/9c8e8d99b4dc78bd748d19864f43c6e8ca19952f)), closes [#1835](https://github.com/Telefonica/mistica-web/issues/1835)
+* **DateField:** adapt date pickers to dark mode ([#1820](https://github.com/Telefonica/mistica-web/issues/1820)) ([691e3ba](https://github.com/Telefonica/mistica-web/commit/691e3baa06227e79c53efa69efe881f4af339f9a)), closes [#1736](https://github.com/Telefonica/mistica-web/issues/1736)
+* **Storybook:** Restore Code panel with original story source ([#1847](https://github.com/Telefonica/mistica-web/issues/1847)) ([9b9b23e](https://github.com/Telefonica/mistica-web/commit/9b9b23e0f7600c6b270bd681937c855d76f36116)), closes [#1474](https://github.com/Telefonica/mistica-web/issues/1474)
+
+
+### Features
+
+* **ThemeContextProvider:** support Next16 links ([#1831](https://github.com/Telefonica/mistica-web/issues/1831)) ([2032825](https://github.com/Telefonica/mistica-web/commit/203282528d68864c336e1347770f26545b63c0b4)), closes [#1763](https://github.com/Telefonica/mistica-web/issues/1763)
+* **Touchable:** extend default tracking to more components ([#1825](https://github.com/Telefonica/mistica-web/issues/1825)) ([e3f65b4](https://github.com/Telefonica/mistica-web/commit/e3f65b406bb04e8c1a13fc480bd0b2d8154c90df)), closes [#1824](https://github.com/Telefonica/mistica-web/issues/1824)
+
+# [18.3.0](https://github.com/Telefonica/mistica-web/compare/v18.2.0...v18.3.0) (2026-11-27)
+
+
+### Bug Fixes
+
+* **slideSwap:** keep consistency in duration prop with fadein fadeout ([#1839](https://github.com/Telefonica/mistica-web/issues/1839)) ([3cdafe7](https://github.com/Telefonica/mistica-web/commit/3cdafe7fec24bc1e6d127889bcaf4ba728cfdd5d))
+
+
+### Features
+
+* **Icons:** include new icons for vivo evolution ([#1823](https://github.com/Telefonica/mistica-web/issues/1823)) ([93a4027](https://github.com/Telefonica/mistica-web/commit/93a402716f348ca80b1960ab2bad94d94673d9f2))
+* **SlideSwap:** add new animation component ([#1732](https://github.com/Telefonica/mistica-web/issues/1732)) ([7e06b9a](https://github.com/Telefonica/mistica-web/commit/7e06b9a501239d18609f710a70c32edb24b044ae))
+
+# [18.2.0](https://github.com/Telefonica/mistica-web/compare/v18.1.0...v18.2.0) (2026-11-25)
+
+
+### Bug Fixes
+
+* **Autocomplete:** close suggestions when disabled ([#1806](https://github.com/Telefonica/mistica-web/issues/1806)) ([2c0a363](https://github.com/Telefonica/mistica-web/commit/2c0a3636b3549dae8e20d9edc0db3197368bf79a)), closes [#1805](https://github.com/Telefonica/mistica-web/issues/1805) [#1805](https://github.com/Telefonica/mistica-web/issues/1805)
+* **portal:** set theme scope on portals of scoped ThemeContextProvider ([#1827](https://github.com/Telefonica/mistica-web/issues/1827)) ([323caf9](https://github.com/Telefonica/mistica-web/commit/323caf9e061fd4627565cd43a4624f8e073640c2)), closes [#1821](https://github.com/Telefonica/mistica-web/issues/1821)
+* **Select:** ignore selection while disabled ([#1802](https://github.com/Telefonica/mistica-web/issues/1802)) ([233b626](https://github.com/Telefonica/mistica-web/commit/233b626f19681805cde4f521ed9631ed69640600)), closes [#1801](https://github.com/Telefonica/mistica-web/issues/1801)
+
+
+### Features
+
+* **ci:** let import-design-tokens select which outputs to format and commit ([#1826](https://github.com/Telefonica/mistica-web/issues/1826)) ([850814a](https://github.com/Telefonica/mistica-web/commit/850814a59342342ad17bdf4b0e333836f7738b6e))
+* **density:** add cozy and compact density support to skins and css ([#1800](https://github.com/Telefonica/mistica-web/issues/1800)) ([c56f544](https://github.com/Telefonica/mistica-web/commit/c56f5443936bcf32f2e1370bc0c77a3173b1b033))
+* **skin:** add border to floating surfaces in dark mode ([#1791](https://github.com/Telefonica/mistica-web/issues/1791)) ([0fd6604](https://github.com/Telefonica/mistica-web/commit/0fd66045b47379daa507f9349bc28932efcaa3dd)), closes [#1790](https://github.com/Telefonica/mistica-web/issues/1790)
+* **ThemeContextProvider:** add opt-in default analytics tracking ([#1812](https://github.com/Telefonica/mistica-web/issues/1812)) ([16f00d5](https://github.com/Telefonica/mistica-web/commit/16f00d542c585566941732a7be5b44db4be424d3)), closes [#1762](https://github.com/Telefonica/mistica-web/issues/1762)
+
+# [18.1.0](https://github.com/Telefonica/mistica-web/compare/v18.0.0...v18.1.0) (2026-11-20)
+
+
+### Features
+
+* **Snackbar:** support configurable viewport positions ([#1811](https://github.com/Telefonica/mistica-web/issues/1811)) ([41993bc](https://github.com/Telefonica/mistica-web/commit/41993bc3c104e663dc82a12b0f137c18fd0f2083)), closes [#1789](https://github.com/Telefonica/mistica-web/issues/1789)
+
+# [18.1.0](https://github.com/Telefonica/mistica-web/compare/v18.0.0...v18.1.0) (2026-11-20)
+
+
+### Features
+
+* **Snackbar:** support configurable viewport positions ([#1811](https://github.com/Telefonica/mistica-web/issues/1811)) ([41993bc](https://github.com/Telefonica/mistica-web/commit/41993bc3c104e663dc82a12b0f137c18fd0f2083)), closes [#1789](https://github.com/Telefonica/mistica-web/issues/1789)
+
+# [18.0.0](https://github.com/Telefonica/mistica-web/compare/v17.12.0...v18.0.0) (2026-11-13)
+
+
+### Bug Fixes
+
+* **Chore:** restore the 17.11.0 manifests and keep yarn.lock in sync on release ([#1808](https://github.com/Telefonica/mistica-web/issues/1808)) ([8341495](https://github.com/Telefonica/mistica-web/commit/8341495094c6f70b2ab2c9a686a1d769a2597295)), closes [#1745](https://github.com/Telefonica/mistica-web/issues/1745)
+
+
+* Empty commit: Document the breaking change from the icon package split ([1081e57](https://github.com/Telefonica/mistica-web/commit/1081e57e1073f753303950ebec45705540e93db0)), closes [#1745](https://github.com/Telefonica/mistica-web/issues/1745)
+
+
+### BREAKING CHANGES
+
+* Import icons from their individual entry points in @telefonica/mistica-icons
+
+# [17.11.0](https://github.com/Telefonica/mistica-web/compare/v17.10.0...v17.11.0) (2026-11-04)
+
+
+### Features
+
+* **Drawer:** allow form behavior in drawer ([#1793](https://github.com/Telefonica/mistica-web/issues/1793)) ([373450a](https://github.com/Telefonica/mistica-web/commit/373450a44baddf3c083ab4f5295011215a00c36e))
+* **GridLayout:** add 7+5 desktop template ([#1787](https://github.com/Telefonica/mistica-web/issues/1787)) ([e51336a](https://github.com/Telefonica/mistica-web/commit/e51336a1a1c0202940bb7374297ddaa24b124ed2)), closes [#1786](https://github.com/Telefonica/mistica-web/issues/1786)
+
+# [17.10.0](https://github.com/Telefonica/mistica-web/compare/v17.9.0...v17.10.0) (2026-10-30)
+
+
+### Bug Fixes
+
+* **Tooltip:** stabilize Tooltip and Popover positioning ([#1780](https://github.com/Telefonica/mistica-web/issues/1780)) ([2c2ab4f](https://github.com/Telefonica/mistica-web/commit/2c2ab4f87ce180c8e5285072fafd1603ab0af5b9)), closes [#1621](https://github.com/Telefonica/mistica-web/issues/1621)
+
+
+### Features
+
+* **Message:** add conversation message component ([#1767](https://github.com/Telefonica/mistica-web/issues/1767)) ([b5f4ea8](https://github.com/Telefonica/mistica-web/commit/b5f4ea88c93fff8c6a5b6e78aba0b8ee088084e7))
+
+# [17.9.0](https://github.com/Telefonica/mistica-web/compare/v17.8.0...v17.9.0) (2026-10-23)
+
+
+### Bug Fixes
+
+* **Accordion:** announce header content in the expected order ([#1769](https://github.com/Telefonica/mistica-web/issues/1769)) ([aa354f5](https://github.com/Telefonica/mistica-web/commit/aa354f55d413aac70bee60d8b47b7284b229c426))
+
+
+### Features
+
+* **Boxed:** allow custom border radii ([#1778](https://github.com/Telefonica/mistica-web/issues/1778)) ([#1779](https://github.com/Telefonica/mistica-web/issues/1779)) ([3b04e89](https://github.com/Telefonica/mistica-web/commit/3b04e8952738db1180c7498b09e1a8a2ce80fc1d))
+* **Feedback:** add static icons, update spacing and text presets ([#1772](https://github.com/Telefonica/mistica-web/issues/1772)) ([948c3af](https://github.com/Telefonica/mistica-web/commit/948c3affdb93c5e8247d7398b3518d319c6f01b7))
+* **Skills:** add mistica-brandfactory skill ([c642d7d](https://github.com/Telefonica/mistica-web/commit/c642d7dcb1500b0bec9f37140060e8628499ccf9))
+* **Skills:** improve mistica-brandfactory skill ([f55a45e](https://github.com/Telefonica/mistica-web/commit/f55a45e44375f11859bff506686974c9e3dcfe80))
+* **skin:** add boxedSmallPadding token and apply to list and accordion small variants ([#1765](https://github.com/Telefonica/mistica-web/issues/1765)) ([5d3db8f](https://github.com/Telefonica/mistica-web/commit/5d3db8f57529ed57a248ab60594a9d35b7b89d8f))
+* **skin:** import tokens from mistica-design ([#1776](https://github.com/Telefonica/mistica-web/issues/1776)) ([f136b2b](https://github.com/Telefonica/mistica-web/commit/f136b2be821eb3017af2613475a60b982bdd0d16)), closes [/github.com/Telefonica/mistica-web/pull/1772/changes#r4325805451](https://github.com//github.com/Telefonica/mistica-web/pull/1772/changes/issues/r4325805451) [Telefonica/mistica-design#2864](https://github.com/Telefonica/mistica-design/issues/2864) [Telefonica/mistica-design#2867](https://github.com/Telefonica/mistica-design/issues/2867) [Telefonica/mistica-design#2818](https://github.com/Telefonica/mistica-design/issues/2818) [#1719](https://github.com/Telefonica/mistica-web/issues/1719) [#1720](https://github.com/Telefonica/mistica-web/issues/1720) [#1663](https://github.com/Telefonica/mistica-web/issues/1663) [#1719](https://github.com/Telefonica/mistica-web/issues/1719) [#1720](https://github.com/Telefonica/mistica-web/issues/1720) [#1663](https://github.com/Telefonica/mistica-web/issues/1663) [#1725](https://github.com/Telefonica/mistica-web/issues/1725) [#1663](https://github.com/Telefonica/mistica-web/issues/1663) [#2818](https://github.com/Telefonica/mistica-web/issues/2818) [#1720](https://github.com/Telefonica/mistica-web/issues/1720) [#1719](https://github.com/Telefonica/mistica-web/issues/1719) [#1663](https://github.com/Telefonica/mistica-web/issues/1663) [#2818](https://github.com/Telefonica/mistica-web/issues/2818) [#1725](https://github.com/Telefonica/mistica-web/issues/1725) [#2818](https://github.com/Telefonica/mistica-web/issues/2818) [#1725](https://github.com/Telefonica/mistica-web/issues/1725) [#2818](https://github.com/Telefonica/mistica-web/issues/2818)
+
+# [17.8.0](https://github.com/Telefonica/mistica-web/compare/v17.7.0...v17.8.0) (2026-10-16)
+
+
+### Bug Fixes
+
+* **DateTimePicker:** add z-index to Overlay to prevent picker dialog zIndex issues rendering behind stacked fields in Firefox ([#1751](https://github.com/Telefonica/mistica-web/issues/1751)) ([4d41a76](https://github.com/Telefonica/mistica-web/commit/4d41a763400c0337f4afe01250f5597217ebcf6d)), closes [#1750](https://github.com/Telefonica/mistica-web/issues/1750)
+* **Select/Menu:** prevent sticky elements from disappearing in Firefox ([#1756](https://github.com/Telefonica/mistica-web/issues/1756)) ([7815f29](https://github.com/Telefonica/mistica-web/commit/7815f29f0ef7875742fae2b56219e1742ab34ffb))
+
+
+### Features
+
+* **Chip:** add chipLabelSmall token and change Chip Icon size ([#1725](https://github.com/Telefonica/mistica-web/issues/1725)) ([e287762](https://github.com/Telefonica/mistica-web/commit/e287762da96044a84818911487d095f8034f0a2b))
+* **Icons:** add Vivo Evolution Menu Icons Pack 02 ([#1768](https://github.com/Telefonica/mistica-web/issues/1768)) ([22fa9b7](https://github.com/Telefonica/mistica-web/commit/22fa9b7e0592f9082d982e69bb921f4db80c7052)), closes [Telefonica/mistica-icons#374](https://github.com/Telefonica/mistica-icons/issues/374) [Telefonica/mistica-design#2833](https://github.com/Telefonica/mistica-design/issues/2833)
+
+# [17.7.0](https://github.com/Telefonica/mistica-web/compare/v17.6.0...v17.7.0) (2026-10-09)
+
+
+### Bug Fixes
+
+* **sidenav-bar:** reset scroll dividers when body unmounts ([#1748](https://github.com/Telefonica/mistica-web/issues/1748)) ([1ef9f40](https://github.com/Telefonica/mistica-web/commit/1ef9f40126225054609d045bfd0264e082e1c25d))
+
+
+### Features
+
+* **Menu:** support all 4 positions ([#1753](https://github.com/Telefonica/mistica-web/issues/1753)) ([6382790](https://github.com/Telefonica/mistica-web/commit/6382790f07ed5c669b6b7486290840557821d905))
+* **Skills:** add mistica-playroom skill ([#1749](https://github.com/Telefonica/mistica-web/issues/1749)) ([fc05110](https://github.com/Telefonica/mistica-web/commit/fc05110a2a9518702fb853d985c49c9a4f7829bf))
+* **Tooltip:** add alignment and update collision handling for Tooltip and Popover ([#1760](https://github.com/Telefonica/mistica-web/issues/1760)) ([b636cb7](https://github.com/Telefonica/mistica-web/commit/b636cb732bdc501efc707f12ac030deb2c5484e8))
+
+# [17.6.0](https://github.com/Telefonica/mistica-web/compare/v17.5.0...v17.6.0) (2026-10-02)
+
+
+### Bug Fixes
+
+* **Card:** fix aspect ratio with selection controls ([#1744](https://github.com/Telefonica/mistica-web/issues/1744)) ([34cdd66](https://github.com/Telefonica/mistica-web/commit/34cdd6694e204e72b8256d3b2e12d248849795b3)), closes [#1741](https://github.com/Telefonica/mistica-web/issues/1741)
+* **icons:** export missing Vivo Evolution icons ([#1737](https://github.com/Telefonica/mistica-web/issues/1737)) ([2ecba34](https://github.com/Telefonica/mistica-web/commit/2ecba34081d3d11d67b5d3b82c5bf94cdfc0c280))
+
+
+### Features
+
+* **AiCard:** update AiCard text size to be Text2 instead of Text3 ([#1733](https://github.com/Telefonica/mistica-web/issues/1733)) ([58f1795](https://github.com/Telefonica/mistica-web/commit/58f1795741182cd5a5792a7fabe02c559db539b1))
+* **Card:** add selectable state ([#1729](https://github.com/Telefonica/mistica-web/issues/1729)) ([91d9a2c](https://github.com/Telefonica/mistica-web/commit/91d9a2cd921588b9bdef3f6ba46987708483cf4b))
+
+# [17.5.0](https://github.com/Telefonica/mistica-web/compare/v17.4.0...v17.5.0) (2026-09-25)
+
+
+### Features
+
+* **FadeOut:** include FadeOut animation component ([#1731](https://github.com/Telefonica/mistica-web/issues/1731)) ([48d211e](https://github.com/Telefonica/mistica-web/commit/48d211e6b695baf4e0336de525f8b7156949fc64))
+* **Header:** add new headerPretitle token and add an option to change header title preset ([#1720](https://github.com/Telefonica/mistica-web/issues/1720)) ([eb6642d](https://github.com/Telefonica/mistica-web/commit/eb6642df7743ae044d039569ac1cdef4a05cb066))
+* **icons:** update Vivo Evolution icons ([#1728](https://github.com/Telefonica/mistica-web/issues/1728)) ([6b39f05](https://github.com/Telefonica/mistica-web/commit/6b39f05526881f27fbb52d4b5af32fc84f757ee6))
+
+# [17.4.0](https://github.com/Telefonica/mistica-web/compare/v17.3.0...v17.4.0) (2026-09-18)
+
+
+### Bug Fixes
+
+* **switch:** children positioning ([#1717](https://github.com/Telefonica/mistica-web/issues/1717)) ([0bcedb7](https://github.com/Telefonica/mistica-web/commit/0bcedb795079901c4d59226b095556512f24488d)), closes [#1716](https://github.com/Telefonica/mistica-web/issues/1716)
+
+
+### Features
+
+* **BoxedRowList:** add border option for selected state ([#1721](https://github.com/Telefonica/mistica-web/issues/1721)) ([3df0fa5](https://github.com/Telefonica/mistica-web/commit/3df0fa51a9db58bc021cdc850308a1246445de99))
+* **callout:** updates container tokens for callout ([#1719](https://github.com/Telefonica/mistica-web/issues/1719)) ([52d4dfe](https://github.com/Telefonica/mistica-web/commit/52d4dfe2fea1148cecea33860d7f7f6b21e59c42))
+* **SidenavBar:** full specs implementation ([#1673](https://github.com/Telefonica/mistica-web/issues/1673)) ([b2751ae](https://github.com/Telefonica/mistica-web/commit/b2751aeb6315249f1ac2c12454ffad61b8f41564))
+* **skins:** buttonLink neutral fixes ([#1713](https://github.com/Telefonica/mistica-web/issues/1713)) ([7440a95](https://github.com/Telefonica/mistica-web/commit/7440a95acac404eba59e1ba531c1f88f5b88fd55)), closes [#1710](https://github.com/Telefonica/mistica-web/issues/1710) [mistica-design#2818](https://github.com/mistica-design/issues/2818)
+* **Skin:** updates vivo-evo skin to use new responsiveLayoutMargin values ([#1722](https://github.com/Telefonica/mistica-web/issues/1722)) ([f4db030](https://github.com/Telefonica/mistica-web/commit/f4db03021ba4619fa03cfa93d23641efb000ecdf))
+
 # [17.3.0](https://github.com/Telefonica/mistica-web/compare/v17.2.0...v17.3.0) (2026-09-04)
 
 

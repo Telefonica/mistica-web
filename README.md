@@ -3,7 +3,8 @@
 
 React components library for Telefonica Design System ([Mística](https://github.com/Telefonica/mistica))
 
-![Node.js CI](https://github.com/Telefonica/mistica-web/workflows/Node.js%20CI/badge.svg)
+![CI](https://github.com/Telefonica/mistica-web/actions/workflows/ci.yml/badge.svg)
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Telefonica/mistica-web)
 
 ## Getting started
 
@@ -18,6 +19,20 @@ or
 ```terminal
 npm install @telefonica/mistica
 ```
+
+The icons live in a separate package. Add it when you need them:
+
+```terminal
+yarn add @telefonica/mistica-icons
+```
+
+```javascript
+import IconStarRegular from '@telefonica/mistica-icons/icon-star-regular';
+```
+
+Each icon has its own module, so an application loads the icons that it uses and nothing more. See
+[@telefonica/mistica-icons](packages/mistica-icons/README.md), and
+[doc/module-federation.md](doc/module-federation.md) if your application uses Module Federation.
 
 ### Start using `@telefonica/mistica`
 
@@ -70,7 +85,8 @@ const misticaTheme = {
 const container = document.getElementById('app');
 const root = createRoot(container);
 root.render(
-  <ThemeContextProvider theme={misticaTheme}>
+  // density is optional: 'cozy' (default) or 'compact'
+  <ThemeContextProvider theme={misticaTheme} density="cozy">
     <App />
   </ThemeContextProvider>
 );
@@ -79,6 +95,11 @@ root.render(
 The `theme` prop in `ThemeContextProvider` is **mandatory**, and you can use it to configure some aspects of
 the library. There are multiple settings but the only two mandatory fields are `skin` and `i18n`. Read the
 [theme config doc](https://github.com/Telefonica/mistica-web/blob/master/doc/theme-config.md) for more info.
+
+The `density` prop is optional. Use `'compact'` to get smaller spacing, text and border radii in the whole
+app. Read the
+[density section](https://github.com/Telefonica/mistica-web/blob/master/doc/theme-config.md#density) of the
+theme config doc for more info.
 
 :warning: Usually, the `theme` object is constant and won't need to change dynamically in your application, in
 that case we recommend to extract it to an external `const` variable outside of the component, this way the
@@ -168,8 +189,11 @@ If `node_modules/@telefonica/mistica` is **not** available, fall back to the Git
 ## Development
 
 - `yarn test`: run tests
-- `yarn test-acceptance`: run acceptance tests headless (you need to start storybook first)
-- `yarn test-acceptance --ui`: run acceptance tests with ui (you need to start storybook first)
+- `yarn test-acceptance-docker`: run browser tests and static Storybook inside the CI Docker image
+  (recommended for screenshots)
+- `yarn test-acceptance`: run browser tests (starts Storybook)
+- `yarn test-acceptance --ui`: open Playwright's test explorer
+- `yarn test-acceptance-docker-ui`: open the explorer with a browser running in Docker
 - `yarn lint`: check codestyle
 - `yarn ts-check`: check static types (run `yarn build` first — the type check requires generated declaration
   files in `dist/`)

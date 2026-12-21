@@ -12,7 +12,23 @@ import {IconButton, ToggleIconButton} from './icon-button';
 import {iconContainerSize, iconSize} from './icon-button.css';
 import {TableActionsHeader} from './table-actions-header';
 import TableCellText from './table-cell-text';
+import {TableCardColumnLabel, TableElementWithSortStatus, TableHeaderCell} from './table-header-cell';
+import {TableFilterTrigger} from './table-filter-trigger';
+import {TableRowsAnnouncement} from './table-rows-announcement';
+import {getActiveEmptyCase} from './table-empty-case';
+import {getHeadingFilter, isSortableHeading} from './table-heading';
 
+import type {TableFilterRenderProps} from './table-filter-trigger';
+import type {TableHeaderCellSortProps} from './table-header-cell';
+import type {
+    TableHeading,
+    TableHeadingCell,
+    TableNonFilterableHeading,
+    TableNonSortableHeading,
+} from './table-heading';
+import type {TableSort} from './table-sort';
+import type {TableEmptyCases, TableEmptyCaseType} from './table-empty-case';
+import type {ExclusifyUnion} from './utils/utility-types';
 import type {CardAction} from './card-internal';
 import type {DataAttributes} from './utils/types';
 
@@ -26,14 +42,160 @@ const BORDER_SIZE = '1px';
 type TextAlign = 'left' | 'right' | 'center';
 type VerticalAlign = 'top' | 'middle';
 
+type TableRowContent = {
+    cells: Array<React.ReactNode>;
+    actions?: ReadonlyArray<CardAction | React.ReactElement>;
+};
+
+type TableRowObject = TableRowContent & {
+    /**
+     * Stable and unique identity of the row, used as its React key, so focus and the state inside the cells
+     * follow the row
+     */
+    id?: string;
+};
+
+/**
+ * A row of a Table with sort or filter controls. The product reorders or removes rows, and without an id React
+ * would move the state of the cells (a checked box, the focus) to another row
+ */
+type TableIdentifiedRow = TableRowContent & {
+    /** Stable and unique identity of the row, used as its React key */
+    id: string;
+};
+
+type TableRow = Array<React.ReactNode> | TableRowObject;
+
+const getRowKey = (row: TableRow, rowIndex: number): string | number =>
+    !Array.isArray(row) && row.id !== undefined ? `id:${row.id}` : rowIndex;
+
+// The Table cannot use an effect (it has no "use client"), so it remembers what it logged during render
+const loggedDuplicatedIdsMessages = new Set<string>();
+
+const logDuplicatedRowIds = (content: ReadonlyArray<TableRow>) => {
+    const seenIds = new Set<string>();
+    const duplicatedIds = new Set<string>();
+
+    for (const row of content) {
+        if (Array.isArray(row) || row.id === undefined) {
+            continue;
+        }
+
+        if (seenIds.has(row.id)) {
+            duplicatedIds.add(row.id);
+        }
+        seenIds.add(row.id);
+    }
+
+    if (duplicatedIds.size === 0) {
+        return;
+    }
+
+    const message = `Table: every row id must be unique. Duplicated ids: ${[...duplicatedIds].join(', ')}`;
+    if (loggedDuplicatedIdsMessages.has(message)) {
+        return;
+    }
+
+    loggedDuplicatedIdsMessages.add(message);
+    console.error(message);
+};
+
+type TableSortProps = {
+    /**
+     * The sorted column, or null. The Table does not reorder the rows: `content` must come already sorted,
+     * for example from the server
+     */
+    sort: TableSort | null;
+    /** Called with the next state by the header sort controls */
+    onSortChange: (sort: TableSort | null) => void;
+    /**
+     * Disables the controls of the header while the content loads, for example while the server answers.
+     * The sort state and the active filters stay visible, and the controls keep the focus
+     */
+    headerControlsDisabled?: boolean;
+};
+
+type TableFilterProps = {
+    /**
+     * Called during render for every column with `filter`. Return `renderTrigger(...)`, alone or as the
+     * `renderTarget` of a Menu, or null for no trigger. The product filters `content` itself. Keep it pure:
+     * side effects go in `onPress`. Like `onSortChange`, it needs a client component as the parent of the
+     * Table
+     */
+    renderFilter: (props: TableFilterRenderProps) => React.ReactNode;
+    /**
+     * Disables the controls of the header while the content loads, for example while the server answers.
+     * The sort state and the active filters stay visible, and the controls keep the focus
+     */
+    headerControlsDisabled?: boolean;
+};
+
+type TableNoSortProps = {sort?: undefined; onSortChange?: undefined};
+type TableNoFilterProps = {renderFilter?: undefined};
+
+// A plain object type, not the intersection of the two "non" heading types: it keeps the excess property check
+type TablePlainHeading =
+    | React.ReactNode
+    | (Extract<TableHeadingCell, {sortable?: false}> & {filter?: undefined});
+
+/**
+ * One union with `heading` in every branch. Two unions that both declare `heading` would make its type an
+ * intersection of two array types, and TypeScript skips the excess property check on such a type: a
+ * misspelled key in a heading item would compile
+ */
+type TableHeadingProps = ExclusifyUnion<
+    | ({
+          /**
+           * Every item can be a plain node or an object with a `title`, an optional `slot`, and the sort and
+           * filter settings of the column
+           */
+          heading?: Array<TableHeading>;
+          /** Every row needs an `id`, because the product reorders and filters the rows */
+          content?: Array<TableIdentifiedRow>;
+      } & TableSortProps &
+          TableFilterProps)
+    | ({
+          /** A column with `filter` needs the `renderFilter` prop */
+          heading?: Array<TableNonFilterableHeading>;
+          /** Every row needs an `id`, because the product reorders the rows */
+          content?: Array<TableIdentifiedRow>;
+      } & TableSortProps &
+          TableNoFilterProps)
+    | ({
+          /** A sortable column needs the `sort` and `onSortChange` props */
+          heading?: Array<TableNonSortableHeading>;
+          /** Every row needs an `id`, because a filter removes rows and the others move */
+          content?: Array<TableIdentifiedRow>;
+      } & TableNoSortProps &
+          TableFilterProps)
+    | ({
+          /** A sortable column needs the `sort` and `onSortChange` props, a column with `filter` the `renderFilter` prop */
+          heading?: Array<TablePlainHeading>;
+          content?: Array<TableRow>;
+      } & TableNoSortProps &
+          TableNoFilterProps)
+>;
+
 type TableProps = {
-    heading?: Array<React.ReactNode>;
-    content?: Array<
-        | Array<React.ReactNode>
-        | {cells: Array<React.ReactNode>; actions: ReadonlyArray<CardAction | React.ReactElement>}
-    >;
     boxed?: boolean;
-    emptyCase?: React.ReactNode;
+    /**
+     * Shown when `content` has no rows. A text for each cause (`{noData, noResults, error}`), or one text for every cause.
+     * The Table shows, and announces, the text of `emptyCaseType`
+     */
+    emptyCase?: React.ReactNode | TableEmptyCases;
+    /**
+     * The cause of the empty state. The Table cannot know it, because the product loads and filters `content`:
+     * 'noData' (default) when there is no data, 'noResults' when the filters leave no row, 'error' when the content
+     * cannot load. Screen readers hear the text of 'noResults' politely and the text of 'error' at once
+     */
+    emptyCaseType?: TableEmptyCaseType;
+    /**
+     * Announced politely to screen readers each time it changes, for example "3 foods match the filters" after a
+     * filter. The Table cannot know why `content` changed, so give it only for a change that the user must hear,
+     * not for a new page or a refresh. Without rows, the Table announces the `emptyCase` text instead.
+     * The same text is not announced again, so name the filter in it: "3 foods match Rarity: Rare", not "3 foods"
+     */
+    rowsAnnouncement?: string;
     /**
      * In mobile, the table will be scrollable horizontally by default. Alternatively, you can set it to 'collapse-rows', which will
      * render every row as a card
@@ -66,7 +228,7 @@ type TableProps = {
     'aria-label'?: string;
     'aria-labelledby'?: string;
     'aria-describedby'?: string;
-};
+} & TableHeadingProps;
 
 const CellActionIconButton = (props: CardAction) => {
     // We render IconButton if Icon prop was passed. Otherwise, ToggleIconButton will be used
@@ -105,23 +267,33 @@ export const Table = React.forwardRef(
     (
         {
             dataAttributes,
-            heading = [],
+            heading: headingProp,
             content = [],
             boxed,
             responsive,
             fullWidth = true,
             maxHeight,
             emptyCase,
+            emptyCaseType,
+            rowsAnnouncement,
             columnTextAlign = defaultTextAlign,
             rowVerticalAlign = 'middle',
             columnWidth,
             hideHeaders,
             scrollOverResponsiveLayout,
             rowHeaderIndex,
+            sort,
+            onSortChange,
+            headerControlsDisabled,
+            renderFilter,
             ...otherProps
         }: TableProps,
         ref: React.Ref<HTMLDivElement>
     ) => {
+        // Every branch of the props has its own heading type: one wide type for the code below
+        const heading: ReadonlyArray<TableHeading> = headingProp ?? [];
+        const activeEmptyCase = getActiveEmptyCase(emptyCase, emptyCaseType);
+
         const getColumnTextAlign = (column: number) => {
             if (Array.isArray(columnTextAlign)) {
                 return columnTextAlign[column] ?? defaultTextAlign;
@@ -129,14 +301,42 @@ export const Table = React.forwardRef(
             return columnTextAlign;
         };
 
+        // The types already forbid a sortable heading without the sort props, but a JavaScript consumer can still send one.
+        // onSortChange comes first: after `sort !== undefined` TypeScript considers it always defined
+        const getHeaderCellSortProps = (header: TableHeading): TableHeaderCellSortProps =>
+            isSortableHeading(header) && onSortChange && sort !== undefined
+                ? {heading: header, sort, onSortChange, sortDisabled: headerControlsDisabled}
+                : {heading: header, sort};
+
+        // renderTrigger renders a client component, so this module stays without "use client"
+        const getFilterTrigger = (header: TableHeading, column: number): React.ReactNode => {
+            const filter = getHeadingFilter(header);
+            if (!filter || !renderFilter) {
+                return null;
+            }
+
+            return renderFilter({
+                column,
+                renderTrigger: (triggerProps) => (
+                    <TableFilterTrigger {...triggerProps} filter={filter} disabled={headerControlsDisabled} />
+                ),
+            });
+        };
+
         const collapsedRowsMode = responsive === 'collapse-rows';
         const hideHeadersInMobile = hideHeaders === true || hideHeaders === 'mobile';
         const hideHeadersInDesktop = hideHeaders === true || hideHeaders === 'desktop';
 
-        const hasActionsColumn = content.some((row) => !Array.isArray(row) && row.actions.length > 0);
+        const hasActionsColumn = content.some((row) => !Array.isArray(row) && !!row.actions?.length);
+
+        if (process.env.NODE_ENV !== 'production') {
+            logDuplicatedRowIds(content);
+        }
 
         const table = (
-            <table
+            <TableElementWithSortStatus
+                heading={heading}
+                sort={sort}
                 className={classNames(styles.table, {
                     [styles.boxed]: boxed,
                     [styles.collapsedRowsInMobile]: collapsedRowsMode,
@@ -158,9 +358,10 @@ export const Table = React.forwardRef(
                             wordBreak={false}
                         >
                             {heading.map((header, idx) => (
-                                <th
-                                    scope="col"
+                                <TableHeaderCell
                                     key={idx}
+                                    textAlign={getColumnTextAlign(idx)}
+                                    verticalAlign={rowVerticalAlign}
                                     className={classNames(
                                         styles.cellTextAlign[getColumnTextAlign(idx)],
                                         styles.verticalAlign[rowVerticalAlign],
@@ -170,10 +371,11 @@ export const Table = React.forwardRef(
                                                 idx === heading.length - 1 && !hasActionsColumn,
                                         }
                                     )}
-                                    style={{minWidth: columnWidth?.[idx], width: columnWidth?.[idx]}}
-                                >
-                                    {header}
-                                </th>
+                                    columnWidth={columnWidth?.[idx]}
+                                    column={idx}
+                                    filterTrigger={getFilterTrigger(header, idx)}
+                                    {...getHeaderCellSortProps(header)}
+                                />
                             ))}
                             {hasActionsColumn && <TableActionsHeader />}
                         </Text1>
@@ -207,7 +409,7 @@ export const Table = React.forwardRef(
 
                             return (
                                 // Add position relative because in collapse-rows mode, actions are positioned absolutely in the row
-                                <tr key={rowIdx} style={{position: 'relative'}}>
+                                <tr key={getRowKey(row, rowIdx)} style={{position: 'relative'}}>
                                     {rowCells.map((cell, idx) => {
                                         const isCollapsedRowsLastItem =
                                             rowHeaderIndex === rowCells.length - 1
@@ -248,12 +450,7 @@ export const Table = React.forwardRef(
                                                     collapsedRowsMode &&
                                                     heading[idx] &&
                                                     !hideHeadersInMobile && (
-                                                        // this is aria-hidden because screen readers already read the column heading from the th
-                                                        <div className={styles.mobileCellHeading} aria-hidden>
-                                                            <Text1 medium color={vars.colors.textSecondary}>
-                                                                {heading[idx]}
-                                                            </Text1>
-                                                        </div>
+                                                        <TableCardColumnLabel heading={heading[idx]} />
                                                     )}
 
                                                 <TableCellText
@@ -334,23 +531,33 @@ export const Table = React.forwardRef(
                     ) : (
                         <tr>
                             <td
+                                data-table-empty-case
                                 colSpan={heading.length}
                                 className={classNames({[styles.rowLastCollapsedItem]: collapsedRowsMode})}
                             >
-                                {typeof emptyCase === 'string' ? (
+                                {typeof activeEmptyCase === 'string' ? (
                                     <Box paddingY={56}>
                                         <Text2 regular textAlign="center" as="div">
-                                            {emptyCase}
+                                            {activeEmptyCase}
                                         </Text2>
                                     </Box>
                                 ) : (
-                                    emptyCase
+                                    activeEmptyCase
                                 )}
                             </td>
                         </tr>
                     )}
                 </tbody>
-            </table>
+            </TableElementWithSortStatus>
+        );
+
+        const rowsLiveRegion = (
+            <TableRowsAnnouncement
+                emptyCaseType={emptyCaseType}
+                isEmpty={content.length === 0}
+                activeEmptyCase={activeEmptyCase}
+                rowsAnnouncement={rowsAnnouncement}
+            />
         );
 
         const getScrollContainerStyles = (overResponsiveLayout = false) => {
@@ -380,7 +587,10 @@ export const Table = React.forwardRef(
                     ref={ref}
                     dataAttributes={{testid: 'Table', ...dataAttributes}}
                 >
-                    <div {...getScrollContainerStyles()}>{table}</div>
+                    <div {...getScrollContainerStyles()}>
+                        {table}
+                        {rowsLiveRegion}
+                    </div>
                 </InternalBoxed>
             );
         }
@@ -392,6 +602,7 @@ export const Table = React.forwardRef(
                 {...getScrollContainerStyles(scrollOverResponsiveLayout)}
             >
                 {table}
+                {rowsLiveRegion}
             </div>
         );
     }

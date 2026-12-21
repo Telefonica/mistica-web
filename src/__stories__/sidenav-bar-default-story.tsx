@@ -2,14 +2,14 @@
 
 import * as React from 'react';
 import {SidenavBar} from '..';
-import IconHomeRegular from '../generated/mistica-icons/icon-home-regular';
-import IconSearchRegular from '../generated/mistica-icons/icon-search-regular';
-import IconFolderRegular from '../generated/mistica-icons/icon-folder-regular';
-import IconBellRegular from '../generated/mistica-icons/icon-bell-regular';
-import IconSettingsRegular from '../generated/mistica-icons/icon-settings-regular';
-import IconDocumentsRegular from '../generated/mistica-icons/icon-documents-regular';
-import IconStarRegular from '../generated/mistica-icons/icon-star-regular';
-import IconCheckRegular from '../generated/mistica-icons/icon-check-regular';
+import IconHomeRegular from '@telefonica/mistica-icons/icon-home-regular';
+import IconSearchRegular from '@telefonica/mistica-icons/icon-search-regular';
+import IconFolderRegular from '@telefonica/mistica-icons/icon-folder-regular';
+import IconBellRegular from '@telefonica/mistica-icons/icon-bell-regular';
+import IconSettingsRegular from '@telefonica/mistica-icons/icon-settings-regular';
+import IconDocumentsRegular from '@telefonica/mistica-icons/icon-documents-regular';
+import IconStarRegular from '@telefonica/mistica-icons/icon-star-regular';
+import IconCheckRegular from '@telefonica/mistica-icons/icon-check-regular';
 import {Placeholder} from '../placeholder';
 import Callout from '../callout';
 import Circle from '../circle';
@@ -331,7 +331,7 @@ export const Default = ({
                                             onPress runs a custom action. See &quot;Search (onPress)&quot;.
                                         </ListItem>
                                         <ListItem>
-                                            children makes the item a parent of nested items. See
+                                            children makes the item a parent of second-level items. See
                                             &quot;Projects&quot; and &quot;Teams&quot;. Such an item takes
                                             neither href nor onPress.
                                         </ListItem>
@@ -414,9 +414,6 @@ export default {
     component: SidenavBar,
     parameters: {
         fullScreen: true,
-        docs: {
-            source: {state: 'open'},
-        },
         controls: {
             expanded: true,
         },
@@ -528,7 +525,7 @@ export default {
         longLabels: {
             control: {type: 'boolean'},
             description:
-                'Gives a long text to one section title, to one stand-alone item, to one item with a right slot and to one nested item. Such a text wraps over several lines, and the row grows with it. It never truncates. The stand-alone item carries a single word, which breaks inside the word.',
+                'Gives a long text to one section title, to one stand-alone item, to one item with a right slot and to one second-level item. Such a text wraps over several lines, and the row grows with it. It never truncates. The stand-alone item carries a single word, which breaks inside the word.',
         },
         showCollapseButton: {
             control: {type: 'boolean'},

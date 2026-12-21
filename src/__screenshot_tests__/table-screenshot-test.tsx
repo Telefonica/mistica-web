@@ -1,4 +1,5 @@
-import {openStoryPage} from '../test-utils';
+import {test, expectScreenshot} from '../test-utils/playwright';
+import {openStoryPage, screen} from '../test-utils';
 
 const cases = [
     [
@@ -110,6 +111,22 @@ const cases = [
         {
             device: 'DESKTOP',
             args: {hideHeaders: 'mobile'},
+            fullPageScreenshot: false,
+        },
+    ],
+    [
+        'desktop header slot',
+        {
+            device: 'DESKTOP',
+            args: {headerSlot: true},
+            fullPageScreenshot: false,
+        },
+    ],
+    [
+        'desktop boxed header slot',
+        {
+            device: 'DESKTOP',
+            args: {headerSlot: true, boxed: true},
             fullPageScreenshot: false,
         },
     ],
@@ -274,6 +291,14 @@ const cases = [
         },
     ],
     [
+        'tablet collapse-rows boxed with header slot',
+        {
+            device: 'TABLET',
+            args: {numItems: 3, boxed: true, responsive: 'collapse-rows', headerSlot: true},
+            fullPageScreenshot: true,
+        },
+    ],
+    [
         'tablet collapse-rows boxed with rowHeaderIndex = 0',
         {
             device: 'TABLET',
@@ -289,13 +314,117 @@ const cases = [
     ],
 ] as const;
 
-test.each(cases)('Table %s', async (_name, {device, args, fullPageScreenshot}) => {
-    const page = await openStoryPage({
+for (const testCase of cases) {
+    const [, {device, args, fullPageScreenshot}] = testCase;
+    test(`Table ${testCase[0]}`, async () => {
+        const page = await openStoryPage({
+            id: 'components-table--default',
+            device,
+            args,
+        });
+
+        await expectScreenshot(page, {...{fullPage: fullPageScreenshot}});
+    });
+}
+
+const openSortableTable = (args: Record<string, unknown> = {}) =>
+    openStoryPage({
         id: 'components-table--default',
-        device,
-        args,
+        device: 'DESKTOP',
+        args: {sortable: true, ...args},
     });
 
-    const image = await page.screenshot({fullPage: fullPageScreenshot});
-    expect(image).toMatchImageSnapshot();
+test('Table desktop sortable, unsorted', async () => {
+    const page = await openSortableTable();
+
+    await expectScreenshot(page, {fullPage: false});
+});
+
+test('Table desktop sortable, sorted ascending with a press on the title', async () => {
+    const page = await openSortableTable();
+
+    // A press on the coordinates of the title, not on the button: the whole cell must sort
+    const titleBox = await (await screen.findByText('Calories')).boundingBox();
+    if (!titleBox) {
+        throw new Error('The title of the Calories column is not visible');
+    }
+    await page.mouse.click(titleBox.x + titleBox.width / 2, titleBox.y + titleBox.height / 2);
+    // the pointer would keep the hover background on the sorted header
+    await page.mouse.move(0, 0);
+
+    await expectScreenshot(page, {fullPage: false});
+});
+
+test('Table desktop sortable, hover on an unsorted header', async () => {
+    const page = await openSortableTable({boxed: true});
+
+    await (await screen.findByRole('columnheader', {name: 'Tasty Factor'})).hover();
+
+    await expectScreenshot(page, {fullPage: false});
+});
+
+test('Table desktop sortable, keyboard focus', async () => {
+    const page = await openSortableTable();
+
+    await (await screen.findByRole('button', {name: 'Calories'})).focus();
+    await page.keyboard.press('Tab');
+
+    await expectScreenshot(page, {fullPage: false});
+});
+
+test('Table desktop sortable with header slot, sorted descending', async () => {
+    const page = await openSortableTable({headerSlot: true});
+
+    const caloriesButton = await screen.findByRole('button', {name: 'Calories'});
+    await caloriesButton.click();
+    await caloriesButton.click();
+    await page.mouse.move(0, 0);
+
+    await expectScreenshot(page, {fullPage: false});
+});
+
+test('Table desktop sortable with tooltip, hover', async () => {
+    const page = await openSortableTable({sortTooltip: true});
+
+    await (await screen.findByRole('button', {name: 'Calories'})).hover();
+
+    await expectScreenshot(page, {fullPage: false});
+});
+
+test('Table desktop filterable, regular triggers', async () => {
+    const page = await openStoryPage({
+        id: 'components-table--default',
+        device: 'DESKTOP',
+        args: {filterable: true},
+    });
+
+    await expectScreenshot(page, {fullPage: false});
+});
+
+test('Table desktop sortable and filterable, active filter', async () => {
+    const page = await openSortableTable({filterable: true});
+
+    await (await screen.findByRole('button', {name: 'Filter calories'})).click();
+    await (await screen.findByRole('menuitemcheckbox', {name: 'Up to 300 kcal'})).click();
+    await page.mouse.move(0, 0);
+
+    await expectScreenshot(page, {fullPage: false});
+});
+
+test('Table desktop sortable and filterable, Menu open', async () => {
+    const page = await openSortableTable({filterable: true});
+
+    await (await screen.findByRole('button', {name: 'Filter calories'})).click();
+    await screen.findByRole('menuitemcheckbox', {name: 'All'});
+
+    await expectScreenshot(page, {fullPage: false});
+});
+
+test('Table desktop sortable with tooltip and filterable, hover on the filter trigger', async () => {
+    const page = await openSortableTable({filterable: true, sortTooltip: true});
+
+    // Neither the sort hover background nor the sort tooltip shows on the filter trigger
+    await (await screen.findByRole('button', {name: 'Filter calories'})).hover();
+
+    await expectScreenshot(page, {fullPage: false});
 });

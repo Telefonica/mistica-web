@@ -15,6 +15,7 @@ import {useThemeVariant} from './theme-variant-context';
 import {CSSTransition} from 'react-transition-group';
 import {isRunningAcceptanceTest} from './utils/platform';
 import Inline from './inline';
+import {useDefaultTracking} from './utils/analytics';
 
 import type {ExclusifyUnion} from './utils/utility-types';
 import type {DataAttributes, TrackingEvent} from './utils/types';
@@ -43,6 +44,7 @@ interface AccordionItemContentProps {
     content: React.ReactNode;
     dataAttributes?: DataAttributes;
     trackingEvent?: TrackingEvent | ReadonlyArray<TrackingEvent>;
+    trackEvent?: boolean;
     role?: string;
     detail?: string;
     right?: React.ReactNode;
@@ -123,28 +125,13 @@ const getAccordionItemIndex = (element: Element | null) => {
         .findIndex((e) => e === element);
 };
 
-const getAssetText = (asset: React.ReactNode): string => {
-    if (!React.isValidElement(asset)) return '';
-
-    const props = asset.props as {alt?: unknown; 'aria-label'?: unknown};
-
-    if (typeof props.alt === 'string' && props.alt.trim()) {
-        return props.alt.trim();
-    }
-
-    if (typeof props['aria-label'] === 'string' && props['aria-label'].trim()) {
-        return props['aria-label'].trim();
-    }
-
-    return '';
-};
-
 const AccordionItemContent = React.forwardRef<TouchableElement, AccordionItemContentProps>(
     (
         {
             content,
             dataAttributes,
             trackingEvent,
+            trackEvent,
             right,
             'aria-label': ariaLabel,
             'aria-labelledby': ariaLabelledby,
@@ -152,16 +139,13 @@ const AccordionItemContent = React.forwardRef<TouchableElement, AccordionItemCon
         },
         ref
     ) => {
+        const getDefaultTrackingEvent = useDefaultTracking();
         const panelContainerRef = React.useRef<HTMLDivElement | null>(null);
         const itemRef = React.useRef<HTMLDivElement | null>(null);
         const {index, toggle} = useAccordionContext();
         const variant = useThemeVariant();
         const labelId = React.useId();
         const panelId = React.useId();
-
-        const assetText = getAssetText(props.asset);
-
-        const computedAriaLabel = ariaLabel ?? [props.title, assetText].filter(Boolean).join(' ');
 
         const [itemIndex, setItemIndex] = React.useState<number>();
         const isOpen = itemIndex !== undefined && index?.includes(itemIndex);
@@ -191,10 +175,17 @@ const AccordionItemContent = React.forwardRef<TouchableElement, AccordionItemCon
                     onPress={() => {
                         if (itemIndex !== undefined) toggle(itemIndex);
                     }}
-                    trackingEvent={trackingEvent}
+                    trackingEvent={
+                        trackingEvent ??
+                        getDefaultTrackingEvent({
+                            componentType: 'accordion',
+                            componentCopy: props.title,
+                            trackEvent,
+                        })
+                    }
                     aria-expanded={isOpen}
                     aria-controls={panelId}
-                    aria-label={computedAriaLabel}
+                    aria-label={ariaLabel}
                     aria-labelledby={ariaLabelledby}
                 >
                     <div className={styles.accordionContentPadding}>

@@ -1,18 +1,23 @@
 import * as React from 'react';
 import {
+    Align,
+    Box,
+    ButtonPrimary,
+    ButtonSecondary,
+    Popover,
     Stack,
     Text3,
     Tooltip,
     Placeholder,
-    IconShopRegular,
     Title3,
     Grid,
     GridItem,
     DataCard,
     Circle,
-    IconAcademicRegular,
 } from '..';
 import {vars} from '../skins/skin-contract.css';
+import IconShopRegular from '@telefonica/mistica-icons/icon-shop-regular';
+import IconAcademicRegular from '@telefonica/mistica-icons/icon-academic-regular';
 
 export default {
     title: 'Private/Tooltip',
@@ -215,3 +220,68 @@ export const WithTargetStyles: StoryComponent = () => {
 };
 
 WithTargetStyles.storyName = 'With custom styles for target';
+
+const TARGET_AREA_HEIGHT = 240;
+const INITIAL_CONTENT_HEIGHT = 100;
+const EXPANDED_CONTENT_HEIGHT = 300;
+const TOOLTIP_WIDTH = 200;
+
+export const GrowingContent: StoryComponent<{component: 'Tooltip' | 'Popover'; open: boolean}> = ({
+    component,
+    open,
+}) => {
+    const [expanded, setExpanded] = React.useState(false);
+    const Component = component === 'Popover' ? Popover : Tooltip;
+    return (
+        <Align x="center" y="end" height={TARGET_AREA_HEIGHT}>
+            <Component
+                open={open}
+                position="top"
+                width={TOOLTIP_WIDTH}
+                target={<ButtonPrimary onPress={() => setExpanded(true)}>Expand content</ButtonPrimary>}
+                slot={<Placeholder height={expanded ? EXPANDED_CONTENT_HEIGHT : INITIAL_CONTENT_HEIGHT} />}
+            />
+        </Align>
+    );
+};
+
+GrowingContent.args = {component: 'Tooltip', open: false};
+GrowingContent.argTypes = {
+    component: {options: ['Tooltip', 'Popover'], control: {type: 'select'}},
+    open: {control: {type: 'boolean'}},
+};
+
+export const TouchFocus: StoryComponent = () => (
+    <div style={{padding: 32}}>
+        <Stack space={64}>
+            <Tooltip
+                target={<input aria-label="Text target" />}
+                description="Input help"
+                slot={<ButtonPrimary onPress={() => {}}>Tooltip action</ButtonPrimary>}
+                position="bottom"
+                delay={false}
+            />
+            <ButtonPrimary onPress={() => {}}>Next control</ButtonPrimary>
+        </Stack>
+    </div>
+);
+
+export const PlainTouchFocus: StoryComponent = () => (
+    <Box padding={32}>
+        <Stack space={64}>
+            <Tooltip
+                target={
+                    <input
+                        aria-label="Campo de prueba"
+                        placeholder="Haz clic o entra con Tab"
+                        style={{width: 240, height: 48, padding: 8}}
+                    />
+                }
+                description="Ayuda del campo"
+                position="bottom"
+                delay={false}
+            />
+            <ButtonSecondary onPress={() => {}}>Siguiente</ButtonSecondary>
+        </Stack>
+    </Box>
+);

@@ -16,10 +16,10 @@ import {applyCssVars} from './utils/css';
 import {useScreenSize, useTheme} from './hooks';
 import {IconButton} from './icon-button';
 import {Logo} from './logo';
-import IconPanelExpandRegular from './generated/mistica-icons/icon-panel-expand-regular';
-import IconPanelCollapseRegular from './generated/mistica-icons/icon-panel-collapse-regular';
+import IconPanelExpandRegular from '@telefonica/mistica-icons/icon-panel-expand-regular';
+import IconPanelCollapseRegular from '@telefonica/mistica-icons/icon-panel-collapse-regular';
 import {SidenavFirstLevelItem} from './sidenav-bar-first-level-item';
-import {SidenavNestedItem} from './sidenav-bar-nested-item';
+import {renderSidenavSecondLevelItem} from './sidenav-bar-second-level-item';
 import {SidenavSection} from './sidenav-bar-section';
 import {SidenavDoublePanel} from './sidenav-bar-panel';
 import {SidenavBarMobile} from './sidenav-bar-mobile';
@@ -43,7 +43,7 @@ import type {DataAttributes} from './utils/types';
 import type {
     SidenavEntry,
     SidenavFirstLevelItem as SidenavFirstLevelItemData,
-    SidenavNestedItem as SidenavNestedItemData,
+    SidenavSecondLevelItem as SidenavSecondLevelItemData,
     SidenavLogo,
     SidenavSlot,
     SidenavSlotRenderProps,
@@ -159,21 +159,6 @@ type SidenavBarProps = SidenavBarBaseProps &
           }
     >;
 
-const renderNestedItem = (item: SidenavNestedItemData): React.ReactElement => (
-    <SidenavNestedItem
-        key={item.id}
-        id={item.id}
-        label={item.label}
-        asset={item.asset}
-        rightSlot={item.rightSlot}
-        href={item.href}
-        to={item.to}
-        onPress={item.onPress}
-        newTab={item.newTab}
-        onNavigate={item.onNavigate}
-    />
-);
-
 const renderFirstLevelItem = (
     item: SidenavFirstLevelItemData,
     {standalone}: {standalone?: boolean} = {}
@@ -187,15 +172,13 @@ const renderFirstLevelItem = (
         rightSlot={item.rightSlot}
         standalone={standalone}
         defaultOpen={item.defaultOpen}
-        childIds={item.children?.map((child) => child.id)}
+        secondLevelItems={item.children}
         href={item.href}
         to={item.to}
         onPress={item.onPress}
         newTab={item.newTab}
         onNavigate={item.onNavigate}
-    >
-        {item.children?.map((child) => renderNestedItem(child))}
-    </SidenavFirstLevelItem>
+    />
 );
 
 /**
@@ -214,6 +197,30 @@ const findFirstLevelItem = (
     itemId: string
 ): SidenavFirstLevelItemData | undefined => getFirstLevelItems(entries).find((item) => item.id === itemId);
 
+/** Returns the parent whose second column stays open after the selection changes. */
+const getPanelOpenForItemIdAfterSelection = ({
+    entries,
+    selectedItemId,
+    panelOpenForItemId,
+}: {
+    entries?: ReadonlyArray<SidenavEntry>;
+    selectedItemId?: string | null;
+    panelOpenForItemId: string | null;
+}): string | null => {
+    if (!entries || !selectedItemId || panelOpenForItemId === null) {
+        return panelOpenForItemId;
+    }
+
+    const parent = findParentOfItem(entries, selectedItemId);
+    if (parent) {
+        return parent.id;
+    }
+
+    const firstLevelItem = findFirstLevelItem(entries, selectedItemId);
+    const hasNothingToShow = firstLevelItem && !firstLevelItem.children?.length;
+    return hasNothingToShow ? null : panelOpenForItemId;
+};
+
 /**
  * Development-only validation of the entries. It walks the data instead of checking inside each
  * `SidenavItem` render: every item of the sidenav comes from this data, so one walk covers all of
@@ -223,7 +230,7 @@ const validateSidenavEntries = (entries: ReadonlyArray<SidenavEntry>): void => {
     const seenIds = new Set<string>();
     const duplicateIds = new Set<string>();
 
-    const visitItem = (item: SidenavFirstLevelItemData | SidenavNestedItemData, level: number): void => {
+    const visitItem = (item: SidenavFirstLevelItemData | SidenavSecondLevelItemData, level: number): void => {
         if (seenIds.has(item.id)) {
             duplicateIds.add(item.id);
         } else {
@@ -332,7 +339,7 @@ const SidenavBar = ({
     const [doublePanelContent, setDoublePanelContent] = React.useState<{
         itemId: string;
         label: string;
-        children: ReadonlyArray<SidenavNestedItemData>;
+        children: ReadonlyArray<SidenavSecondLevelItemData>;
     } | null>(null);
 
     // The settled state follows `collapsed` once the rail rests. A user who turned motion down sees no
@@ -374,7 +381,7 @@ const SidenavBar = ({
 
     // The second column follows the selection, which can also move from outside of the sidenav (a
     // breadcrumb, a card, a button of the app):
-    //   - a second-level item opens the column on its parent, so that the new selection stays visible;
+    //   - a second-level item moves an already open column to its parent, but leaves a closed column closed;
     //   - a first-level item without children closes the column, because it has nothing to show there;
     //   - a press inside the sidenav closes the column through `selectItemAndClosePanel`, and that press
     //     wins over the selection it carries.
@@ -383,19 +390,14 @@ const SidenavBar = ({
     const [previousSelection, setPreviousSelection] = React.useState(selectedItemId);
     if (selectedItemId !== previousSelection) {
         setPreviousSelection(selectedItemId);
-        if (dismissedSelection !== null) {
-            setDismissedSelection(null);
-        }
-        if (doublePanel && entries && selectedItemId && dismissedSelection !== selectedItemId) {
-            const parent = findParentOfItem(entries, selectedItemId);
-            if (parent) {
-                setPanelOpenForItemId(parent.id);
-            } else {
-                const firstLevelItem = findFirstLevelItem(entries, selectedItemId);
-                if (firstLevelItem && !firstLevelItem.children?.length) {
-                    setPanelOpenForItemId(null);
-                }
-            }
+        setDismissedSelection(null);
+
+        const isSelectedByPressInSidenav = dismissedSelection === selectedItemId;
+
+        if (doublePanel && !isSelectedByPressInSidenav) {
+            setPanelOpenForItemId(
+                getPanelOpenForItemIdAfterSelection({entries, selectedItemId, panelOpenForItemId})
+            );
         }
     }
 
@@ -418,23 +420,30 @@ const SidenavBar = ({
 
     // Only a press outside of the whole bar, or Escape, dismisses the second column: a press inside the
     // bar that lands on no item keeps it open, and a press on an item closes it through
-    // `selectItemAndClosePanel`. A press that also carries a new selection does not race the close: the
-    // adjustment above reopens the column for that selection in the same batch of updates.
+    // `selectItemAndClosePanel`. Defer the outside close until the control has updated the selection:
+    // a selection change cleans up this listener and cancels that close, so an already open column follows
+    // the selected child. A closed column stays closed. A later outside press with no selection change
+    // closes the column without changing the selected item.
     React.useEffect(() => {
         if (!doublePanel || !panelOpenForItemId) {
             return;
         }
 
+        let outsidePressTimeout: ReturnType<typeof setTimeout> | undefined;
+
         const handlePressOutside = (event: MouseEvent) => {
             const container = containerRef.current;
             if (!container) return;
+
             // The browser builds this path when it dispatches the press, so the path still holds the node
-            // that the user pressed and all of its ancestors, even when React replaced them before this
-            // listener ran. Reading `event.target` instead counts a press on a control that swaps its own
+            // that the user pressed and all of its ancestors, even if React replaces them during the event.
+            // Reading `event.target` instead counts a press on a control that swaps its own
             // node as a press outside of the bar: the collapse action swaps its icon, and a parent item
             // swaps its whole row, so both of them closed the column that they should have left alone.
             if (event.composedPath().includes(container)) return;
-            setPanelOpenForItemId(null);
+
+            clearTimeout(outsidePressTimeout);
+            outsidePressTimeout = setTimeout(() => setPanelOpenForItemId(null), 0);
         };
 
         const handleEscape = (event: KeyboardEvent) => {
@@ -443,13 +452,14 @@ const SidenavBar = ({
             }
         };
 
-        document.addEventListener('click', handlePressOutside);
+        document.addEventListener('click', handlePressOutside, true);
         document.addEventListener('keydown', handleEscape);
         return () => {
-            document.removeEventListener('click', handlePressOutside);
+            clearTimeout(outsidePressTimeout);
+            document.removeEventListener('click', handlePressOutside, true);
             document.removeEventListener('keydown', handleEscape);
         };
-    }, [doublePanel, panelOpenForItemId]);
+    }, [doublePanel, panelOpenForItemId, selectedItemId]);
 
     const backgroundStyle = background ? {backgroundColor: background} : undefined;
 
@@ -463,8 +473,15 @@ const SidenavBar = ({
     const footerDividerSentinelRef = React.useRef<HTMLDivElement>(null);
     const bodyRef = React.useRef<HTMLDivElement>(null);
 
+    // The mobile treatment replaces the whole rail, so a trip to a narrow screen unmounts the body and
+    // its sentinels. Both dividers go back to their rest state, and the observers of the new body decide
+    // again: a divider earned by a scroll before the trip does not belong to the body that comes back.
     React.useEffect(() => {
-        if (!bodyRef.current) return;
+        if (!bodyRef.current) {
+            setShowHeaderDivider(false);
+            setShowFooterDivider(false);
+            return;
+        }
 
         // The sentinels have no height, and at rest they sit exactly on the edge of the scrollport. A
         // fractional layout (a boxed sidenav measures 100vh minus its margins) can leave them half a
@@ -495,7 +512,7 @@ const SidenavBar = ({
             headerObserver.disconnect();
             footerObserver.disconnect();
         };
-    }, []);
+    }, [isTabletOrSmaller]);
 
     // The rail is travelling between its two widths. See `columnsWhileMoving`.
     const isMoving = isSidenavMoving(collapseState);
@@ -821,7 +838,9 @@ const SidenavBar = ({
                                 variant={normalizedVariant}
                                 backgroundColor={background}
                             >
-                                {doublePanelContent.children.map((child) => renderNestedItem(child))}
+                                {doublePanelContent.children.map((child) =>
+                                    renderSidenavSecondLevelItem(child, {placement: 'panel'})
+                                )}
                             </SidenavDoublePanel>
                         </CSSTransition>
                     )}

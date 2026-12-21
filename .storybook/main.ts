@@ -3,7 +3,7 @@ import type {StorybookConfig} from '@storybook/react-vite';
 const stories = [
     './welcome-story.tsx',
     '../src/__stories__/*-story.tsx',
-    '../src/icons/__stories__/*-story.tsx',
+    '../packages/mistica-icons/src/__stories__/*-story.tsx',
     '../src/community/__stories__/index-story.tsx',
     '../src/community/__stories__/**/*-story.tsx',
 ];
@@ -23,11 +23,13 @@ const config: StorybookConfig = {
         './font-size-addon/preset.ts',
         './theme-selector-addon/preset.ts',
         './platform-selector-addon/preset.ts',
+        './density-addon/preset.ts',
+        './story-code-addon/preset.ts',
     ],
 
     framework: '@storybook/react-vite',
 
-    staticDirs: ['./css/fonts'],
+    staticDirs: ['../assets/fonts'],
 
     /** hide interactions tab */
     features: {

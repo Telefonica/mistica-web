@@ -1,14 +1,7 @@
 import * as React from 'react';
-import {
-    Popover,
-    skinVars,
-    IconMobileDeviceRegular,
-    IconShopRegular,
-    Circle,
-    Placeholder,
-    ResponsiveLayout,
-    Touchable,
-} from '..';
+import {Popover, skinVars, Circle, Placeholder, ResponsiveLayout, Touchable} from '..';
+import IconMobileDeviceRegular from '@telefonica/mistica-icons/icon-mobile-device-regular';
+import IconShopRegular from '@telefonica/mistica-icons/icon-shop-regular';
 import avatarImg from './images/avatar.jpg';
 
 import type {Variant} from '../theme-variant-context';
@@ -19,8 +12,10 @@ export default {
 };
 
 type PopoverArgs = {
+    trackEvent?: boolean;
     asset: 'icon' | 'image' | 'none';
-    position: 'top' | 'bottom' | 'left' | 'right';
+    position: 'default' | 'top' | 'bottom' | 'left' | 'right';
+    alignment: 'default' | 'start' | 'middle' | 'end';
     title: string;
     description: string;
     slot: boolean;
@@ -30,8 +25,10 @@ type PopoverArgs = {
 };
 
 export const Default: StoryComponent<PopoverArgs> = ({
+    trackEvent,
     asset,
     position,
+    alignment,
     title,
     description,
     slot,
@@ -89,8 +86,10 @@ export const Default: StoryComponent<PopoverArgs> = ({
         <ResponsiveLayout fullWidth variant={variantOutside}>
             <div style={{width: '100vw', height: '100vh'}}>
                 <Popover
+                    trackEvent={trackEvent}
                     asset={icon}
-                    position={position}
+                    position={position === 'default' ? undefined : position}
+                    alignment={alignment === 'default' ? undefined : alignment}
                     target={
                         <div
                             style={{
@@ -121,9 +120,11 @@ export const Default: StoryComponent<PopoverArgs> = ({
 };
 
 Default.args = {
+    trackEvent: undefined,
     targetHorizontalPosition: 'center',
     targetVerticalPosition: 'center',
-    position: 'top',
+    position: 'default',
+    alignment: 'default',
     title: 'Title',
     description: 'A description',
     slot: false,
@@ -132,6 +133,7 @@ Default.args = {
 } as const;
 
 Default.argTypes = {
+    trackEvent: {options: [undefined, true, false], control: {type: 'select'}},
     targetHorizontalPosition: {
         options: ['left', 'center', 'right'],
         control: {type: 'select'},
@@ -140,8 +142,12 @@ Default.argTypes = {
         options: ['top', 'center', 'bottom'],
         control: {type: 'select'},
     },
+    alignment: {
+        options: ['default', 'start', 'middle', 'end'],
+        control: {type: 'select'},
+    },
     position: {
-        options: ['top', 'bottom', 'left', 'right'],
+        options: ['default', 'top', 'bottom', 'left', 'right'],
         control: {type: 'select'},
     },
     asset: {

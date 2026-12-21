@@ -9,21 +9,16 @@ import {
     skinVars,
     Placeholder,
     Tag,
-    IconThumbUpFilled,
-    IconMobileDeviceRegular,
     Image,
     Inline,
     Avatar,
-    IconTrashCanRegular,
-    IconPauseFilled,
-    IconPlayFilled,
+    IconButton,
     ResponsiveLayout,
     NegativeBox,
     Title2,
     OrderedList,
     UnorderedList,
     ListItem,
-    IconLightningFilled,
     Box,
     Text1,
     Text2,
@@ -37,6 +32,14 @@ import {
     Text10,
     Stack,
 } from '..';
+import IconThumbUpFilled from '@telefonica/mistica-icons/icon-thumb-up-filled';
+import IconMobileDeviceRegular from '@telefonica/mistica-icons/icon-mobile-device-regular';
+import IconTrashCanRegular from '@telefonica/mistica-icons/icon-trash-can-regular';
+import IconPauseFilled from '@telefonica/mistica-icons/icon-pause-filled';
+import IconPlayFilled from '@telefonica/mistica-icons/icon-play-filled';
+import IconHeartFilled from '@telefonica/mistica-icons/icon-heart-filled';
+import IconHeartRegular from '@telefonica/mistica-icons/icon-heart-regular';
+import IconLightningFilled from '@telefonica/mistica-icons/icon-lightning-filled';
 import usingVrImg from './images/using-vr.jpg';
 import laptopImg from './images/laptop.jpg';
 import avatarImg from './images/avatar.jpg';
@@ -53,6 +56,7 @@ export default {
 };
 
 type Args = {
+    trackEvent?: boolean;
     headline: string;
     title: string;
     subtitle: string;
@@ -78,6 +82,7 @@ const Template: StoryComponent<
         variant?: 'default' | 'brand';
     }
 > = ({
+    trackEvent,
     boxed,
     headline,
     title,
@@ -103,6 +108,8 @@ const Template: StoryComponent<
     const getControlProps = (index: number) => {
         let controlProps: any = {};
         const onPress = () => alert('Pressed');
+        const defaultControlValue = boxed ? index % 2 === 0 : true;
+
         switch (control) {
             case 'chevron':
                 controlProps = {href: 'https://example.org', newTab: true};
@@ -113,7 +120,7 @@ const Template: StoryComponent<
             case 'switch':
                 controlProps = {
                     switch: {
-                        defaultValue: true,
+                        defaultValue: defaultControlValue,
                         onChange: () => {},
                     },
                 };
@@ -121,7 +128,7 @@ const Template: StoryComponent<
             case 'switch and onPress':
                 controlProps = {
                     switch: {
-                        defaultValue: true,
+                        defaultValue: defaultControlValue,
                         onChange: () => {},
                     },
                     onPress,
@@ -130,7 +137,7 @@ const Template: StoryComponent<
             case 'checkbox':
                 controlProps = {
                     checkbox: {
-                        defaultValue: true,
+                        defaultValue: defaultControlValue,
                         onChange: () => {},
                     },
                 };
@@ -138,7 +145,7 @@ const Template: StoryComponent<
             case 'checkbox and onPress':
                 controlProps = {
                     checkbox: {
-                        defaultValue: true,
+                        defaultValue: defaultControlValue,
                         onChange: () => {},
                     },
                     onPress,
@@ -147,7 +154,7 @@ const Template: StoryComponent<
             case 'checkbox with custom element':
                 controlProps = {
                     checkbox: {
-                        defaultValue: true,
+                        defaultValue: defaultControlValue,
                         onChange: () => {},
                     },
                     right: () => (
@@ -246,7 +253,7 @@ const Template: StoryComponent<
             default:
                 controlProps = {};
         }
-        return controlProps;
+        return {...controlProps, trackEvent};
     };
 
     const ListComponent = boxed ? BoxedRowList : RowList;
@@ -441,6 +448,7 @@ const Template: StoryComponent<
 };
 
 const defaultArgs = {
+    trackEvent: undefined,
     headline: '',
     title: 'Title',
     subtitle: '',
@@ -464,6 +472,7 @@ export const RowListStory: StoryComponent<Args> = (args) => <Template {...args} 
 RowListStory.storyName = 'RowList';
 RowListStory.args = defaultArgs;
 RowListStory.argTypes = {
+    trackEvent: {options: [undefined, true, false], control: {type: 'select'}},
     control: {
         options: [
             'chevron',
@@ -496,7 +505,7 @@ RowListStory.argTypes = {
 };
 
 export const BoxedRowListStory: StoryComponent<Args & {variant: 'default' | 'brand'}> = (args) => (
-    <Template boxed {...args} />
+    <Template key={args.control} boxed {...args} />
 );
 BoxedRowListStory.storyName = 'BoxedRowList';
 BoxedRowListStory.args = {...defaultArgs, variant: 'default'};
@@ -507,6 +516,70 @@ BoxedRowListStory.argTypes = {
         control: {type: 'select'},
     },
     danger: {if: {arg: 'variant', eq: 'default'}},
+};
+
+type SelectableBoxedRowsArgs = {
+    variantOutside: Variant;
+};
+
+const SelectableBoxedRows = () => {
+    const [selected, setSelected] = React.useState(false);
+
+    return (
+        <BoxedRowList>
+            <BoxedRow
+                title="Toggle icon button"
+                description="Toggle the icon without selecting the row"
+                iconButton={{
+                    checkedProps: {
+                        Icon: IconHeartFilled,
+                        'aria-label': 'Unselect row',
+                        backgroundType: 'solid',
+                        type: 'brand',
+                    },
+                    uncheckedProps: {
+                        Icon: IconHeartRegular,
+                        'aria-label': 'Select row',
+                        backgroundType: 'transparent',
+                        type: 'brand',
+                    },
+                }}
+            />
+            <BoxedRow
+                selected={selected}
+                title="Custom render"
+                description="Select the row with the selected prop"
+                right={
+                    <IconButton
+                        Icon={selected ? IconHeartFilled : IconHeartRegular}
+                        aria-label={selected ? 'Unselect row' : 'Select row'}
+                        backgroundType={selected ? 'solid' : 'transparent'}
+                        type="brand"
+                        onPress={() => setSelected(!selected)}
+                    />
+                }
+            />
+        </BoxedRowList>
+    );
+};
+
+export const SelectableBoxedRowsStory: StoryComponent<SelectableBoxedRowsArgs> = ({variantOutside}) => {
+    return (
+        <ResponsiveLayout variant={variantOutside} fullWidth>
+            <Box padding={16} dataAttributes={{testid: 'selectable-boxed-row-list'}}>
+                <SelectableBoxedRows />
+            </Box>
+        </ResponsiveLayout>
+    );
+};
+
+SelectableBoxedRowsStory.storyName = 'Selectable BoxedRows';
+SelectableBoxedRowsStory.args = {variantOutside: 'default'};
+SelectableBoxedRowsStory.argTypes = {
+    variantOutside: {
+        options: ['default', 'brand', 'negative', 'alternative'],
+        control: {type: 'select'},
+    },
 };
 
 type UnorderedListArgs = {

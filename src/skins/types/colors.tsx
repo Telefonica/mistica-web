@@ -30,6 +30,8 @@ export type Colors = {
     backgroundContainerNegative: string;
     backgroundContainerBrandOverBrand: string;
     backgroundContainerAlternative: string;
+    backgroundContainerAlternativeOverAlternative: string;
+    backgroundContainerAlternativeOverBrand: string;
     backgroundOverlay: string;
     backgroundSkeleton: string;
     backgroundSkeletonInverse: string;
@@ -47,6 +49,16 @@ export type Colors = {
     backgroundDropZoneNegativeDragover: string;
     backgroundDropZoneMediaHover: string;
     backgroundDropZoneMediaDragover: string;
+    messageBubbleBackgroundOutgoing: string;
+    messageBubbleBackgroundOutgoingBrand: string;
+    messageBubbleBackgroundOutgoingAlternative: string;
+    messageBubbleBackgroundOutgoingNegative: string;
+    messageBubbleBackgroundOutgoingMedia: string;
+    messageBubbleBackgroundIncoming: string;
+    messageBubbleBackgroundIncomingBrand: string;
+    messageBubbleBackgroundIncomingAlternative: string;
+    messageBubbleBackgroundIncomingNegative: string;
+    messageBubbleBackgroundIncomingMedia: string;
     skeletonWave: string;
     borderLow: string;
     border: string;
@@ -153,6 +165,8 @@ export type Colors = {
     textActivated: string;
     textBrand: string;
     inputBorder: string;
+    popupBorder: string;
+    tooltipBorder: string;
     inputBorderInverse: string;
     inputBorderNegative: string;
     inputBorderBrand: string;

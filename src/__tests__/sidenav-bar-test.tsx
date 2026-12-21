@@ -2,14 +2,15 @@ import * as React from 'react';
 import {render, screen, fireEvent, waitFor, within} from '@testing-library/react';
 import ThemeContextProvider from '../theme-context-provider';
 import {makeTheme} from './test-utils';
-import {SidenavBar, SidenavLayout} from '..';
+import {SidenavBar, SidenavLayout, Text2} from '..';
 import * as styles from '../sidenav-bar.css';
+import ScreenSizeContext from '../screen-size-context';
 import * as layoutStyles from '../sidenav-bar-layout.css';
 import {ThemeVariant} from '../theme-variant-context';
 import {getMovistarSkin} from '../skins/movistar';
 import {sidenavCollapse, sidenavExpand} from '../text-tokens';
-import IconHomeRegular from '../generated/mistica-icons/icon-home-regular';
-import IconFolderRegular from '../generated/mistica-icons/icon-folder-regular';
+import IconHomeRegular from '@telefonica/mistica-icons/icon-home-regular';
+import IconFolderRegular from '@telefonica/mistica-icons/icon-folder-regular';
 
 import type {SidenavFirstLevelItem} from '..';
 import type {Variant} from '../theme-variant-context';
@@ -20,14 +21,36 @@ import type {SidenavEntry, SidenavSection} from '../sidenav-bar-types';
 const COLLAPSE_LABEL = sidenavCollapse.es;
 const EXPAND_LABEL = sidenavExpand.es;
 
+type IntersectionCallback = (entries: Array<{isIntersecting: boolean}>) => void;
+
+const liveIntersectionCallbacks = new Set<IntersectionCallback>();
+
 class MockIntersectionObserver {
+    private callback: IntersectionCallback;
+
+    constructor(callback: IntersectionCallback) {
+        this.callback = callback;
+        liveIntersectionCallbacks.add(callback);
+    }
     observe = jest.fn();
     unobserve = jest.fn();
-    disconnect = jest.fn();
+    disconnect = jest.fn(() => {
+        liveIntersectionCallbacks.delete(this.callback);
+    });
 }
+
+const scrollBodyToTheMiddle = async () => {
+    await React.act(async () => {
+        liveIntersectionCallbacks.forEach((callback) => callback([{isIntersecting: false}]));
+    });
+};
 
 beforeAll(() => {
     window.IntersectionObserver = MockIntersectionObserver as unknown as typeof IntersectionObserver;
+});
+
+beforeEach(() => {
+    liveIntersectionCallbacks.clear();
 });
 
 // The group of a parent item and the second column both slide away instead of disappearing, so their node
@@ -140,7 +163,7 @@ test('SidenavBar marks the selected item with aria-current="page"', async () => 
     expect(screen.getByRole('link', {name: 'Active'})).not.toHaveAttribute('aria-current');
 });
 
-test('SidenavBar renders nested children of an open item', async () => {
+test('SidenavBar renders second-level items of an open item', async () => {
     await renderSidenav();
 
     expect(screen.getByRole('link', {name: 'Active'})).toHaveAttribute('href', '/active');
@@ -334,6 +357,22 @@ test('SidenavBar keeps the label of an item in the document when collapsed', asy
     screen.queryAllByTestId('ScreenReaderOnly').forEach((element) => {
         expect(element).not.toContainElement(label);
     });
+});
+
+// The rows of an open group follow the rail while it collapses, like the row of their parent: each label
+// keeps its width and folds. Without this, the labels re-wrap as the rail narrows, the rows grow, and the
+// group bounces while it folds.
+test('SidenavBar folds the labels of an open group with the rail when it collapses', async () => {
+    await renderSidenav();
+
+    expect(hasStyle(queryItemRow('active'), styles.itemLabelCollapsed)).toBe(false);
+    expect(hasStyle(queryItemRow('active'), styles.itemLabelKeepsWidth)).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', {name: COLLAPSE_LABEL}));
+
+    // The group leaves the document once it folded, so its rows still stand here, on the collapsed rail.
+    expect(hasStyle(queryItemRow('active'), styles.itemLabelCollapsed)).toBe(true);
+    expect(hasStyle(queryItemRow('active'), styles.itemLabelKeepsWidth)).toBe(true);
 });
 
 test('SidenavBar turns the chevron of a parent item that the user opens', async () => {
@@ -997,16 +1036,20 @@ test('SidenavBar double panel stays open when the user collapses the sidenav', a
     expect(getPanel('Projects')).toBeInTheDocument();
 });
 
-// A column that holds the current selection survives a press outside of the bar: the app selects a child
-// with a press of its own, and dismissing the column would hide the new selection.
-test('SidenavBar double panel stays open when the user presses outside of the bar and it holds the selection', async () => {
-    await renderDoublePanelSidenav({selectedItemId: 'active'});
+test('SidenavBar double panel closes on an outside press without changing the selected child', async () => {
+    const onSelectedItemIdChange = jest.fn();
+    await renderDoublePanelSidenav({selectedItemId: 'active', onSelectedItemIdChange});
 
     expect(getPanel('Projects')).toBeInTheDocument();
 
     fireEvent.click(document.body);
 
-    expect(getPanel('Projects')).toBeInTheDocument();
+    await waitForRemoval(() => getPanel('Projects'));
+    expect(onSelectedItemIdChange).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', {name: 'Projects'}));
+
+    expect(screen.getByRole('button', {name: 'Active'})).toHaveAttribute('aria-current', 'page');
 });
 
 test('SidenavBar double panel closes when the user presses a first-level item without children', async () => {
@@ -1032,7 +1075,7 @@ test('SidenavBar double panel refreshes when the user presses another parent ite
     expect(screen.queryByRole('button', {name: 'Archived'})).not.toBeInTheDocument();
 });
 
-test('SidenavBar double panel opens when the selection moves to one of its children', async () => {
+test('SidenavBar double panel initially shows the parent of the selected child', async () => {
     await renderDoublePanelSidenav({selectedItemId: 'archived'});
 
     const panel = getPanel('Projects');
@@ -1063,6 +1106,76 @@ test('SidenavBar double panel closes when the selection moves to a first-level i
 
     await waitForRemoval(() => getPanel('Projects'));
 });
+
+test.each([{collapsed: false}, {collapsed: true}])(
+    'SidenavBar keeps a closed double panel closed on external child selection (collapsed=$collapsed)',
+    async ({collapsed}) => {
+        const renderWithSelection = (selectedItemId: string) => (
+            <ThemeContextProvider theme={makeTheme()}>
+                <SidenavBar
+                    {...({
+                        'aria-label': 'Main navigation',
+                        entries: doublePanelEntries,
+                        doublePanel: true,
+                        collapsed,
+                        onCollapse: () => {},
+                        selectedItemId,
+                    } as any)}
+                />
+            </ThemeContextProvider>
+        );
+
+        const {rerender} = render(renderWithSelection('home'));
+        await React.act(async () => {});
+
+        expect(getPanel('Documents')).not.toBeInTheDocument();
+
+        rerender(renderWithSelection('shared'));
+
+        expect(getPanel('Documents')).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', {name: 'Documents'}));
+
+        expect(screen.getByRole('button', {name: 'Shared'})).toHaveAttribute('aria-current', 'page');
+    }
+);
+
+test.each([{collapsed: false}, {collapsed: true}])(
+    'SidenavBar keeps an open double panel open on external child selection (collapsed=$collapsed)',
+    async ({collapsed}) => {
+        const ControlledSidenav = (): JSX.Element => {
+            const [selectedItemId, setSelectedItemId] = React.useState<string | null>('home');
+            return (
+                <ThemeContextProvider theme={makeTheme()}>
+                    <SidenavBar
+                        {...({
+                            'aria-label': 'Main navigation',
+                            entries: doublePanelEntries,
+                            doublePanel: true,
+                            collapsed,
+                            onCollapse: () => {},
+                            selectedItemId,
+                            onSelectedItemIdChange: setSelectedItemId,
+                        } as any)}
+                    />
+                    <button onClick={() => setSelectedItemId('active')}>Select from the app</button>
+                </ThemeContextProvider>
+            );
+        };
+
+        render(<ControlledSidenav />);
+        await React.act(async () => {});
+
+        fireEvent.click(screen.getByRole('button', {name: 'Projects'}));
+        expect(getPanel('Projects')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', {name: 'Select from the app'}));
+        await React.act(async () => {});
+
+        expect(getPanel('Projects')).toBeInTheDocument();
+        expect(screen.getByRole('button', {name: 'Active'})).toHaveAttribute('aria-current', 'page');
+    }
+);
 
 // A press inside the second column moves the selection and closes the column at the same time. The
 // selection of that press must not reopen the column, so the press wins over the selection.
@@ -1208,6 +1321,18 @@ test('SidenavBar collapsed opens the dialog panel with the focus on its first it
     expect(screen.getByRole('button', {name: 'Archived'})).toHaveFocus();
 });
 
+// The dialog panel floats over the collapsed rail, so its rows never take the treatment of that rail: the
+// labels stay readable, and they take their width from the panel.
+test('SidenavBar collapsed keeps the labels of the dialog panel readable', async () => {
+    await renderDoublePanelSidenav({doublePanel: false, collapsed: true, onCollapse: () => {}});
+
+    const panel = await openDialogPanel('Projects');
+
+    expect(panel).toContainElement(queryItemRow('active'));
+    expect(hasStyle(queryItemRow('active'), styles.itemLabelCollapsed)).toBe(false);
+    expect(hasStyle(queryItemRow('active'), styles.itemLabelKeepsWidth)).toBe(false);
+});
+
 // Tab reads the sequence of the spec: the trigger, the children of its panel, then the item that follows
 // the trigger on the rail. The panel lives in a portal, at the end of the document, so nothing of that
 // sequence comes from the document itself.
@@ -1337,10 +1462,10 @@ test('SidenavBar expands the children inline when doublePanel is false', async (
 
     fireEvent.click(screen.getByRole('button', {name: 'Projects'}));
 
-    // The label of the trigger names the nested list, and it stands outside of it.
-    const nestedList = screen.getByRole('list', {name: 'Projects'});
-    expect(nestedList).toContainElement(screen.getByRole('button', {name: 'Active'}));
-    expect(nestedList).not.toHaveTextContent('Projects');
+    // The label of the trigger names the accordion, and it stands outside of it.
+    const accordion = screen.getByRole('list', {name: 'Projects'});
+    expect(accordion).toContainElement(screen.getByRole('button', {name: 'Active'}));
+    expect(accordion).not.toHaveTextContent('Projects');
 });
 
 test('SidenavBar renders a stand-alone item with children at the first level', async () => {
@@ -1534,7 +1659,7 @@ test('SidenavBar moves the focus to the parent with ArrowLeft from a child', asy
 
 // The type requires the asset of a first-level item, so only a consumer without TypeScript reaches this
 // report. The entry below drops the asset through a cast, which is what that consumer does at run time.
-test('SidenavBar reports a first-level item without an asset, and it accepts a nested one', async () => {
+test('SidenavBar reports a first-level item without an asset, and it accepts a second-level one', async () => {
     const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
 
     render(
@@ -1565,4 +1690,55 @@ test('SidenavBar reports a first-level item without an asset, and it accepts a n
         expect.stringContaining('SidenavBar item "Home"'),
     ]);
     consoleError.mockRestore();
+});
+
+// A trip to a narrow screen replaces the rail with the mobile treatment, which unmounts the body and its
+// sentinels. The dividers that a scroll had earned do not belong to the body that comes back.
+test('SidenavBar drops its scroll dividers when the screen goes narrow and back', async () => {
+    const screenSizeOf = (isTabletOrSmaller: boolean) => ({
+        isMobile: isTabletOrSmaller,
+        isTablet: false,
+        isTabletOrBigger: !isTabletOrSmaller,
+        isTabletOrSmaller,
+        isDesktopOrBigger: !isTabletOrSmaller,
+        isLargeDesktop: false,
+        isExtraLargeDesktop: false,
+    });
+
+    const sidenavOnScreen = (isTabletOrSmaller: boolean) => (
+        <ThemeContextProvider theme={makeTheme()}>
+            <ScreenSizeContext.Provider value={screenSizeOf(isTabletOrSmaller)}>
+                <SidenavBar
+                    aria-label="Main navigation"
+                    entries={defaultEntries}
+                    headerSlot={<Text2 regular>Header</Text2>}
+                    fixedFooter
+                    footerSlot={<Text2 regular>Footer</Text2>}
+                />
+            </ScreenSizeContext.Provider>
+        </ThemeContextProvider>
+    );
+
+    const {container, rerender} = render(sidenavOnScreen(false));
+    await React.act(async () => {});
+
+    const dividerBaseClass = styles.scrollSpacerDivider.split(' ').pop();
+    // eslint-disable-next-line testing-library/no-node-access
+    const countScrollDividers = () => container.querySelectorAll(`.${dividerBaseClass}`).length;
+
+    expect(countScrollDividers()).toBe(0);
+
+    await scrollBodyToTheMiddle();
+    expect(countScrollDividers()).toBe(2);
+
+    await React.act(async () => {
+        rerender(sidenavOnScreen(true));
+    });
+    await React.act(async () => {
+        rerender(sidenavOnScreen(false));
+    });
+
+    // The desktop body comes back at its own rest position, so neither divider paints until its observer
+    // reports a sentinel outside of the scrollport again.
+    expect(countScrollDividers()).toBe(0);
 });

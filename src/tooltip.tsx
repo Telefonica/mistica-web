@@ -6,7 +6,6 @@ import {Transition} from 'react-transition-group';
 import * as styles from './tooltip.css';
 import Stack from './stack';
 import {Text2} from './text';
-import {getCssVarValue} from './utils/dom';
 import {ESC, TAB} from './utils/keys';
 import {isTouchableDevice} from './utils/environment';
 import {isEqual} from './utils/helpers';
@@ -17,7 +16,7 @@ import {combineRefs} from './utils/common';
 import {useSetTooltipState, useTooltipState} from './tooltip-context-provider';
 import {isRunningAcceptanceTest} from './utils/platform';
 import {IconButton} from './icon-button';
-import IconCloseRegular from './generated/mistica-icons/icon-close-regular';
+import IconCloseRegular from '@telefonica/mistica-icons/icon-close-regular';
 import * as tokens from './text-tokens';
 
 import type {NonDeprecatedVariant} from './theme-variant-context';
@@ -26,11 +25,11 @@ import type {DataAttributes, TrackingEvent} from './utils/types';
 
 const getBorderStyle = (variant: NonDeprecatedVariant): React.CSSProperties => {
     const borderColor = {
-        default: vars.colors.border,
-        alternative: vars.colors.border,
-        brand: vars.colors.backgroundContainer,
-        negative: vars.colors.backgroundContainer,
-        media: vars.colors.backgroundContainer,
+        default: vars.colors.tooltipBorder,
+        alternative: vars.colors.tooltipBorder,
+        brand: vars.colors.popupBorder,
+        negative: vars.colors.popupBorder,
+        media: vars.colors.popupBorder,
     }[variant];
     return {border: `1px solid ${borderColor}`};
 };
@@ -41,7 +40,9 @@ const TOOLTIP_ENTER_TRANSITION_DELAY_IN_MS = 500;
 const TOOLTIP_EXIT_TRANSITION_DURATION_IN_MS = 100;
 const ARROW_SIZE = 20;
 const TOOLTIP_OFFSET_FROM_TARGET = 6;
-const TOOLTIP_PADDING_FROM_TARGET = TOOLTIP_OFFSET_FROM_TARGET + ARROW_SIZE / 2 + 1;
+const TOOLTIP_BORDER_SIZE = 1;
+const TOOLTIP_PADDING_FROM_TARGET = TOOLTIP_OFFSET_FROM_TARGET + ARROW_SIZE / 2 + TOOLTIP_BORDER_SIZE;
+const REFLECTED_POSITION = {top: 'bottom', bottom: 'top', left: 'right', right: 'left'} as const;
 
 type Position = 'top' | 'bottom' | 'left' | 'right';
 
@@ -69,8 +70,11 @@ const getElementDimensionsWithoutPadding = (element: HTMLElement) => {
         parseFloat(getComputedStyle(element, null).paddingTop) +
         parseFloat(getComputedStyle(element, null).paddingBottom);
 
-    const width = element.offsetWidth - horizontalPadding;
-    const height = element.offsetHeight - verticalPadding;
+    // Chromium can return different offsetWidth/offsetHeight values at different subpixel positions.
+    // Use position-independent dimensions to avoid a measurement/positioning feedback loop.
+    const rect = element.getBoundingClientRect();
+    const width = rect.width - horizontalPadding;
+    const height = rect.height - verticalPadding;
     return {width, height};
 };
 
@@ -79,62 +83,36 @@ const getFinalPosition = (
     tooltip: HTMLElement | undefined | null,
     position: Position,
     windowHeight: number,
-    windowWidth: number
+    windowWidth: number,
+    contentHeight?: number
 ): Position | undefined => {
     if (!targetRect || !tooltip) {
         return undefined;
     }
-    const {top, bottom, left, right} = targetRect;
+    const availableSpace = {
+        top: targetRect.top,
+        bottom: windowHeight - targetRect.bottom,
+        left: targetRect.left,
+        right: windowWidth - targetRect.right,
+    };
+    const dimensions = getElementDimensionsWithoutPadding(tooltip);
+    const width = dimensions.width;
+    const height = contentHeight === undefined ? dimensions.height : contentHeight + 2 * TOOLTIP_BORDER_SIZE;
+    const size = (position === 'top' || position === 'bottom' ? height : width) + TOOLTIP_PADDING_FROM_TARGET;
+    const reflected = REFLECTED_POSITION[position];
+    const candidateFinalPosition =
+        availableSpace[position] < size && availableSpace[reflected] > availableSpace[position]
+            ? reflected
+            : position;
 
-    const availableSpaceOnBottom = windowHeight - bottom;
-    const availableSpaceOnRight = windowWidth - right;
-    const availableSpaceOnTop = top;
-    const availableSpaceOnLeft = left;
-
-    const {width, height} = getElementDimensionsWithoutPadding(tooltip);
-
-    const tooltipWidth = width + TOOLTIP_PADDING_FROM_TARGET;
-    const tooltipHeight = height + TOOLTIP_PADDING_FROM_TARGET;
-
-    const fitsHorizontal = tooltipWidth <= Math.max(availableSpaceOnLeft, availableSpaceOnRight);
-    const fitsVertical = tooltipHeight <= Math.max(availableSpaceOnBottom, availableSpaceOnTop);
-
-    if (!fitsVertical && !fitsHorizontal) {
-        return undefined;
+    if (
+        (candidateFinalPosition === 'left' || candidateFinalPosition === 'right') &&
+        availableSpace[candidateFinalPosition] < size
+    ) {
+        return availableSpace.bottom > availableSpace.top ? 'bottom' : 'top';
     }
 
-    switch (position) {
-        case 'left':
-            if (fitsHorizontal) {
-                return tooltipWidth <= availableSpaceOnLeft ? 'left' : 'right';
-            } else {
-                return availableSpaceOnBottom > availableSpaceOnTop ? 'bottom' : 'top';
-            }
-
-        case 'right':
-            if (fitsHorizontal) {
-                return tooltipWidth <= availableSpaceOnRight ? 'right' : 'left';
-            } else {
-                return availableSpaceOnBottom > availableSpaceOnTop ? 'bottom' : 'top';
-            }
-
-        case 'top':
-            if (fitsVertical) {
-                return tooltipHeight <= availableSpaceOnTop ? 'top' : 'bottom';
-            } else {
-                return availableSpaceOnLeft > availableSpaceOnRight ? 'left' : 'right';
-            }
-
-        case 'bottom':
-            if (fitsVertical) {
-                return tooltipHeight <= availableSpaceOnBottom ? 'bottom' : 'top';
-            } else {
-                return availableSpaceOnLeft > availableSpaceOnRight ? 'left' : 'right';
-            }
-
-        default:
-            return undefined;
-    }
+    return candidateFinalPosition;
 };
 
 type Props = {
@@ -145,6 +123,7 @@ type Props = {
     targetStyle?: React.CSSProperties;
     title?: string;
     position?: Position;
+    alignment?: 'start' | 'middle' | 'end';
     width?: number;
     delay?: boolean;
     dataAttributes?: DataAttributes;
@@ -157,6 +136,7 @@ type BaseTooltipProps = {
     target: React.ReactNode;
     targetStyle?: React.CSSProperties;
     position?: Position;
+    alignment?: 'start' | 'middle' | 'end';
     width?: number;
     delay?: boolean;
     dataAttributes?: DataAttributes;
@@ -166,6 +146,19 @@ type BaseTooltipProps = {
     onClose?: () => void;
     closeButtonLabel?: string;
     trackingEvent?: TrackingEvent | ReadonlyArray<TrackingEvent>;
+    trackEvent?: boolean;
+};
+
+/**
+ * Returns undefined when the browser does not support :focus-visible (Safari < 15.4), so the caller can fall back
+ * to the previous behaviour (open only when focus arrives with the Tab key).
+ */
+const isFocusVisible = (element: EventTarget): boolean | undefined => {
+    try {
+        return (element as Element).matches(':focus-visible');
+    } catch {
+        return undefined;
+    }
 };
 
 export const BaseTooltip = ({
@@ -174,6 +167,7 @@ export const BaseTooltip = ({
     targetStyle,
     width,
     position = 'top',
+    alignment = 'middle',
     dataAttributes,
     delay = true,
     centerContent,
@@ -182,8 +176,14 @@ export const BaseTooltip = ({
     closeButtonLabel,
     hasPointerInteractionOnly = false,
     trackingEvent,
+    trackEvent,
 }: BaseTooltipProps): JSX.Element => {
-    const {texts, t} = useTheme();
+    const {texts, t, borderRadii} = useTheme();
+    const arrowOffsetFromBorder = parseFloat(borderRadii.popup);
+    const minSize = Math.max(
+        styles.CONTENT_MIN_WIDTH,
+        2 * (arrowOffsetFromBorder + TOOLTIP_BORDER_SIZE) + ARROW_SIZE
+    );
     const tooltipId = React.useId();
     const {openTooltipId} = useTooltipState();
     const {openTooltip, closeTooltip} = useSetTooltipState();
@@ -194,6 +194,7 @@ export const BaseTooltip = ({
 
     const targetRef = React.useRef<Element | null>(null);
     const tooltipRef = React.useRef<HTMLDivElement | null>(null);
+    const contentRef = React.useRef<HTMLDivElement | null>(null);
     const [tooltip, setTooltip] = React.useState<HTMLElement | null>(null);
     const isTouchable = isTouchableDevice();
     const tooltipEnterDelay = delay ? TOOLTIP_ENTER_TRANSITION_DELAY_IN_MS : 0;
@@ -208,7 +209,26 @@ export const BaseTooltip = ({
 
     const targetRect = useBoundingRect(targetRef, isTooltipOpen);
     const tooltipRect = useBoundingRect(tooltipRef, isTooltipOpen, true);
+    const contentRect = useBoundingRect(contentRef, isTooltipOpen, true);
     const windowSize = useWindowSize();
+    const currentPosition = getFinalPosition(
+        targetRect,
+        tooltip,
+        position,
+        windowSize.height,
+        windowSize.width,
+        contentRect?.height
+    );
+    const maxHeight = Math.max(
+        0,
+        (currentPosition === 'top'
+            ? targetRect?.top ?? windowSize.height
+            : currentPosition === 'bottom'
+              ? windowSize.height - (targetRect?.bottom ?? 0)
+              : windowSize.height) -
+            (currentPosition === 'top' || currentPosition === 'bottom' ? TOOLTIP_PADDING_FROM_TARGET : 0) -
+            2 * TOOLTIP_BORDER_SIZE
+    );
 
     const resetTooltipInteractions = React.useCallback(() => {
         setIsFocused(false);
@@ -216,26 +236,60 @@ export const BaseTooltip = ({
         setIsMouseOverTarget(false);
     }, []);
 
+    const handleBlur = React.useCallback(
+        (event: Pick<FocusEvent, 'relatedTarget'>) => {
+            const nextTarget = event.relatedTarget instanceof Node ? event.relatedTarget : null;
+            if (
+                hasPointerInteractionOnly ||
+                targetRef.current?.contains(nextTarget) ||
+                tooltipRef.current?.contains(nextTarget)
+            ) {
+                return;
+            }
+
+            if (isTouchable) {
+                resetTooltipInteractions();
+            } else {
+                setIsFocused(false);
+            }
+        },
+        [hasPointerInteractionOnly, isTouchable, resetTooltipInteractions]
+    );
+
+    React.useEffect(() => {
+        if (!isTouchable || hasPointerInteractionOnly) {
+            return;
+        }
+
+        const handleNativeBlur = (event: FocusEvent) => {
+            if (
+                event.target instanceof Node &&
+                (targetRef.current?.contains(event.target) || tooltipRef.current?.contains(event.target))
+            ) {
+                handleBlur(event);
+            }
+        };
+
+        document.addEventListener('blur', handleNativeBlur, true);
+        return () => document.removeEventListener('blur', handleNativeBlur, true);
+    }, [isTouchable, hasPointerInteractionOnly, handleBlur]);
+
     React.useEffect(() => {
         if (!isTooltipOpen) {
-            resetTooltipInteractions();
+            // The target may still be hovered or focused when another tooltip takes priority.
+            setIsMouseOverTooltip(false);
+            if (isTouchable || hasPointerInteractionOnly) {
+                setIsMouseOverTarget(false);
+            }
         }
-    }, [isTooltipOpen, resetTooltipInteractions]);
+    }, [isTooltipOpen, isTouchable, hasPointerInteractionOnly]);
 
     React.useEffect(() => {
         if (!tooltip || !isTooltipOpen) {
             return;
         }
 
-        const finalPosition = getFinalPosition(
-            targetRect,
-            tooltip,
-            position,
-            windowSize.height,
-            windowSize.width
-        );
-
-        if (!finalPosition || !targetRect) {
+        if (!currentPosition || !targetRect) {
             setTooltipComputedStyles(undefined);
             setArrowComputedStyles(undefined);
             resetTooltipInteractions();
@@ -250,22 +304,29 @@ export const BaseTooltip = ({
 
         const maxLeftOffset = windowSize.width - tooltipWidth;
         const maxTopOffset = windowSize.height - tooltipHeight;
+        const alignmentRatio = alignment === 'start' ? 0 : alignment === 'end' ? 1 : 0.5;
+        const leftPropInPx = Math.max(
+            0,
+            Math.min(maxLeftOffset, left + (right - left - tooltipWidth) * alignmentRatio)
+        );
+        const topPropInPx = Math.max(
+            0,
+            Math.min(maxTopOffset, top + (bottom - top - tooltipHeight) * alignmentRatio)
+        );
 
-        const arrowOffsetFromViewport = parseInt(getCssVarValue(vars.borderRadii.popup)) ?? 8;
-
-        switch (finalPosition) {
+        switch (currentPosition) {
             case 'top':
                 tooltipStyles = {
-                    left: Math.max(0, Math.min(maxLeftOffset, (left + right - tooltipWidth) / 2)),
+                    left: leftPropInPx,
                     top: top - tooltipHeight - ARROW_SIZE / 2,
                     padding: `0px 0px ${TOOLTIP_PADDING_FROM_TARGET}px 0px`,
                 };
 
                 arrowStyles = {
                     left: Math.max(
-                        arrowOffsetFromViewport,
+                        leftPropInPx + arrowOffsetFromBorder,
                         Math.min(
-                            windowSize.width - arrowOffsetFromViewport - ARROW_SIZE,
+                            leftPropInPx + tooltipWidth - arrowOffsetFromBorder - ARROW_SIZE,
                             (left + right - ARROW_SIZE) / 2
                         )
                     ),
@@ -276,16 +337,16 @@ export const BaseTooltip = ({
 
             case 'bottom':
                 tooltipStyles = {
-                    left: Math.max(0, Math.min(maxLeftOffset, (left + right - tooltipWidth) / 2)),
+                    left: leftPropInPx,
                     top: bottom - TOOLTIP_OFFSET_FROM_TARGET,
                     padding: `${TOOLTIP_PADDING_FROM_TARGET}px 0px 0px 0px`,
                 };
 
                 arrowStyles = {
                     left: Math.max(
-                        arrowOffsetFromViewport,
+                        leftPropInPx + arrowOffsetFromBorder,
                         Math.min(
-                            windowSize.width - arrowOffsetFromViewport - ARROW_SIZE,
+                            leftPropInPx + tooltipWidth - arrowOffsetFromBorder - ARROW_SIZE,
                             (left + right - ARROW_SIZE) / 2
                         )
                     ),
@@ -298,15 +359,15 @@ export const BaseTooltip = ({
             case 'left':
                 tooltipStyles = {
                     left: left - tooltipWidth - ARROW_SIZE / 2,
-                    top: Math.max(0, Math.min(maxTopOffset, (top + bottom - tooltipHeight) / 2)),
+                    top: topPropInPx,
                     padding: `0px ${TOOLTIP_PADDING_FROM_TARGET}px 0px 0px`,
                 };
 
                 arrowStyles = {
                     top: Math.max(
-                        arrowOffsetFromViewport,
+                        topPropInPx + arrowOffsetFromBorder,
                         Math.min(
-                            windowSize.height - arrowOffsetFromViewport - ARROW_SIZE,
+                            topPropInPx + tooltipHeight - arrowOffsetFromBorder - ARROW_SIZE,
                             (top + bottom - ARROW_SIZE) / 2
                         )
                     ),
@@ -318,18 +379,17 @@ export const BaseTooltip = ({
                 break;
 
             case 'right':
-            default:
                 tooltipStyles = {
                     left: right - TOOLTIP_OFFSET_FROM_TARGET,
-                    top: Math.max(0, Math.min(maxTopOffset, (top + bottom - tooltipHeight) / 2)),
+                    top: topPropInPx,
                     padding: `0px 0px 0px ${TOOLTIP_PADDING_FROM_TARGET}px`,
                 };
 
                 arrowStyles = {
                     top: Math.max(
-                        arrowOffsetFromViewport,
+                        topPropInPx + arrowOffsetFromBorder,
                         Math.min(
-                            windowSize.height - arrowOffsetFromViewport - ARROW_SIZE,
+                            topPropInPx + tooltipHeight - arrowOffsetFromBorder - ARROW_SIZE,
                             (top + bottom - ARROW_SIZE) / 2
                         )
                     ),
@@ -339,6 +399,10 @@ export const BaseTooltip = ({
                 };
 
                 break;
+            default: {
+                const exhaustiveCheck: never = currentPosition;
+                throw new Error(`Invalid tooltip position: ${exhaustiveCheck}`);
+            }
         }
 
         /**
@@ -366,19 +430,32 @@ export const BaseTooltip = ({
         targetRect,
         tooltipRect,
         isTooltipOpen,
-        position,
+        currentPosition,
+        alignment,
         windowSize,
         tooltipComputedStyles,
         arrowComputedStyles,
+        arrowOffsetFromBorder,
         isTouchable,
         tooltipId,
         resetTooltipInteractions,
     ]);
 
+    // Only used as fallback in browsers without :focus-visible support
     const isTabKeyDownRef = React.useRef(false);
+    const isPointerInteractionRef = React.useRef(false);
 
     React.useEffect(() => {
+        const handlePointerDown = (event: PointerEvent) => {
+            isPointerInteractionRef.current = true;
+
+            if (!isTouchable && event.target instanceof Node && targetRef.current?.contains(event.target)) {
+                setIsFocused(false);
+            }
+        };
         const handleKeyDown = (e: KeyboardEvent) => {
+            isPointerInteractionRef.current = false;
+
             switch (e.key) {
                 case ESC:
                     if (!hasPointerInteractionOnly) {
@@ -410,45 +487,44 @@ export const BaseTooltip = ({
             }
         };
 
-        document.addEventListener('keydown', handleKeyDown, false);
+        document.addEventListener('pointerdown', handlePointerDown, true);
+        document.addEventListener('keydown', handleKeyDown, true);
         document.addEventListener('keyup', handleKeyUp, false);
         document.addEventListener('click', handleOnClick, false);
         return () => {
-            document.removeEventListener('keydown', handleKeyDown, false);
+            document.removeEventListener('pointerdown', handlePointerDown, true);
+            document.removeEventListener('keydown', handleKeyDown, true);
             document.removeEventListener('keyup', handleKeyUp, false);
             document.removeEventListener('click', handleOnClick, false);
         };
     }, [isTouchable, resetTooltipInteractions, targetRect, hasPointerInteractionOnly]);
 
-    React.useEffect(() => {
-        if (!hasControlledValue) {
-            if (isMouseOverTarget || isMouseOverTooltip || isFocused) {
-                openTooltip(tooltipId);
-            } else {
-                closeTooltip(tooltipId);
-            }
-        }
-    }, [
-        isMouseOverTarget,
-        isMouseOverTooltip,
-        isFocused,
-        tooltipId,
-        openTooltip,
-        closeTooltip,
-        hasControlledValue,
-    ]);
+    const isHovered = isMouseOverTarget || isMouseOverTooltip;
 
-    const currentPosition = getFinalPosition(
-        targetRect,
-        tooltip,
-        position,
-        windowSize.height,
-        windowSize.width
-    );
+    React.useEffect(() => {
+        if (hasControlledValue || !isHovered) {
+            return;
+        }
+
+        openTooltip(tooltipId, 'hover');
+
+        // Release the source when it stops, the tooltip becomes controlled or it unmounts
+        return () => closeTooltip(tooltipId, 'hover');
+    }, [isHovered, tooltipId, openTooltip, closeTooltip, hasControlledValue]);
+
+    React.useEffect(() => {
+        if (hasControlledValue || !isFocused) {
+            return;
+        }
+
+        openTooltip(tooltipId, 'focus');
+
+        // Release the source when it stops, the tooltip becomes controlled or it unmounts
+        return () => closeTooltip(tooltipId, 'focus');
+    }, [isFocused, tooltipId, openTooltip, closeTooltip, hasControlledValue]);
 
     // by default, center content only if tooltip has minimum possible width
-    const hasCenteredContent =
-        centerContent !== undefined ? centerContent : tooltipRect?.width === styles.CONTENT_MIN_WIDTH;
+    const hasCenteredContent = centerContent !== undefined ? centerContent : tooltipRect?.width === minSize;
 
     return (
         <>
@@ -482,16 +558,17 @@ export const BaseTooltip = ({
                         setIsMouseOverTarget(hasPointerInteractionOnly ? !isMouseOverTarget : true);
                     }
                 }}
-                onFocus={() => {
-                    if (isTabKeyDownRef.current && !hasPointerInteractionOnly) {
+                onFocus={(e) => {
+                    if (
+                        !hasPointerInteractionOnly &&
+                        !isPointerInteractionRef.current &&
+                        (isFocusVisible(e.target) ?? isTabKeyDownRef.current)
+                    ) {
                         setIsFocused(true);
                     }
                 }}
-                onBlur={() => {
-                    if (!isTouchable && !hasPointerInteractionOnly) {
-                        setIsFocused(false);
-                    }
-                }}
+                onBlur={handleBlur}
+                // todo https://github.com/Telefonica/mistica-web/issues/1867 fix the a11y behavior
                 aria-describedby={tooltipId}
             >
                 {target}
@@ -549,6 +626,7 @@ export const BaseTooltip = ({
                                                 : `opacity .1s linear`,
                                     }}
                                     ref={combineRefs(setTooltip, tooltipRef)}
+                                    onBlur={handleBlur}
                                     onMouseEnter={() => {
                                         if (
                                             !isTouchable &&
@@ -568,17 +646,23 @@ export const BaseTooltip = ({
                                         className={styles.tooltip}
                                         style={{
                                             width,
+                                            minWidth: minSize,
+                                            minHeight:
+                                                currentPosition === 'left' || currentPosition === 'right'
+                                                    ? minSize
+                                                    : undefined,
                                             ...getBorderStyle(themeVariant),
                                             maxWidth: Math.min(TOOLTIP_MAX_WIDTH, windowSize.width),
                                         }}
                                     >
                                         <div
+                                            style={{maxHeight}}
                                             className={classNames(styles.contentContainer, {
                                                 [styles.tooltipCenter]: hasCenteredContent,
                                             })}
                                         >
                                             <ThemeVariant variant="default">
-                                                {content}
+                                                <div ref={contentRef}>{content}</div>
 
                                                 {onClose && (
                                                     <div className={styles.closeButtonIcon}>
@@ -588,6 +672,7 @@ export const BaseTooltip = ({
                                                                 onClose();
                                                             }}
                                                             trackingEvent={trackingEvent}
+                                                            trackEvent={trackEvent}
                                                             aria-label={
                                                                 closeButtonLabel ||
                                                                 texts.closeButtonLabel ||

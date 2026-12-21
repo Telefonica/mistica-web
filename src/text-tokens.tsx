@@ -87,6 +87,17 @@ export type Dictionary = {
     timerDisplayMinutesLabel: string;
     timerDisplaySecondsLabel: string;
     tableActionsHeaderLabel: string;
+    tableSortAscendingLabel: string;
+    tableSortDescendingLabel: string;
+    tableSortAscendingAction: string;
+    tableSortDescendingAction: string;
+    tableSortAction: string;
+    tableRemoveSortAction: string;
+    tableSortActionHint: string;
+    tableRemoveSortActionHint: string;
+    tableSortedAnnouncement: string;
+    tableUnsortedAnnouncement: string;
+    tableFilterActive: string;
     ratingVeryBadLabel: string;
     ratingBadLabel: string;
     ratingRegularLabel: string;
@@ -702,6 +713,83 @@ export const tableActionsHeaderLabel: TextToken = {
     pt: 'Ações',
 };
 
+export const tableSortAscendingLabel: TextToken = {
+    es: 'en orden ascendente',
+    en: 'ascending',
+    de: 'aufsteigend',
+    pt: 'em ordem crescente',
+};
+
+export const tableSortDescendingLabel: TextToken = {
+    es: 'en orden descendente',
+    en: 'descending',
+    de: 'absteigend',
+    pt: 'em ordem decrescente',
+};
+
+export const tableSortAscendingAction: TextToken = {
+    es: 'ascendente',
+    en: 'ascending',
+    de: 'aufsteigend',
+    pt: 'em ordem crescente',
+};
+
+export const tableSortDescendingAction: TextToken = {
+    es: 'descendente',
+    en: 'descending',
+    de: 'absteigend',
+    pt: 'em ordem decrescente',
+};
+
+export const tableSortAction: TextToken = {
+    es: 'Ordenar 1$s',
+    en: 'Sort 1$s',
+    de: '1$s sortieren',
+    pt: 'Ordenar 1$s',
+};
+
+export const tableRemoveSortAction: TextToken = {
+    es: 'Quitar orden',
+    en: 'Remove sorting',
+    de: 'Sortierung entfernen',
+    pt: 'Remover ordenação',
+};
+
+export const tableSortActionHint: TextToken = {
+    es: 'Pulsa para ordenar 1$s',
+    en: 'Press to sort 1$s',
+    de: 'Drücken, um 1$s zu sortieren',
+    pt: 'Pressione para ordenar 1$s',
+};
+
+export const tableRemoveSortActionHint: TextToken = {
+    es: 'Pulsa para quitar el orden',
+    en: 'Press to remove sorting',
+    de: 'Drücken, um die Sortierung zu entfernen',
+    pt: 'Pressione para remover a ordenação',
+};
+
+export const tableSortedAnnouncement: TextToken = {
+    es: 'Ordenado por 1$s, 2$s',
+    en: 'Sorted by 1$s, 2$s',
+    de: 'Sortiert nach 1$s, 2$s',
+    pt: 'Ordenado por 1$s, 2$s',
+};
+
+export const tableUnsortedAnnouncement: TextToken = {
+    es: 'Tabla sin ordenar',
+    en: 'Table not sorted',
+    de: 'Tabelle nicht sortiert',
+    pt: 'Tabela sem ordenação',
+};
+
+export const tableFilterActive: TextToken = {
+    es: 'Filtro aplicado',
+    en: 'Filter applied',
+    de: 'Filter angewendet',
+    pt: 'Filtro aplicado',
+};
+
 export const ratingVeryBadLabel: TextToken = {
     es: 'muy malo',
     en: 'very bad',
@@ -785,4 +873,18 @@ export const fileUploadListLabel: TextToken = {
     en: 'Files uploaded',
     de: 'Hochgeladene Dateien',
     pt: 'Arquivos enviados',
+};
+
+export const messageIncoming: TextToken = {
+    es: 'Mensaje',
+    en: 'Message',
+    pt: 'Mensagem',
+    de: 'Nachricht',
+};
+
+export const messageOutgoing: TextToken = {
+    es: 'Tú',
+    en: 'You',
+    pt: 'Você',
+    de: 'Du',
 };

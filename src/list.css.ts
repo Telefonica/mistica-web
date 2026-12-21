@@ -1,7 +1,9 @@
-import {style} from '@vanilla-extract/css';
+import {style, styleVariants} from '@vanilla-extract/css';
 import * as mq from './media-queries.css';
 import {vars} from './skins/skin-contract.css';
 import {sprinkles} from './sprinkles.css';
+
+import type {StyleRule} from '@vanilla-extract/css';
 
 export const disabled = style({
     opacity: 0.5,
@@ -11,7 +13,40 @@ export const row = style({
     width: '100%',
 });
 
+const selectionOutlineWidth = 2;
+const selectionOutlineOffset = 2;
+
+export const selectionOutline = style({
+    position: 'relative',
+    borderRadius: vars.borderRadii.container,
+    selectors: {
+        '&::after': {
+            content: '',
+            position: 'absolute',
+            inset: -(selectionOutlineWidth + selectionOutlineOffset),
+            border: `${selectionOutlineWidth}px solid transparent`,
+            borderRadius: `calc(${vars.borderRadii.container} + 3px)`,
+            pointerEvents: 'none',
+            transition: 'border-color 0.08s ease-in-out',
+        },
+    },
+});
+
 export const boxed = style({});
+
+const selectedOutlineStyles = (outlineColor: string): StyleRule => ({
+    selectors: {
+        '&::after': {borderColor: outlineColor},
+    },
+});
+
+export const selectionOutlineColor = styleVariants({
+    default: selectedOutlineStyles(vars.colors.controlActivated),
+    alternative: selectedOutlineStyles(vars.colors.controlActivated),
+    brand: selectedOutlineStyles(vars.colors.controlActivatedBrand),
+    media: selectedOutlineStyles(vars.colors.controlActivatedBrand),
+    negative: selectedOutlineStyles(vars.colors.controlActivatedNegative),
+});
 
 export const touchableBackground = style({
     transition: 'background-color 0.1s ease-in-out',
@@ -104,6 +139,21 @@ export const innerContent = style({
 });
 
 export const assetContainer = style([sprinkles({paddingRight: 16}), {gridColumn: 1, paddingBottom: 16}]);
+
+export const contentSmall = style({
+    paddingTop: vars.spacing.boxedSmallPadding.top,
+});
+
+export const innerContentSmall = style({
+    // 48px total row height: border-box makes minHeight include paddingBottom, only the top padding is left out
+    boxSizing: 'border-box',
+    minHeight: `max(0px, calc(48px - ${vars.spacing.boxedSmallPadding.top}))`,
+    paddingBottom: vars.spacing.boxedSmallPadding.bottom,
+});
+
+export const assetContainerSmall = style({
+    paddingBottom: vars.spacing.boxedSmallPadding.bottom,
+});
 
 export const asset = sprinkles({
     display: 'flex',
@@ -213,6 +263,11 @@ const dualActionRightBase = style([
 export const dualActionRight = style([dualActionRightBase, sprinkles({height: '100%'})]);
 
 export const dualActionRightIconButton = style([dualActionRightBase, {paddingTop: 16, paddingBottom: 16}]);
+
+export const dualActionRightIconButtonSmall = style({
+    paddingTop: vars.spacing.boxedSmallPadding.top,
+    paddingBottom: vars.spacing.boxedSmallPadding.bottom,
+});
 
 const ulVerticalGap = 8;
 const ulVerticalGapDesktop = 16;

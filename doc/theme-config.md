@@ -4,6 +4,14 @@ The `ThemeContextProvider` component receives a `theme` prop where you can custo
 The `theme` prop must have the following type:
 
 ```ts
+type SnackbarPosition =
+  | 'bottom-center'
+  | 'bottom-left'
+  | 'bottom-right'
+  | 'top-center'
+  | 'top-left'
+  | 'top-right';
+
 type ThemeConfig = {
   skin: Skin;
   colorScheme?: ColorScheme;
@@ -19,10 +27,13 @@ type ThemeConfig = {
   texts?: Partial<Dictionary>;
   analytics?: {
     logEvent: (event: TrackingEvent) => Promise<void>;
+    eventFormat?: 'universal-analytics' | 'google-analytics-4';
+    trackEventsByDefault?: boolean;
   };
   Link?: LinkComponent;
   useHrefDecorator: () => (href: string) => string;
   preventCopyInFormFields?: boolean;
+  defaultSnackbarPosition?: SnackbarPosition;
 };
 ```
 
@@ -61,11 +72,55 @@ Here is a description of every attribute:
   a `utm_source` parameter to the `href`).
 - `preventCopyInFormFields?`: this is used as the default value for `preventCopy` prop in form fields. `false`
   by default.
+- `defaultSnackbarPosition?`: default desktop position for `<Snackbar>` and `openSnackbar`. Supports
+  `bottom-center`, `bottom-left`, `bottom-right`, `top-center`, `top-left` and `top-right`. An explicit
+  `position` takes precedence. The library default is `bottom-center`. On mobile and tablet, Snackbars always
+  appear at the bottom.
+
+```tsx
+<ThemeContextProvider theme={{...theme, defaultSnackbarPosition: 'top-right'}}>
+  <App />
+</ThemeContextProvider>
+```
+
+## Density
+
+The density is not part of the `theme` object. It is a separate prop of `ThemeContextProvider`:
+
+```tsx
+<ThemeContextProvider theme={theme} density="compact">
+  <App />
+</ThemeContextProvider>
+```
+
+- `density?`: `'cozy'` (default) or `'compact'`. The compact density uses smaller spacing, text presets and
+  border radii. The skin defines the values of each density.
+
+Use `DensityProvider` to change the density of a part of your app only, and `useDensity` to read the current
+density:
+
+```tsx
+import {DensityProvider, useDensity} from '@telefonica/mistica';
+
+const DensityLabel = () => {
+  const density = useDensity(); // 'cozy' | 'compact'
+  return <Text2 regular>{density}</Text2>;
+};
+
+<ThemeContextProvider theme={theme}>
+  <DensityLabel /> {/* cozy */}
+  <DensityProvider density="compact">
+    <DensityLabel /> {/* compact */}
+  </DensityProvider>
+</ThemeContextProvider>;
+```
+
+`DensityProvider` renders a wrapper `div` with `display: contents`, so it does not change the layout.
 
 ## LinkComponent
 
 You can use a custom component or use a built in one. Mistica has built in support for: `Next12`, `Next13`,
-`Next14`, `ReactRouter5` and `ReactRouter6`.
+`Next14`, `Next16`, `ReactRouter5` and `ReactRouter6`.
 
 ### Next example
 
@@ -74,7 +129,7 @@ import Link from 'next/link';
 
 const theme: ThemeConfig = {
   ...
-  Link: {type: 'Next14', Component: Link}
+  Link: {type: 'Next16', Component: Link}
 }
 ```
 
@@ -158,5 +213,22 @@ const skin: Skin = {
 
 If you also need different default radii, override `borderRadii` in the custom skin rather than setting border
 radius ad hoc in component styles.
+
+In `textPresets`, `borderRadii` and `spacing`, a value can change with the [density](#density). Use the
+`{density: {cozy, compact}}` form. The `cozy` value is mandatory, and the compact density uses it when you do
+not give a `compact` value:
+
+```ts
+const skin: Skin = {
+  ...baseSkin,
+  textPresets: {
+    ...baseSkin.textPresets,
+    cardTitleDefault: {
+      lineHeight: {desktop: {density: {cozy: 24, compact: 22}}, mobile: 22},
+      size: {desktop: {density: {cozy: 18, compact: 16}}, mobile: 16},
+    },
+  },
+};
+```
 
 You can see an example in the [examples folder](../examples/custom-skin/).

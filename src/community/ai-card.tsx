@@ -2,12 +2,13 @@
 import * as React from 'react';
 import classnames from 'classnames';
 import {BaseTouchable} from '../touchable';
-import {Text3} from '../text';
+import {Text2} from '../text';
 import {vars} from '../skins/skin-contract.css';
 import {useIsInViewport} from '../hooks';
 import {isClientSide} from '../utils/environment';
 import {applyCssVars} from '../utils/css';
 import * as styles from './ai-card.css';
+import {useDefaultTracking} from '../utils/analytics';
 
 import type {TouchableComponentProps} from '../touchable';
 
@@ -143,8 +144,10 @@ const AiCard = ({
     asset,
     dataAttributes,
     'aria-label': ariaLabel,
+    trackEvent,
     ...touchableProps
 }: AiCardProps): JSX.Element => {
+    const getDefaultTrackingEvent = useDefaultTracking();
     const textLineRef = React.useRef<HTMLDivElement>(null);
     const prefersReducedMotion = getPrefersReducedMotion();
     const isInViewport = useIsInViewport(textLineRef, false);
@@ -193,6 +196,14 @@ const AiCard = ({
             }
             dataAttributes={{testid: 'AiCard', ...dataAttributes}}
             {...(touchableProps as any)}
+            trackingEvent={
+                touchableProps.trackingEvent ??
+                getDefaultTrackingEvent({
+                    componentType: 'card',
+                    componentCopy: autoAriaLabel || 'not_apply',
+                    trackEvent,
+                })
+            }
             aria-label={ariaLabel ?? autoAriaLabel}
         >
             {asset && (
@@ -201,7 +212,7 @@ const AiCard = ({
                 </span>
             )}
             <div ref={textLineRef} className={styles.textLine} aria-hidden="true" style={textLineStyle}>
-                <Text3 regular color={vars.colors.textPrimary} as="span">
+                <Text2 regular color={vars.colors.textPrimary} as="span">
                     <span className={styles.textWrapper}>
                         <span className={styles.ghost}>
                             {text}
@@ -222,7 +233,7 @@ const AiCard = ({
                             )}
                         </span>
                     </span>
-                </Text3>
+                </Text2>
             </div>
         </BaseTouchable>
     );

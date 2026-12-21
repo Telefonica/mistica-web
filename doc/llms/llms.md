@@ -136,6 +136,14 @@ const App = () => (
 The `theme` prop in `ThemeContextProvider` is mandatory. Only `skin` and `i18n` are required:
 
 ```ts
+type SnackbarPosition =
+  | 'bottom-center'
+  | 'bottom-left'
+  | 'bottom-right'
+  | 'top-center'
+  | 'top-left'
+  | 'top-right';
+
 type ThemeConfig = {
   skin: Skin;
   colorScheme?: 'light' | 'dark' | 'auto'; // default: 'auto'
@@ -145,10 +153,12 @@ type ThemeConfig = {
   analytics?: {
     logEvent: (event: TrackingEvent) => Promise<void>;
     eventFormat?: 'universal-analytics' | 'google-analytics-4';
+    trackEventsByDefault?: boolean;
   };
   Link?: LinkComponent;
   useHrefDecorator?: () => (href: string) => string;
   preventCopyInFormFields?: boolean;
+  defaultSnackbarPosition?: SnackbarPosition;
 };
 ```
 
@@ -160,9 +170,13 @@ component, prefer extending a skin over overriding component styles. Built-in pa
 `movistarPalette`, `o2Palette`, `vivoPalette`, etc. are available for skin authoring, and custom skins may
 also define their own palette colors from scratch.
 
-Built-in Link integrations: `Next12`, `Next13`, `Next14`, `ReactRouter5`, `ReactRouter6`.
+Built-in Link integrations: `Next12`, `Next13`, `Next14`, `Next16`, `ReactRouter5`, `ReactRouter6`.
 
 The `theme` object should be constant (outside the component) or memoized with `React.useMemo`.
+
+`defaultSnackbarPosition` sets the default desktop position for `<Snackbar>` and `openSnackbar`. An explicit
+`position` takes precedence over the provider setting. When neither is configured, the default is
+`bottom-center`. On mobile and tablet, Snackbars always appear at the bottom with 8 px side margins.
 
 ### Next.js optimization
 

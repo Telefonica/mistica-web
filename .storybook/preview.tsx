@@ -1,9 +1,9 @@
 import {addons} from 'storybook/preview-api';
-import './css/roboto.css';
-import './css/vivo-font.css';
-import './css/telefonica-font.css';
-import './css/onair-font.css';
-import './css/movistar-font.css';
+import '../assets/fonts/roboto-font.css';
+import '../assets/fonts/vivo-font.css';
+import '../assets/fonts/telefonica-font.css';
+import '../assets/fonts/onair-font.css';
+import '../assets/fonts/movistar-font.css';
 import './css/main.css';
 import * as React from 'react';
 import {
@@ -24,7 +24,7 @@ import {getPlatform} from '../src/utils/platform';
 
 import type {Preview} from '@storybook/react-vite';
 import type {Decorator} from '@storybook/react';
-import type {ColorScheme, ThemeConfig} from '../src';
+import type {ColorScheme, Density, ThemeConfig} from '../src';
 
 type Platform = 'android' | 'desktop' | 'ios';
 
@@ -49,6 +49,9 @@ const getColorScheme = (searchParams: URLSearchParams): ColorScheme | undefined 
         : undefined;
 };
 
+const getDensityByValue = (value?: string | null): Density | undefined =>
+    value === 'cozy' || value === 'compact' ? value : undefined;
+
 const getPlatformByValue = (value?: string | null): Platform | undefined => {
     if (value === 'ios' || value === 'android' || value === 'desktop') {
         return value;
@@ -64,12 +67,14 @@ const getPlatformByUrl = (searchParams: URLSearchParams): Platform | undefined =
 const getTheme = (
     selectedSkin?: string,
     selectedPlatform?: Platform,
-    selectedColorScheme?: ColorScheme
+    selectedColorScheme?: ColorScheme,
+    defaultSnackbarPosition?: ThemeConfig['defaultSnackbarPosition']
 ): ThemeConfig => {
     const themeConfig =
         AVAILABLE_THEMES.find(({skin: skinConfig}) => skinConfig.name === selectedSkin) || Movistar;
     return {
         ...themeConfig,
+        defaultSnackbarPosition,
         ...(selectedColorScheme ? {colorScheme: selectedColorScheme} : {}),
         ...(selectedPlatform
             ? {
@@ -79,7 +84,6 @@ const getTheme = (
                   },
               }
             : {}),
-        enableTabFocus: false,
         dimensions: {
             headerMobileHeight: 'mistica',
         },
@@ -97,10 +101,19 @@ const MisticaThemeProvider = ({
     const [skin, setSkin] = React.useState(getSkin(searchParams));
     const [platform, setPlatform] = React.useState(getPlatformByUrl(searchParams));
     const [colorScheme, setColorScheme] = React.useState(getColorScheme(searchParams));
+    const [density, setDensity] = React.useState(getDensityByValue(searchParams.get('density')));
+
     const isStoryOnNewTab = window.frameElement === null;
+    const defaultSnackbarPosition =
+        context.args.defaultSnackbarPosition === 'default' ? undefined : context.args.defaultSnackbarPosition;
+    const theme = getTheme(skin as string, platform, colorScheme, defaultSnackbarPosition);
 
     const handlePlatformSelected = React.useCallback((value: string) => {
         setPlatform(getPlatformByValue(value));
+    }, []);
+
+    const handleDensitySelected = React.useCallback((value: string) => {
+        setDensity(getDensityByValue(value));
     }, []);
 
     React.useEffect(() => {
@@ -108,6 +121,7 @@ const MisticaThemeProvider = ({
         channel.on('skin-selected', setSkin);
         channel.on('color-scheme-selected', setColorScheme);
         channel.on('platform-selected', handlePlatformSelected);
+        channel.on('density-selected', handleDensitySelected);
 
         channel.emit('story-mounted');
 
@@ -115,8 +129,9 @@ const MisticaThemeProvider = ({
             channel.off('skin-selected', setSkin);
             channel.off('color-scheme-selected', setColorScheme);
             channel.off('platform-selected', handlePlatformSelected);
+            channel.off('density-selected', handleDensitySelected);
         };
-    }, [handlePlatformSelected]);
+    }, [handlePlatformSelected, handleDensitySelected]);
 
     return (
         <React.StrictMode>
@@ -125,7 +140,7 @@ const MisticaThemeProvider = ({
              * If story is opened in a new tab, we always render it because the addons don't exist in there.
              */}
             {((skin && colorScheme && platform) || isStoryOnNewTab) && (
-                <ThemeContextProvider theme={getTheme(skin as string, platform, colorScheme)}>
+                <ThemeContextProvider theme={theme} density={density}>
                     <OverscrollColorProvider>
                         {(skin === VIVO_SKIN || skin === VIVO_EVOLUTION_SKIN) && (
                             <style>{`body {font-family: "Vivo Type"}`}</style>

@@ -2,13 +2,13 @@
 
 import * as React from 'react';
 import {SidenavBar} from '..';
-import IconHomeRegular from '../generated/mistica-icons/icon-home-regular';
-import IconSearchRegular from '../generated/mistica-icons/icon-search-regular';
-import IconFolderRegular from '../generated/mistica-icons/icon-folder-regular';
-import IconDocumentsRegular from '../generated/mistica-icons/icon-documents-regular';
-import IconBellRegular from '../generated/mistica-icons/icon-bell-regular';
-import IconStarRegular from '../generated/mistica-icons/icon-star-regular';
-import IconSettingsRegular from '../generated/mistica-icons/icon-settings-regular';
+import IconHomeRegular from '@telefonica/mistica-icons/icon-home-regular';
+import IconSearchRegular from '@telefonica/mistica-icons/icon-search-regular';
+import IconFolderRegular from '@telefonica/mistica-icons/icon-folder-regular';
+import IconDocumentsRegular from '@telefonica/mistica-icons/icon-documents-regular';
+import IconBellRegular from '@telefonica/mistica-icons/icon-bell-regular';
+import IconStarRegular from '@telefonica/mistica-icons/icon-star-regular';
+import IconSettingsRegular from '@telefonica/mistica-icons/icon-settings-regular';
 import Box from '../box';
 import Stack from '../stack';
 import {Boxed} from '../boxed';
@@ -200,7 +200,7 @@ export const EditableSections = ({entries}: Args): React.JSX.Element => {
                                         </ListItem>
                                         <ListItem>href, a string, the URL of the link.</ListItem>
                                         <ListItem>to, a string, the route of the link.</ListItem>
-                                        <ListItem>children, an array of nested items.</ListItem>
+                                        <ListItem>children, an array of second-level items.</ListItem>
                                         <ListItem>
                                             defaultOpen, a boolean, opens the item on the first render.
                                         </ListItem>
