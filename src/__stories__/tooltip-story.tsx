@@ -194,7 +194,6 @@ type AccessibleTargetArgs = {
     helperText: string;
     error: boolean;
     delay: boolean;
-    fullWidth: boolean;
     disableAccessibleDescription: boolean;
 };
 
@@ -204,7 +203,6 @@ export const AccessibleTargets: StoryComponent<AccessibleTargetArgs> = ({
     helperText,
     error,
     delay,
-    fullWidth,
     disableAccessibleDescription,
 }) => {
     const target = {
@@ -214,9 +212,7 @@ export const AccessibleTargets: StoryComponent<AccessibleTargetArgs> = ({
                 Action
             </ButtonPrimary>
         ),
-        TextField: (
-            <TextField name="name" label="Name" helperText={helperText} error={error} fullWidth={fullWidth} />
-        ),
+        TextField: <TextField name="name" label="Name" helperText={helperText} error={error} />,
         Checkbox: <Checkbox name="choice">Choice</Checkbox>,
         Switch: <Switch name="choice">Choice</Switch>,
         RadioButton: (
@@ -225,22 +221,9 @@ export const AccessibleTargets: StoryComponent<AccessibleTargetArgs> = ({
             </RadioGroup>
         ),
         'native Select': (
-            <Select
-                name="choice"
-                label="Choice"
-                native
-                fullWidth={fullWidth}
-                options={[{value: 'one', text: 'One'}]}
-            />
+            <Select name="choice" label="Choice" native options={[{value: 'one', text: 'One'}]} />
         ),
-        'custom Select': (
-            <Select
-                name="choice"
-                label="Choice"
-                fullWidth={fullWidth}
-                options={[{value: 'one', text: 'One'}]}
-            />
-        ),
+        'custom Select': <Select name="choice" label="Choice" options={[{value: 'one', text: 'One'}]} />,
         'custom input': (targetProps: Pick<React.AriaAttributes, 'aria-describedby'>) => (
             <div>
                 <label htmlFor="custom-input">Custom input</label>
@@ -272,7 +255,6 @@ AccessibleTargets.args = {
     helperText: 'Helper text',
     error: false,
     delay: true,
-    fullWidth: false,
     disableAccessibleDescription: false,
 };
 AccessibleTargets.argTypes = {
@@ -294,7 +276,6 @@ AccessibleTargets.argTypes = {
     helperText: {control: {type: 'text'}},
     error: {control: {type: 'boolean'}},
     delay: {control: {type: 'boolean'}},
-    fullWidth: {control: {type: 'boolean'}},
     disableAccessibleDescription: {control: {type: 'boolean'}},
 };
 

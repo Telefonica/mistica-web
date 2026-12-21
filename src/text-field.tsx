@@ -5,7 +5,6 @@ import {TextFieldBaseAutosuggest} from './text-field-base';
 import {combineRefs} from './utils/common';
 import {createChangeEvent} from './utils/dom';
 import {useIsomorphicLayoutEffect} from './hooks';
-import TooltipNativeControl from './tooltip-native-control';
 
 import type {CommonFormFieldProps} from './text-field-base';
 
@@ -102,7 +101,7 @@ const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
 
         useKeepMaxLength(inputRef.current, fieldProps.value, rest.maxLength, fieldProps.onChange);
 
-        const field = (
+        return (
             <TextFieldBaseAutosuggest
                 {...rest}
                 {...fieldProps}
@@ -112,17 +111,6 @@ const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
                 type="text"
                 dataAttributes={{testid: 'TextField', ...dataAttributes}}
             />
-        );
-
-        return (
-            <TooltipNativeControl
-                controlRef={inputRef}
-                label={label}
-                enabled={!fieldProps.disabled && !rest.readOnly && !rest.autoFocus && !rest.getSuggestions}
-                fullWidth={rest.fullWidth}
-            >
-                {field}
-            </TooltipNativeControl>
         );
     }
 );

@@ -757,12 +757,9 @@ Use `disableAccessibleDescription` when the tooltip text already names the targe
 visual without adding its ID to native or Mística controls. SidenavBar uses this to avoid repeating a
 collapsed row's label. Existing descriptions are preserved. No text comparison is performed automatically.
 
-On touch iOS devices, TextField and native Select targets use one focusable group while browsing with
-VoiceOver. This lets the tooltip open without editing the field or opening the native picker. Activating the
-group exposes and focuses the native control; moving focus outside returns to the group. The group and native
-control are not exposed as separate navigation stops at the same time. Existing descriptions and the current
-value are preserved. Fields without a Tooltip and desktop controls keep their native navigation. Disabled,
-read-only and autofocused fields, and text fields with suggestions, keep their native controls.
+TextField and Select keep their native controls and navigation on iOS. Their descriptions are available
+through `aria-describedby` even when the tooltip is visually closed. Browsing with VoiceOver does not need to
+open the keyboard or picker to access that text.
 
 Keeping the content mounted changes text queries: `getByText` can find hidden tooltip text, and `queryByText`
 no longer returns `null` just because the tooltip is closed. Prefer role queries, scoped queries or visibility
