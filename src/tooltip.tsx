@@ -1,6 +1,6 @@
 'use client';
 import * as React from 'react';
-import {useBoundingRect, useTheme, useWindowSize} from './hooks';
+import {useBoundingRect, useIsomorphicLayoutEffect, useTheme, useWindowSize} from './hooks';
 import {Portal} from './portal';
 import {Transition} from 'react-transition-group';
 import * as styles from './tooltip.css';
@@ -18,6 +18,7 @@ import {isRunningAcceptanceTest} from './utils/platform';
 import {IconButton} from './icon-button';
 import IconCloseRegular from '@telefonica/mistica-icons/icon-close-regular';
 import * as tokens from './text-tokens';
+import {TooltipTargetContext, mergeDescriptionIds} from './tooltip-target-context';
 
 import type {NonDeprecatedVariant} from './theme-variant-context';
 import type {BoundingRect} from './hooks';
@@ -115,11 +116,71 @@ const getFinalPosition = (
     return candidateFinalPosition;
 };
 
+export type TooltipTargetProps = Pick<React.AriaAttributes, 'aria-describedby'>;
+
+type TooltipTarget = React.ReactNode | ((props: TooltipTargetProps) => React.ReactNode);
+
+const addAriaDescribedByToFocusableChildren = (
+    target: React.ReactNode,
+    tooltipId: string
+): React.ReactNode => {
+    return React.Children.map(target, (child) => {
+        if (
+            !React.isValidElement<
+                TooltipTargetProps &
+                    Pick<React.HTMLAttributes<HTMLElement>, 'children' | 'tabIndex' | 'contentEditable'> & {
+                        href?: string;
+                    }
+            >(child)
+        ) {
+            return child;
+        }
+
+        if (typeof child.type !== 'string' && child.type !== React.Fragment) {
+            return child;
+        }
+
+        const isFocusable =
+            child.props.tabIndex !== undefined ||
+            ['button', 'input', 'textarea', 'select', 'summary'].includes(child.type as string) ||
+            (['a', 'area'].includes(child.type as string) && !!child.props.href) ||
+            ['', 'true', 'plaintext-only'].includes(String(child.props.contentEditable));
+
+        return React.cloneElement(child, {
+            ...(isFocusable && {
+                'aria-describedby': mergeDescriptionIds(child.props['aria-describedby'], tooltipId),
+            }),
+            ...(child.props.children !== undefined && {
+                children: addAriaDescribedByToFocusableChildren(child.props.children, tooltipId),
+            }),
+        });
+    });
+};
+
+const renderTarget = (
+    target: TooltipTarget,
+    tooltipId: string | undefined,
+    hasPointerInteractionOnly: boolean
+): React.ReactNode => {
+    if (typeof target === 'function') {
+        return target({'aria-describedby': tooltipId});
+    }
+
+    if (hasPointerInteractionOnly || !tooltipId) {
+        return target;
+    }
+
+    return addAriaDescribedByToFocusableChildren(target, tooltipId);
+};
+
 type Props = {
     children?: React.ReactNode;
     slot?: React.ReactNode;
     description?: string;
-    target: React.ReactNode;
+    /** Use a render function to associate a custom target's inner control with the tooltip. */
+    target: TooltipTarget;
+    /** Keep the tooltip visual when its text already names the target. */
+    disableAccessibleDescription?: boolean;
     targetStyle?: React.CSSProperties;
     title?: string;
     position?: Position;
@@ -133,7 +194,9 @@ type Props = {
 
 type BaseTooltipProps = {
     content?: React.ReactNode;
-    target: React.ReactNode;
+    target: TooltipTarget;
+    /** Keep the tooltip visual when its text already names the target. */
+    disableAccessibleDescription?: boolean;
     targetStyle?: React.CSSProperties;
     position?: Position;
     alignment?: 'start' | 'middle' | 'end';
@@ -175,6 +238,7 @@ export const BaseTooltip = ({
     onClose,
     closeButtonLabel,
     hasPointerInteractionOnly = false,
+    disableAccessibleDescription = false,
     trackingEvent,
     trackEvent,
 }: BaseTooltipProps): JSX.Element => {
@@ -192,7 +256,23 @@ export const BaseTooltip = ({
 
     const [arrowComputedStyles, setArrowComputedStyles] = React.useState<React.CSSProperties>();
 
-    const targetRef = React.useRef<Element | null>(null);
+    const targetContainerRef = React.useRef<HTMLDivElement>(null);
+    const [targetElement, setTargetElement] = React.useState<Element | null>(null);
+    const targetRef = React.useMemo(() => ({current: targetElement}), [targetElement]);
+    useIsomorphicLayoutEffect(() => {
+        const container = targetContainerRef.current;
+        if (!container) {
+            return;
+        }
+
+        const updateTarget = () => setTargetElement(container.firstElementChild);
+        updateTarget();
+
+        const observer = new MutationObserver(updateTarget);
+        observer.observe(container, {childList: true});
+        return () => observer.disconnect();
+    }, []);
+
     const tooltipRef = React.useRef<HTMLDivElement | null>(null);
     const contentRef = React.useRef<HTMLDivElement | null>(null);
     const [tooltip, setTooltip] = React.useState<HTMLElement | null>(null);
@@ -253,7 +333,7 @@ export const BaseTooltip = ({
                 setIsFocused(false);
             }
         },
-        [hasPointerInteractionOnly, isTouchable, resetTooltipInteractions]
+        [hasPointerInteractionOnly, isTouchable, resetTooltipInteractions, targetRef]
     );
 
     React.useEffect(() => {
@@ -272,7 +352,7 @@ export const BaseTooltip = ({
 
         document.addEventListener('blur', handleNativeBlur, true);
         return () => document.removeEventListener('blur', handleNativeBlur, true);
-    }, [isTouchable, hasPointerInteractionOnly, handleBlur]);
+    }, [isTouchable, hasPointerInteractionOnly, handleBlur, targetRef]);
 
     React.useEffect(() => {
         if (!isTooltipOpen) {
@@ -472,16 +552,13 @@ export const BaseTooltip = ({
 
         const handleKeyUp = () => (isTabKeyDownRef.current = false);
 
-        // click outside the target when tooltip is closed
         const handleOnClick = (e: MouseEvent) => {
             if (
                 !hasPointerInteractionOnly &&
                 isTouchable &&
-                targetRect &&
-                (e.clientX < targetRect.left ||
-                    e.clientX > targetRect.right ||
-                    e.clientY < targetRect.top ||
-                    e.clientY > targetRect.bottom)
+                e.target instanceof Node &&
+                !targetRef.current?.contains(e.target) &&
+                !tooltipRef.current?.contains(e.target)
             ) {
                 resetTooltipInteractions();
             }
@@ -490,14 +567,14 @@ export const BaseTooltip = ({
         document.addEventListener('pointerdown', handlePointerDown, true);
         document.addEventListener('keydown', handleKeyDown, true);
         document.addEventListener('keyup', handleKeyUp, false);
-        document.addEventListener('click', handleOnClick, false);
+        document.addEventListener('click', handleOnClick, true);
         return () => {
             document.removeEventListener('pointerdown', handlePointerDown, true);
             document.removeEventListener('keydown', handleKeyDown, true);
             document.removeEventListener('keyup', handleKeyUp, false);
-            document.removeEventListener('click', handleOnClick, false);
+            document.removeEventListener('click', handleOnClick, true);
         };
-    }, [isTouchable, resetTooltipInteractions, targetRect, hasPointerInteractionOnly]);
+    }, [isTouchable, resetTooltipInteractions, hasPointerInteractionOnly, targetRef]);
 
     const isHovered = isMouseOverTarget || isMouseOverTooltip;
 
@@ -526,22 +603,15 @@ export const BaseTooltip = ({
     // by default, center content only if tooltip has minimum possible width
     const hasCenteredContent = centerContent !== undefined ? centerContent : tooltipRect?.width === minSize;
 
+    const targetDescriptionId = disableAccessibleDescription ? undefined : tooltipId;
+    const renderedTarget = renderTarget(target, targetDescriptionId, hasPointerInteractionOnly);
+
     return (
         <>
-            {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
             <div
                 style={targetStyle}
-                ref={(element) => {
-                    /**
-                     * Hack to set the target ref to the target element that was actually passed as prop.
-                     * If the target is absolutely positioned and we attach targetRef to the container div instead,
-                     * its size will be 0 (and we need the target dimensions to compute the tooltip's position).
-                     */
-                    const targetElement = element?.firstElementChild;
-                    if (targetElement && targetElement !== targetRef.current) {
-                        targetRef.current = targetElement;
-                    }
-                }}
+                data-tooltip-target={tooltipId}
+                ref={targetContainerRef}
                 onMouseOver={() => {
                     if (!isTouchable && !hasPointerInteractionOnly) {
                         setIsMouseOverTarget(true);
@@ -552,7 +622,7 @@ export const BaseTooltip = ({
                         setIsMouseOverTarget(false);
                     }
                 }}
-                onClick={() => {
+                onClickCapture={() => {
                     if (isTouchable || hasPointerInteractionOnly) {
                         // if hasPointerInteractionOnly is true, pressing on the target should switch the state of the tooltip
                         setIsMouseOverTarget(hasPointerInteractionOnly ? !isMouseOverTarget : true);
@@ -561,17 +631,25 @@ export const BaseTooltip = ({
                 onFocus={(e) => {
                     if (
                         !hasPointerInteractionOnly &&
-                        !isPointerInteractionRef.current &&
+                        (isTouchable || !isPointerInteractionRef.current) &&
                         (isFocusVisible(e.target) ?? isTabKeyDownRef.current)
                     ) {
                         setIsFocused(true);
                     }
                 }}
                 onBlur={handleBlur}
-                // todo https://github.com/Telefonica/mistica-web/issues/1867 fix the a11y behavior
-                aria-describedby={tooltipId}
+                // todo https://github.com/Telefonica/mistica-web/issues/1889 make the popover accessible
+                aria-describedby={hasPointerInteractionOnly ? tooltipId : undefined}
             >
-                {target}
+                <TooltipTargetContext.Provider
+                    value={
+                        hasPointerInteractionOnly || typeof target === 'function'
+                            ? undefined
+                            : targetDescriptionId
+                    }
+                >
+                    {renderedTarget}
+                </TooltipTargetContext.Provider>
             </div>
 
             <Portal>
@@ -590,8 +668,8 @@ export const BaseTooltip = ({
                         setTooltipComputedStyles(undefined);
                         setArrowComputedStyles(undefined);
                     }}
-                    mountOnEnter
-                    unmountOnExit
+                    mountOnEnter={hasPointerInteractionOnly}
+                    unmountOnExit={hasPointerInteractionOnly}
                 >
                     {(transitionStatus) => {
                         return (
@@ -606,12 +684,20 @@ export const BaseTooltip = ({
                                     top: 0,
                                     left: 0,
                                     position: 'fixed',
-                                    visibility: tooltipComputedStyles ? 'visible' : 'hidden',
+                                    visibility:
+                                        hasPointerInteractionOnly && !tooltipComputedStyles
+                                            ? 'hidden'
+                                            : 'visible',
+                                    pointerEvents: tooltipComputedStyles ? undefined : 'none',
+                                    opacity:
+                                        !hasPointerInteractionOnly && !tooltipComputedStyles ? 0 : undefined,
                                 }}
                                 {...dataAttributes}
                                 role="tooltip"
-                                aria-label={tooltipId}
-                                tabIndex={-1}
+                                id={tooltipId}
+                                aria-hidden={!targetElement || undefined}
+                                hidden={!hasPointerInteractionOnly && transitionStatus === 'exited'}
+                                tabIndex={hasPointerInteractionOnly ? -1 : undefined}
                             >
                                 <div
                                     className={classNames(styles.container)}

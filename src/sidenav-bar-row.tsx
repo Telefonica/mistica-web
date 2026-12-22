@@ -221,6 +221,7 @@ const SidenavRow = ({
                 <Tooltip
                     position="right"
                     description={label}
+                    disableAccessibleDescription
                     target={interactiveRow}
                     // Without `minWidth: 0` the wrapper never shrinks below its content, past the rail.
                     targetStyle={{flex: 1, minWidth: 0}}

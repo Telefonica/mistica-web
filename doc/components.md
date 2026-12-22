@@ -744,6 +744,41 @@ sent ? (
 />
 ```
 
+Tooltip associates native controls and Mística buttons, text fields, checkboxes, switches, radio buttons and
+selects with its content using `aria-describedby`, preserving existing descriptions such as helper text. Its
+content stays mounted while closed so the description is available before the target receives focus.
+
+Automatic association applies to supported controls throughout the target subtree. For a target containing
+multiple controls, use a render function to choose which control receives the description. Render functions
+disable automatic association, including the internal context: only controls to which you explicitly pass the
+supplied attributes will receive it.
+
+Use `disableAccessibleDescription` when the tooltip text already names the target. This keeps the tooltip
+visual without adding its ID to native or Mística controls. SidenavBar uses this to avoid repeating a
+collapsed row's label. Existing descriptions are preserved. No text comparison is performed automatically.
+
+TextField and Select keep their native controls and navigation on iOS. Their descriptions are available
+through `aria-describedby` even when the tooltip is visually closed. Browsing with VoiceOver does not need to
+open the keyboard or picker to access that text.
+
+Keeping the content mounted changes text queries: `getByText` can find hidden tooltip text, and `queryByText`
+no longer returns `null` just because the tooltip is closed. Prefer role queries, scoped queries or visibility
+assertions. Each tooltip mounts its content even if it is never opened; content effects also run on mount
+rather than on the first opening. Content is not duplicated to provide the description. The initial render
+cost grows with the number of tooltips and the complexity of their content.
+
+For custom targets, use a render function and apply the supplied attributes to the actual focusable control.
+Combine `aria-describedby` with any description IDs already used by that control:
+
+```tsx
+<Tooltip
+  description="Additional information"
+  target={(targetProps) => (
+    <CustomInput inputProps={{'aria-describedby': `helper-text ${targetProps['aria-describedby']}`}} />
+  )}
+/>
+```
+
 ### Timer / TextTimer
 
 ```tsx
