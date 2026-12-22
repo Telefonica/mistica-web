@@ -261,36 +261,38 @@ describe('focus management', () => {
         expect(await screen.findByRole('heading', {name: 'Amanda Harvey'})).toHaveFocus();
     });
 
+    const DialogWithPopover = ({open}: {open?: boolean}) => {
+        const {dialog} = useDialog();
+
+        return (
+            <button
+                type="button"
+                onClick={() =>
+                    dialog({
+                        title: 'Outer dialog',
+                        message: 'Contact information',
+                        slot: (
+                            <Popover
+                                open={open}
+                                title="Amanda Harvey"
+                                target={<button type="button">Show contact</button>}
+                                slot={<button type="button">Copy email</button>}
+                            />
+                        ),
+                    })
+                }
+            >
+                Open dialog
+            </button>
+        );
+    };
+
     test('Escape closes a popover inside a Dialog and restores focus to its trigger', async () => {
         const user = userEvent.setup();
 
-        const Example = () => {
-            const {dialog} = useDialog();
-
-            return (
-                <button
-                    type="button"
-                    onClick={() =>
-                        dialog({
-                            title: 'Outer dialog',
-                            message: 'Contact information',
-                            slot: (
-                                <Popover
-                                    title="Amanda Harvey"
-                                    target={<button type="button">Show contact</button>}
-                                />
-                            ),
-                        })
-                    }
-                >
-                    Open dialog
-                </button>
-            );
-        };
-
         render(
             <ThemeContextProvider theme={makeTheme()}>
-                <Example />
+                <DialogWithPopover />
             </ThemeContextProvider>
         );
 
@@ -305,6 +307,25 @@ describe('focus management', () => {
         expect(screen.queryByRole('dialog', {name: 'Amanda Harvey'})).not.toBeInTheDocument();
         expect(screen.getByRole('dialog')).toBe(outerDialog);
         expect(trigger).toHaveFocus();
+    });
+
+    test('Escape reaches the outer Dialog when the controlled popover has no close handler', async () => {
+        const user = userEvent.setup();
+
+        render(
+            <ThemeContextProvider theme={makeTheme()}>
+                <DialogWithPopover open />
+            </ThemeContextProvider>
+        );
+
+        await user.click(screen.getByRole('button', {name: 'Open dialog'}));
+        const copyEmail = await screen.findByRole('button', {name: 'Copy email'});
+        await user.click(copyEmail);
+        expect(copyEmail).toHaveFocus();
+
+        await user.keyboard('{Escape}');
+
+        await waitFor(() => expect(screen.queryAllByRole('dialog')).toHaveLength(0));
     });
 
     test('a popover with only slot content has an accessible name', async () => {

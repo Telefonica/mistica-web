@@ -683,7 +683,12 @@ export const BaseTooltip = ({
     };
 
     const handlePopoverEscape = (event: React.KeyboardEvent) => {
-        if (event.key === ESC && !event.defaultPrevented && isTooltipOpen) {
+        if (
+            event.key === ESC &&
+            !event.defaultPrevented &&
+            isTooltipOpen &&
+            (!hasControlledValue || onClose)
+        ) {
             event.preventDefault();
             event.stopPropagation();
             closePopover();
@@ -843,7 +848,7 @@ export const BaseTooltip = ({
                                             <ThemeVariant variant="default">
                                                 <div ref={contentRef}>{content}</div>
 
-                                                {onClose && (
+                                                {(isPopover || onClose) && (
                                                     <div className={styles.closeButtonIcon}>
                                                         <IconButton
                                                             onPress={closePopover}

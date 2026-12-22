@@ -21,6 +21,7 @@ type Props = {
     /** Accessible name of the dialog when it has no visible title. */
     'aria-label'?: string;
     asset?: React.ReactNode;
+    /** Handle dismissal requests when controlling the open state. */
     onClose?: () => void;
     closeButtonLabel?: string;
     position?: Position;
@@ -44,7 +45,7 @@ const Popover = ({
     open,
     slot,
     children,
-    onClose = () => {},
+    onClose,
     closeButtonLabel,
     dataAttributes,
     trackingEvent,
