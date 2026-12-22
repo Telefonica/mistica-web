@@ -303,6 +303,13 @@ export const closeButtonLabel: TextToken = {
     pt: 'Fechar',
 };
 
+export const popoverLabel: TextToken = {
+    es: 'Información adicional',
+    en: 'Additional information',
+    de: 'Weitere Informationen',
+    pt: 'Informações adicionais',
+};
+
 export const formSearchClear: TextToken = {
     es: 'Borrar búsqueda',
     en: 'Clear search',
