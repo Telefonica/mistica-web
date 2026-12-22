@@ -132,6 +132,7 @@
     --mistica-color-buttonDangerBackground: var(--mistica-telefonica-coral60);
     --mistica-color-buttonDangerBackgroundPressed: var(--mistica-telefonica-coral65);
     --mistica-color-buttonDangerBackgroundHover: var(--mistica-telefonica-coral65);
+    --mistica-color-buttonDangerBackgroundMedia: var(--mistica-telefonica-coral60);
     --mistica-color-buttonLinkDangerBackgroundInverse: var(--mistica-telefonica-white);
     --mistica-color-buttonLinkDangerBackgroundNegative: var(--mistica-telefonica-white);
     --mistica-color-buttonLinkDangerBackgroundBrand: var(--mistica-telefonica-white);
@@ -211,6 +212,7 @@
     --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-telefonica-white);
     --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-telefonica-white);
     --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-telefonica-white);
+    --mistica-color-textButtonDangerMedia: var(--mistica-telefonica-white);
     --mistica-color-textLink: var(--mistica-telefonica-telefonicaBlue);
     --mistica-color-textLinkInverse: var(--mistica-telefonica-white);
     --mistica-color-textLinkNegative: var(--mistica-telefonica-white);
@@ -590,6 +592,7 @@
     --mistica-color-buttonDangerBackground: var(--mistica-telefonica-coral60);
     --mistica-color-buttonDangerBackgroundPressed: var(--mistica-telefonica-coral65);
     --mistica-color-buttonDangerBackgroundHover: var(--mistica-telefonica-coral65);
+    --mistica-color-buttonDangerBackgroundMedia: var(--mistica-telefonica-coral60);
     --mistica-color-buttonLinkDangerBackgroundInverse: rgba(var(--mistica-telefonica-raw-coral60), 0.16);
     --mistica-color-buttonLinkDangerBackgroundNegative: rgba(var(--mistica-telefonica-raw-coral60), 0.16);
     --mistica-color-buttonLinkDangerBackgroundBrand: rgba(var(--mistica-telefonica-raw-coral60), 0.16);
@@ -684,6 +687,7 @@
     --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-telefonica-white);
     --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-telefonica-white);
     --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-telefonica-white);
+    --mistica-color-textButtonDangerMedia: var(--mistica-telefonica-white);
     --mistica-color-textLink: var(--mistica-telefonica-darkModeTelefonicaBlue);
     --mistica-color-textLinkInverse: var(--mistica-telefonica-darkModeTelefonicaBlue);
     --mistica-color-textLinkNegative: var(--mistica-telefonica-darkModeTelefonicaBlue);
@@ -966,6 +970,7 @@
         --mistica-color-buttonDangerBackground: var(--mistica-telefonica-coral60);
         --mistica-color-buttonDangerBackgroundPressed: var(--mistica-telefonica-coral65);
         --mistica-color-buttonDangerBackgroundHover: var(--mistica-telefonica-coral65);
+        --mistica-color-buttonDangerBackgroundMedia: var(--mistica-telefonica-coral60);
         --mistica-color-buttonLinkDangerBackgroundInverse: rgba(var(--mistica-telefonica-raw-coral60), 0.16);
         --mistica-color-buttonLinkDangerBackgroundNegative: rgba(var(--mistica-telefonica-raw-coral60), 0.16);
         --mistica-color-buttonLinkDangerBackgroundBrand: rgba(var(--mistica-telefonica-raw-coral60), 0.16);
@@ -1087,6 +1092,7 @@
         --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-telefonica-white);
         --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-telefonica-white);
         --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-telefonica-white);
+        --mistica-color-textButtonDangerMedia: var(--mistica-telefonica-white);
         --mistica-color-textLink: var(--mistica-telefonica-darkModeTelefonicaBlue);
         --mistica-color-textLinkInverse: var(--mistica-telefonica-darkModeTelefonicaBlue);
         --mistica-color-textLinkNegative: var(--mistica-telefonica-darkModeTelefonicaBlue);
@@ -1364,6 +1370,7 @@
         --mistica-color-buttonDangerBackground: var(--mistica-telefonica-coral60);
         --mistica-color-buttonDangerBackgroundPressed: var(--mistica-telefonica-coral65);
         --mistica-color-buttonDangerBackgroundHover: var(--mistica-telefonica-coral65);
+        --mistica-color-buttonDangerBackgroundMedia: var(--mistica-telefonica-coral60);
         --mistica-color-buttonLinkDangerBackgroundInverse: var(--mistica-telefonica-white);
         --mistica-color-buttonLinkDangerBackgroundNegative: var(--mistica-telefonica-white);
         --mistica-color-buttonLinkDangerBackgroundBrand: var(--mistica-telefonica-white);
@@ -1458,6 +1465,7 @@
         --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-telefonica-white);
         --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-telefonica-white);
         --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-telefonica-white);
+        --mistica-color-textButtonDangerMedia: var(--mistica-telefonica-white);
         --mistica-color-textLink: var(--mistica-telefonica-telefonicaBlue);
         --mistica-color-textLinkInverse: var(--mistica-telefonica-white);
         --mistica-color-textLinkNegative: var(--mistica-telefonica-white);

@@ -79,7 +79,7 @@ test('Tags long label', async () => {
     await openStoryPage({
         id: 'components-tag--default',
         device: 'MOBILE_IOS',
-        args: {label: 'This is a super long label that should overflow and show ellipsis'},
+        args: {label: 'This is a super long label that should wrap and remain fully readable'},
     });
 
     const tag = await screen.findByTestId('tags');
@@ -184,5 +184,22 @@ for (const testCase of BADGE_OPTIONS) {
         const tag = await screen.findByTestId('tags');
 
         await expectScreenshot(tag);
+    });
+}
+
+for (const small of [false, true]) {
+    test('tag wraps long text at 200% font size, small=' + small, async () => {
+        await openStoryPage({
+            id: 'components-tag--default',
+            device: 'MOBILE_IOS_SMALL',
+            args: {
+                label: 'A long label that must remain readable in a narrow layout',
+                icon: true,
+                badge: '1',
+                small,
+            },
+        });
+        await setRootFontSize(32);
+        await expectScreenshot(await screen.findByTestId('tags'));
     });
 }
