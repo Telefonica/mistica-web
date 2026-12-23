@@ -222,7 +222,7 @@ describe('focus management', () => {
             await user.keyboard('{Enter}');
 
             const dialog = await screen.findByRole('dialog', {name: 'Amanda Harvey'});
-            await waitFor(() => expect(screen.getByRole('heading', {name: 'Amanda Harvey'})).toHaveFocus());
+            await waitFor(() => expect(dialog).toHaveFocus());
             expect(trigger).toHaveAttribute('aria-expanded', 'true');
             expect(trigger).toHaveAttribute('aria-controls', dialog.id);
 
@@ -247,7 +247,7 @@ describe('focus management', () => {
         }
     );
 
-    test('opening with a click moves focus to the popover title', async () => {
+    test('opening with a click moves focus to the dialog', async () => {
         const user = userEvent.setup();
 
         render(
@@ -258,7 +258,23 @@ describe('focus management', () => {
 
         await user.click(screen.getByRole('button', {name: 'Show contact'}));
 
+        expect(await screen.findByRole('dialog', {name: 'Amanda Harvey'})).toHaveFocus();
+        expect(screen.queryByRole('heading', {name: 'Amanda Harvey'})).not.toBeInTheDocument();
+    });
+
+    test('on iOS, opening with a click moves focus to the popover title', async () => {
+        const user = userEvent.setup();
+
+        render(
+            <ThemeContextProvider theme={makeTheme({platformOverrides: {platform: 'ios'}})}>
+                <Popover title="Amanda Harvey" target={<button type="button">Show contact</button>} />
+            </ThemeContextProvider>
+        );
+
+        await user.click(screen.getByRole('button', {name: 'Show contact'}));
+
         expect(await screen.findByRole('heading', {name: 'Amanda Harvey'})).toHaveFocus();
+        expect(screen.getByRole('dialog', {name: 'Amanda Harvey'})).toBeInTheDocument();
     });
 
     const DialogWithPopover = ({open}: {open?: boolean}) => {
@@ -301,7 +317,7 @@ describe('focus management', () => {
         const trigger = screen.getByRole('button', {name: 'Show contact'});
         await user.click(trigger);
 
-        expect(await screen.findByRole('heading', {name: 'Amanda Harvey'})).toHaveFocus();
+        expect(await screen.findByRole('dialog', {name: 'Amanda Harvey'})).toHaveFocus();
         await user.keyboard('{Escape}');
 
         expect(screen.queryByRole('dialog', {name: 'Amanda Harvey'})).not.toBeInTheDocument();
@@ -346,7 +362,7 @@ describe('focus management', () => {
     });
 
     test.each([
-        {initialFocus: 'Show contact', expectedRole: 'heading', expectedName: 'Amanda Harvey'},
+        {initialFocus: 'Show contact', expectedRole: 'dialog', expectedName: 'Amanda Harvey'},
         {initialFocus: 'Next element', expectedRole: 'button', expectedName: 'Next element'},
     ] as const)(
         'opening a controlled popover externally moves focus from $initialFocus to $expectedName',
