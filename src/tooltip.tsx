@@ -213,6 +213,8 @@ type BaseTooltipProps = {
     popover?: {
         labelledBy?: string;
         label?: string;
+        /** Element that takes the focus on open. The dialog takes it when this is not set. */
+        initialFocusId?: string;
     };
     onClose?: () => void;
     closeButtonLabel?: string;
@@ -321,8 +323,10 @@ export const BaseTooltip = ({
                     (activeElement === focusAtActivation || activeElement === document.body);
 
                 if (targetHasFocus || activationRetainedFocus) {
-                    const title = popover?.labelledBy ? document.getElementById(popover.labelledBy) : null;
-                    (title ?? tooltip).focus({preventScroll: true});
+                    const initialFocus = popover?.initialFocusId
+                        ? document.getElementById(popover.initialFocusId)
+                        : null;
+                    (initialFocus ?? tooltip).focus({preventScroll: true});
                 }
             }
 
@@ -344,7 +348,7 @@ export const BaseTooltip = ({
         activatedTriggerRef.current = null;
         focusAtActivationRef.current = null;
         restoreFocusOnCloseRef.current = false;
-    }, [isPopover, isTooltipOpen, popover?.labelledBy, tooltip, tooltipComputedStyles]);
+    }, [isPopover, isTooltipOpen, popover?.initialFocusId, tooltip, tooltipComputedStyles]);
 
     const targetRect = useBoundingRect(targetRef, isTooltipOpen);
     const tooltipRect = useBoundingRect(tooltipRef, isTooltipOpen, true);

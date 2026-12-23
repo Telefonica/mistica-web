@@ -7,6 +7,8 @@ import {Text2, Text3} from './text';
 import * as styles from './popover.css';
 import {vars as skinVars} from './skins/skin-contract.css';
 import {iconContainerSize} from './icon-button.css';
+import {useTheme} from './hooks';
+import {isIos} from './utils/platform';
 
 import type {TrackingEvent, DataAttributes} from './utils/types';
 
@@ -56,8 +58,16 @@ const Popover = ({
     'aria-label': ariaLabel,
     ...props
 }: Props): JSX.Element => {
+    const {platformOverrides} = useTheme();
     const titleId = React.useId();
     const hasTitle = !!title?.trim();
+    /*
+     * The title names the dialog. VoiceOver on macOS reads the name of the dialog when the focus enters it and
+     * then the focused content, so the dialog takes the focus and the title leaves the accessibility tree.
+     * VoiceOver on iOS reads only the focused element, so there the title stays visible to it and takes the
+     * focus.
+     */
+    const focusTitle = hasTitle && isIos(platformOverrides);
 
     return (
         <BaseTooltip
@@ -73,7 +83,12 @@ const Popover = ({
                                 {asset}
                                 <Stack space={4}>
                                     {title && (
-                                        <Text3 id={titleId} regular as={FocusableTitle}>
+                                        <Text3
+                                            id={titleId}
+                                            regular
+                                            as={focusTitle ? FocusableTitle : 'h2'}
+                                            aria-hidden={focusTitle ? undefined : true}
+                                        >
                                             {title}
                                         </Text3>
                                     )}
@@ -95,6 +110,7 @@ const Popover = ({
             popover={{
                 labelledBy: hasTitle ? titleId : undefined,
                 label: hasTitle ? undefined : ariaLabel?.trim() || description?.trim(),
+                initialFocusId: focusTitle ? titleId : undefined,
             }}
             delay={false}
             onClose={onClose}
