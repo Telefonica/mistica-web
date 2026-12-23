@@ -1,6 +1,7 @@
 import {style} from '@vanilla-extract/css';
 import {vars} from './skins/skin-contract.css';
 import {sprinkles} from './sprinkles.css';
+import {withWordBreak} from './text.css';
 
 const tagCommon = style([
     sprinkles({
@@ -9,8 +10,11 @@ const tagCommon = style([
         alignItems: 'center',
         justifyContent: 'center',
     }),
+    withWordBreak,
     {
         verticalAlign: 'middle',
+        maxWidth: '100%',
+        boxSizing: 'border-box',
         borderRadius: vars.borderRadii.tag,
     },
 ]);
@@ -40,3 +44,5 @@ export const smallTag = style([
 export const icon = sprinkles({display: 'block'});
 
 export const badge = sprinkles({display: 'inline-flex', paddingLeft: 4});
+
+export const iconContainer = style({flexShrink: 0});

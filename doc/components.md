@@ -792,17 +792,11 @@ sent ? (
 />
 ```
 
-Heading items can also be objects with a `title` and a `slot`, rendered next to the title:
-
-```tsx
-<Table
-  heading={['Name', {title: 'Status', slot: <Tooltip description="Account status" target={...} />}]}
-  content={[['John Doe', <Tag type="active">Active</Tag>]]}
-/>
-```
-
-With `responsive="collapse-rows"`, every card renders its own copy of the slot next to the column label. In
-unit tests, scope the queries for the slot to a `columnheader` or a `row` with `within(...)`.
+Tags inside horizontally scrollable tables reserve column width without arbitrary letter breaks. Long labels
+can wrap between words or use language-aware automatic hyphenation. This can increase horizontal scrolling
+instead of splitting a word such as “Common” across lines. Column headings also allow language-aware automatic
+hyphenation, accepting taller headers to reduce horizontal scrolling. When mobile tables use collapsed rows,
+Tags keep their normal wrapping behavior so that each card stays within the viewport.
 
 ### Grid / GridItem
 

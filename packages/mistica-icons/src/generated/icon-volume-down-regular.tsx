@@ -24,6 +24,17 @@ const IconVolumeDownRegular = ({color, size = 24, ...rest}: IconProps): JSX.Elem
     const {skinName} = useTheme();
 
     const getSvgContent = () => {
+        if (skinName.match(/^vivo-evolution/i)) {
+            return (
+                <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>
+                    <path
+                        fill={fillColor}
+                        d="M13.055 7.235c0-.401-.167-.641-.381-.739-.18-.082-.411-.092-.715.153l-3.25 2.813a.75.75 0 0 1-.49.183H5.852A2.35 2.35 0 0 0 3.5 11.996a2.36 2.36 0 0 0 2.352 2.36h2.367l.133.011a.75.75 0 0 1 .357.171l3.259 2.82c.3.238.527.227.706.146l.078-.044c.175-.117.303-.344.303-.695zm1.5 9.53-.004.153c-.044.768-.417 1.569-1.254 1.95-.753.344-1.585.212-2.281-.351l-.019-.016-3.059-2.646H5.852A3.86 3.86 0 0 1 2 11.997a3.85 3.85 0 0 1 3.852-3.851h2.086l3.06-2.646.018-.016c.696-.563 1.526-.694 2.279-.351V5.13c.894.407 1.26 1.292 1.26 2.104zm6.695-5.515a.75.75 0 0 1 0 1.5h-3.937a.75.75 0 0 1 0-1.5z"
+                    />
+                </svg>
+            );
+        }
+
         if (skinName.match(/^o2/i)) {
             return (
                 <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>

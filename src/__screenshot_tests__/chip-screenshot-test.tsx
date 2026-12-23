@@ -1,5 +1,5 @@
 import {test, expectScreenshot} from '../test-utils/playwright';
-import {openStoryPage, screen} from '../test-utils';
+import {openStoryPage, screen, setRootFontSize} from '../test-utils';
 
 const CHIP_OPTIONS = [
     'default',
@@ -116,3 +116,20 @@ test('Chip - navigable with href and active and inverse', async () => {
 
     await expectScreenshot(story);
 });
+
+for (const small of [false, true]) {
+    test('chip wraps long text at 200% font size, small=' + small, async () => {
+        await openStoryPage({
+            id: 'components-chip--default',
+            device: 'MOBILE_IOS_SMALL',
+            args: {
+                label: 'A long label that must remain readable in a narrow layout',
+                icon: true,
+                badge: '2',
+                small,
+            },
+        });
+        await setRootFontSize(32);
+        await expectScreenshot(await screen.findByTestId('chip'));
+    });
+}
