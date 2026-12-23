@@ -1,5 +1,5 @@
 import {test, expect} from '../test-utils/playwright';
-import {within, openStoryPage, screen, waitFor} from '../test-utils';
+import {within, openStoryPage, screen} from '../test-utils';
 
 import type {Locator, PageApi} from '../test-utils';
 
@@ -155,36 +155,38 @@ for (const storyType of STORY_TYPES) {
 
         const field = await screen.findByLabelText('Label');
 
+        const showPassword = await screen.findByRole('button', {name: 'Mostrar contraseña'});
+        const waitForCaretRestoration = () =>
+            field.evaluate(
+                () =>
+                    new Promise<void>((resolve) =>
+                        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+                    )
+            );
+
         await clearAndType(page, field, 'patata123');
         expect(await getValue(field)).toBe('patata123');
 
-        await field.evaluate((el) => {
-            // move the caret
-            (el as HTMLInputElement).setSelectionRange(6, 6);
-        });
-        await (await screen.findByLabelText('Mostrar contraseña')).click();
+        await field.evaluate((input) => (input as HTMLInputElement).setSelectionRange(6, 6));
+        await showPassword.click();
+        await waitForCaretRestoration();
 
-        await waitFor(async () => {
-            expect(await field.evaluate((element) => (element as HTMLInputElement).selectionStart)).toBe(6);
-        });
+        await expect(field).toBeFocused();
+        await expect(field).toHaveJSProperty('selectionStart', 6);
 
-        await field.evaluate(
-            (el) =>
-                new Promise<void>((resolve) => {
-                    requestAnimationFrame(() =>
-                        requestAnimationFrame(() => {
-                            (el as HTMLInputElement).setSelectionRange(0, 0);
-                            resolve();
-                        })
-                    );
-                })
-        );
+        const hidePassword = await screen.findByRole('button', {name: 'Ocultar contraseña'});
+        await field.evaluate((input) => (input as HTMLInputElement).setSelectionRange(0, 0));
+        await hidePassword.click();
+        await waitForCaretRestoration();
 
-        await (await screen.findByLabelText('Ocultar contraseña')).click();
+        await expect(field).toBeFocused();
+        await expect(field).toHaveJSProperty('selectionStart', 0);
 
-        await waitFor(async () => {
-            expect(await field.evaluate((element) => (element as HTMLInputElement).selectionStart)).toBe(0);
-        });
+        await showPassword.focus();
+        await page.keyboard.press('Space');
+        await waitForCaretRestoration();
+
+        await expect(hidePassword).toBeFocused();
     });
 }
 

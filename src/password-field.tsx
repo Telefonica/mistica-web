@@ -2,6 +2,7 @@
 import * as React from 'react';
 import {useFieldProps} from './form-context';
 import {FieldEndIcon, TextFieldBaseAutosuggest} from './text-field-base';
+import ScreenReaderOnly from './screen-reader-only';
 import {useTheme} from './hooks';
 import IconEyeOffRegular from '@telefonica/mistica-icons/icon-eye-off-regular';
 import IconEyeRegular from '@telefonica/mistica-icons/icon-eye-regular';
@@ -15,30 +16,42 @@ export interface PasswordFieldProps extends CommonFormFieldProps {
 
 const PasswordAdornment = ({
     isVisible,
-    setVisibility,
-    focus,
+    onVisibilityChange,
+    onMouseDown,
 }: {
     isVisible: boolean;
-    setVisibility: (isVisible: boolean) => void;
-    focus: () => void;
+    onVisibilityChange: (visible: boolean) => void;
+    onMouseDown: React.MouseEventHandler;
 }) => {
     const {texts, t} = useTheme();
+    const [hasToggled, setHasToggled] = React.useState(false);
+
+    const visibilityMessage = isVisible
+        ? texts.passwordVisible || t(tokens.passwordVisible)
+        : texts.passwordHidden || t(tokens.passwordHidden);
+
     return (
-        <FieldEndIcon
-            checkedProps={{
-                Icon: IconEyeOffRegular,
-                'aria-label': texts.disablePasswordVisibility || t(tokens.disablePasswordVisibility),
-            }}
-            uncheckedProps={{
-                Icon: IconEyeRegular,
-                'aria-label': texts.enablePasswordVisibility || t(tokens.enablePasswordVisibility),
-            }}
-            checked={isVisible}
-            onChange={(visible) => {
-                setVisibility(visible);
-                focus();
-            }}
-        />
+        // Prevent FieldContainer from focusing the input when the button is activated.
+        <div role="presentation" onMouseDown={onMouseDown} onClick={(event) => event.preventDefault()}>
+            <FieldEndIcon
+                checkedProps={{
+                    Icon: IconEyeOffRegular,
+                    'aria-label': texts.disablePasswordVisibility || t(tokens.disablePasswordVisibility),
+                }}
+                uncheckedProps={{
+                    Icon: IconEyeRegular,
+                    'aria-label': texts.enablePasswordVisibility || t(tokens.enablePasswordVisibility),
+                }}
+                checked={isVisible}
+                onChange={(visible) => {
+                    setHasToggled(true);
+                    onVisibilityChange(visible);
+                }}
+            />
+            <ScreenReaderOnly>
+                <span role="status">{hasToggled && visibilityMessage}</span>
+            </ScreenReaderOnly>
+        </div>
     );
 };
 
@@ -61,34 +74,41 @@ const PasswordField = ({
     ...rest
 }: PasswordFieldProps): JSX.Element => {
     const [isVisible, setIsVisible] = React.useState(false);
-    const caretPositionRef = React.useRef<number>(0);
+    const caretPositionRef = React.useRef<number | null>(null);
     const inputRef = React.useRef<HTMLInputElement | null>(null);
 
     const processValue = (value: string) => value;
 
-    const focus = () => {
-        const input = inputRef.current;
-        if (input) {
-            if (input.selectionStart !== null) {
-                caretPositionRef.current = input.selectionStart;
-            }
-            input.focus();
+    const handleVisibilityMouseDown = (event: React.MouseEvent) => {
+        // Keep typing uninterrupted when clicking the eye while editing the password.
+        if (document.activeElement === inputRef.current) {
+            event.preventDefault();
         }
+    };
+
+    const handleVisibilityChange = (visible: boolean) => {
+        const input = inputRef.current;
+        caretPositionRef.current = input && document.activeElement === input ? input.selectionStart : null;
+
+        setIsVisible(visible);
     };
 
     React.useEffect(() => {
         const input = inputRef.current;
-        if (input) {
+        const caretPosition = caretPositionRef.current;
+
+        if (input && caretPosition !== null) {
             const rafId = requestAnimationFrame(() => {
-                input.selectionStart = caretPositionRef.current;
-                input.selectionEnd = caretPositionRef.current;
+                if (document.activeElement === input) {
+                    input.setSelectionRange(caretPosition, caretPosition);
+                }
             });
 
             return () => {
                 cancelAnimationFrame(rafId);
             };
         }
-    }, [isVisible, caretPositionRef, inputRef]);
+    }, [isVisible]);
 
     const fieldProps = useFieldProps({
         name,
@@ -117,7 +137,13 @@ const PasswordField = ({
                 inputRef.current = field;
             }}
             autoComplete={autoComplete}
-            endIcon={<PasswordAdornment focus={focus} isVisible={isVisible} setVisibility={setIsVisible} />}
+            endIcon={
+                <PasswordAdornment
+                    isVisible={isVisible}
+                    onMouseDown={handleVisibilityMouseDown}
+                    onVisibilityChange={handleVisibilityChange}
+                />
+            }
             dataAttributes={{testid: 'PasswordField', ...dataAttributes}}
         />
     );

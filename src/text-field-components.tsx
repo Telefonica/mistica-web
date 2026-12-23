@@ -210,6 +210,10 @@ export const FieldContainer = ({
                 [styles.disabled]: disabled,
             })}
             onClick={(e) => {
+                if (e.defaultPrevented) {
+                    return;
+                }
+
                 // We want to focus the input when the user clicks anywhere in the container (like in the label or the prefix)
                 e.currentTarget.querySelector(multiline ? 'textarea' : 'input')?.focus();
             }}

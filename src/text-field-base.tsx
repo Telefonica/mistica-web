@@ -54,12 +54,14 @@ export const FieldEndIcon = ({
     onChange,
     disabled,
     Icon,
+    checked,
     checkedProps,
     uncheckedProps,
     'aria-label': ariaLabel,
 }: FieldEndIconProps): JSX.Element => {
     return checkedProps ? (
         <InternalToggleIconButton
+            checked={checked}
             checkedProps={{...checkedProps, 'aria-label': checkedProps['aria-label'] || ''}}
             uncheckedProps={{...uncheckedProps, 'aria-label': uncheckedProps['aria-label'] || ''}}
             onChange={onChange}
