@@ -806,6 +806,16 @@ export const getVivoEvolutionSkin: GetKnownSkin = () => {
                 size: {desktop: {density: {compact: 20, cozy: 28}}, mobile: 20},
                 weight: 'medium',
             },
+            emptyStateDescription: {
+                lineHeight: {desktop: {density: {compact: 20, cozy: 24}}, mobile: 20},
+                size: {desktop: {density: {compact: 14, cozy: 16}}, mobile: 14},
+                weight: 'regular',
+            },
+            emptyStateTitle: {
+                lineHeight: {desktop: {density: {compact: 24, cozy: 32}}, mobile: 24},
+                size: {desktop: {density: {compact: 20, cozy: 28}}, mobile: 20},
+                weight: 'medium',
+            },
             feedbackScreenDescription: {
                 lineHeight: {desktop: {density: {compact: 20, cozy: 24}}, mobile: 20},
                 size: {desktop: {density: {compact: 14, cozy: 16}}, mobile: 14},
