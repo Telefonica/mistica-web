@@ -1,5 +1,6 @@
 import {test, expectScreenshot} from '../test-utils/playwright';
 import {openStoryPage, screen} from '../test-utils';
+import {VIVO_EVOLUTION_SKIN} from '../skins/constants';
 
 import type {Device} from '../test-utils';
 
@@ -30,6 +31,18 @@ for (const testCase of devices) {
         await expectScreenshot(emptyState);
     });
 }
+
+test('EmptyState in alternative context on Vivo Evolution desktop', async () => {
+    await openStoryPage({
+        id: 'patterns-empty-states-emptystate--with-image',
+        device: 'DESKTOP',
+        skin: VIVO_EVOLUTION_SKIN,
+        args: {variantOutside: 'alternative'},
+    });
+
+    const emptyState = await screen.findByTestId('empty-state-with-image');
+    await expectScreenshot(emptyState);
+});
 
 for (const testCase of createCases()) {
     const [device, asset, actions] = testCase;
