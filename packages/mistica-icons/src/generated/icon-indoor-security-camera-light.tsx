@@ -5,4 +5,61 @@
  * To update, execute "yarn start" inside "import-mistica-icons"
  */
 
-export {default} from './icon-indoor-security-camera-regular';
+import * as React from 'react';
+import {useTheme, useThemeVariant, skinVars as vars, useIconGradient} from '@telefonica/mistica/icon-runtime';
+
+import type {IconProps} from '@telefonica/mistica/icon-runtime';
+
+const IconIndoorSecurityCameraLight = ({color, size = 24, ...rest}: IconProps): JSX.Element => {
+    const themeVariant = useThemeVariant();
+    const defaultColor =
+        themeVariant === 'brand' || themeVariant === 'media'
+            ? vars.colors.neutralHighBrand
+            : themeVariant === 'negative'
+              ? vars.colors.neutralHighNegative
+              : vars.colors.neutralHigh;
+
+    const {fillValue: fillColor, gradientDef} = useIconGradient(color ?? defaultColor);
+
+    const {skinName} = useTheme();
+
+    const getSvgContent = () => {
+        if (skinName.match(/^vivo-evolution/i)) {
+            return (
+                <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>
+                    <path
+                        fill={fillColor}
+                        d="M11.864 4.797a.6.6 0 0 0-.6.6v.252a.6.6 0 0 0 .6.6h.27a.6.6 0 0 0 .6-.6v-.252a.6.6 0 0 0-.6-.6zm-2.536 5.508a2.3 2.3 0 0 1 2.3-2.3h.743a2.3 2.3 0 0 1 2.3 2.3v.744a2.3 2.3 0 0 1-2.3 2.3h-.743a2.3 2.3 0 0 1-2.3-2.3zm2.3-1.3a1.3 1.3 0 0 0-1.3 1.3v.744a1.3 1.3 0 0 0 1.3 1.3h.743a1.3 1.3 0 0 0 1.3-1.3v-.744a1.3 1.3 0 0 0-1.3-1.3z"
+                    />
+                    <path
+                        fill={fillColor}
+                        d="M10.984 2a6 6 0 0 0-6 6v2.03a6 6 0 0 0 5.51 5.98c-.04 1.265-.33 2.174-.851 2.91-.57.808-1.453 1.462-2.733 2.138a.5.5 0 0 0 .235.942h9.782a.5.5 0 0 0 .235-.94c-1.28-.677-2.162-1.332-2.733-2.14-.521-.738-.812-1.648-.852-2.917a6 6 0 0 0 5.438-5.973V8a6 6 0 0 0-6-6zm4.163 19H8.926c.616-.444 1.13-.932 1.534-1.503.661-.936.991-2.051 1.035-3.468h1.083c.043 1.417.373 2.532 1.035 3.468.403.571.917 1.059 1.534 1.503M5.984 8a5 5 0 0 1 5-5h2.03a5 5 0 0 1 5 5v2.03a5 5 0 0 1-5 5h-2.03a5 5 0 0 1-5-5z"
+                    />
+                </svg>
+            );
+        }
+
+        return (
+            <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>
+                <path fill={fillColor} d="M12 10a1 1 0 1 1 0-2 1 1 0 0 1 0 2" />
+                <path
+                    fill={fillColor}
+                    d="M8 21.75A3.75 3.75 0 0 1 4.25 18v-8a7.75 7.75 0 0 1 15.49-.385l.01.385v8A3.75 3.75 0 0 1 16 21.75zm4-10.5A2.25 2.25 0 0 0 14.25 9V4.172A6.2 6.2 0 0 0 12 3.75c-.777 0-1.539.147-2.25.422V9A2.25 2.25 0 0 0 12 11.25m6.25 3V10l-.008-.31a6.25 6.25 0 0 0-2.492-4.688V9a3.75 3.75 0 0 1-7.5 0V5.002q-.353.264-.669.58A6.25 6.25 0 0 0 5.758 9.69L5.75 10v4.25zm-2.25 6A2.25 2.25 0 0 0 18.25 18v-2.25H5.75V18A2.25 2.25 0 0 0 8 20.25z"
+                />
+            </svg>
+        );
+    };
+
+    const svgContent = getSvgContent();
+
+    if (gradientDef) {
+        return React.cloneElement(svgContent, {}, [
+            <defs key="gradient-defs">{gradientDef}</defs>,
+            ...React.Children.toArray(svgContent.props.children),
+        ]);
+    }
+
+    return svgContent;
+};
+
+export default IconIndoorSecurityCameraLight;

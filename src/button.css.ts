@@ -374,6 +374,24 @@ const danger: ComplexStyleRule = [
     }),
 ];
 
+const dangerMedia: ComplexStyleRule = [
+    button,
+    sprinkles({
+        color: vars.colors.textButtonDangerMedia,
+        background: vars.colors.buttonDangerBackgroundMedia,
+    }),
+    interactiveStyles({
+        active: {
+            backgroundColor: vars.colors.buttonDangerBackgroundPressed,
+            color: vars.colors.textButtonPrimary,
+        },
+        hover: {
+            backgroundColor: vars.colors.buttonDangerBackgroundHover,
+            color: vars.colors.textButtonPrimary,
+        },
+    }),
+];
+
 export const defaultLink: ComplexStyleRule = [
     button,
     sprinkles({
@@ -533,7 +551,7 @@ export const overNegativeButtonVariants = styleVariants({
 export const overMediaButtonVariants = styleVariants({
     primary: lightPrimaryMedia,
     secondary: lightSecondaryMedia,
-    danger,
+    danger: dangerMedia,
     link: defaultLinkMedia,
     linkDanger: dangerLinkMedia,
     linkDangerDark: dangerLinkMedia,

@@ -587,6 +587,7 @@ const BaseButton = React.forwardRef<
     return null;
 });
 
+// todo https://github.com/Telefonica/mistica-web/issues/1884 keep words whole in narrow layouts at 200% text size
 export const ButtonLink = React.forwardRef<
     TouchableElement,
     ButtonLinkProps & {

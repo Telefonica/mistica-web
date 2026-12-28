@@ -320,10 +320,12 @@ export const BaseTooltip = ({
                     activatedTriggerRef.current &&
                     (activeElement === focusAtActivation || activeElement === document.body);
 
-                if (targetHasFocus || activationRetainedFocus) {
-                    const title = popover?.labelledBy ? document.getElementById(popover.labelledBy) : null;
-                    (title ?? tooltip).focus({preventScroll: true});
+                if (!targetHasFocus && !activationRetainedFocus) {
+                    return;
                 }
+
+                const title = popover?.labelledBy ? document.getElementById(popover.labelledBy) : null;
+                (title ?? tooltip).focus({preventScroll: true});
             }
 
             return;

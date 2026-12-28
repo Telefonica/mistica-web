@@ -2,6 +2,7 @@ import {createVar, fallbackVar, globalStyle, style, styleVariants} from '@vanill
 import * as mq from './media-queries.css';
 import {vars as skinVars} from './skins/skin-contract.css';
 import {vars as responsiveLayoutVars} from './responsive-layout.css';
+import * as tagStyles from './tag.css';
 
 const responsiveLayoutSideMargin = fallbackVar(responsiveLayoutVars.sideMargin, '0px');
 
@@ -295,3 +296,16 @@ globalStyle(`${collapsedRowsInMobile} ${topActions}`, {
         },
     },
 });
+
+globalStyle(`${table} ${tagStyles.tag}, ${table} ${tagStyles.smallTag}`, {
+    overflowWrap: 'break-word',
+});
+
+globalStyle(
+    `${table}${collapsedRowsInMobile} ${tagStyles.tag}, ${table}${collapsedRowsInMobile} ${tagStyles.smallTag}`,
+    {
+        '@media': {
+            [mq.tabletOrSmaller]: {overflowWrap: 'anywhere'},
+        },
+    }
+);

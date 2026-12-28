@@ -24,6 +24,21 @@ const IconAlarmClockRegular = ({color, size = 24, ...rest}: IconProps): JSX.Elem
     const {skinName} = useTheme();
 
     const getSvgContent = () => {
+        if (skinName.match(/^vivo-evolution/i)) {
+            return (
+                <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>
+                    <path
+                        fill={fillColor}
+                        d="M7.58 3.453a.75.75 0 1 0-.527-1.405A8.8 8.8 0 0 0 2.06 6.83a.75.75 0 1 0 1.38.587 7.3 7.3 0 0 1 4.14-3.964m9.367-1.405a.75.75 0 1 0-.527 1.405 7.3 7.3 0 0 1 4.14 3.964.75.75 0 1 0 1.38-.587 8.8 8.8 0 0 0-4.993-4.782M12 8.62a.75.75 0 0 1 .75.75v2.5h2.501a.75.75 0 1 1 0 1.5H12a.75.75 0 0 1-.75-.75V9.37a.75.75 0 0 1 .75-.75"
+                    />
+                    <path
+                        fill={fillColor}
+                        d="M4.043 10.913a6.25 6.25 0 0 1 6.25-6.25h3.414a6.25 6.25 0 0 1 6.25 6.25v3.414a6.23 6.23 0 0 1-1.496 4.058l1.437 2.49a.75.75 0 0 1-1.299.75l-1.271-2.203a6.22 6.22 0 0 1-3.621 1.155h-3.414c-1.35 0-2.6-.428-3.622-1.156l-1.272 2.204a.75.75 0 0 1-1.3-.75l1.439-2.492a6.23 6.23 0 0 1-1.495-4.056zm6.25-4.75a4.75 4.75 0 0 0-4.75 4.75v3.414a4.75 4.75 0 0 0 4.75 4.75h3.414a4.75 4.75 0 0 0 4.75-4.75v-3.414a4.75 4.75 0 0 0-4.75-4.75z"
+                    />
+                </svg>
+            );
+        }
+
         if (skinName.match(/^o2/i)) {
             return (
                 <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>

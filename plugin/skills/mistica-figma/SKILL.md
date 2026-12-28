@@ -7,7 +7,7 @@ description: >
 license: MIT
 metadata:
   author: telefonica
-  version: '1.0.0'
+  version: '1.1.0'
 ---
 
 # Mistica Figma - Telefonica Design System
@@ -47,9 +47,10 @@ name.
 
 ### Match size and weight
 
-A preset bundles size and line height; the brand variable supplies the family. So beyond size you must pick
-one axis: **weight**. Body presets (1–4) ship in light / regular / medium / bold — same size, different
-weight. Selecting by size alone inherits an arbitrary weight (for example a Medium nav label landing on
+A preset bundles size and line height (both resolve per density — see the Density section); the brand variable
+supplies the family. Never set `fontSize` or `lineHeight` as literal numbers. So beyond size you must pick one
+axis: **weight**. Body presets (1–4) ship in light / regular / medium / bold — same size, different weight.
+Selecting by size alone inherits an arbitrary weight (for example a Medium nav label landing on
 `desktop/text-preset-1/bold` and looking too heavy). Choose weight deliberately — from the source when
 reconstructing, or from role when designing fresh (headings bold, body regular, labels/nav medium) — and
 import that specific variant (`desktop/text-preset-N/medium`, etc.) before binding.
@@ -85,10 +86,29 @@ Radii are exported as variables; always bind them rather than using a literal co
 
 ### Variable collections
 
-Mistica Skins publishes two variable collections: **brand** and **mode**. Only use variables from the
-**brand** collection. Never bind variables from the **mode** collection — those are internal to the design
-system and are not intended for direct consumption. When `search_design_system` returns variables, filter to
-those whose `variableCollectionName` (or equivalent field) is `brand` before selecting a variable to bind.
+Mistica Skins publishes three variable collections: `Brand`, `Mode` and `Density`. Only bind variables from
+the `Brand` collection. Never bind variables from `Mode` or `Density` — those are internal to the design
+system and are consumed through `Brand` aliases. When `search_design_system` returns variables, filter to
+those whose `variableCollectionName` is exactly `Brand` before selecting a variable to bind.
+
+The filter matters: searches return the raw `Density` variables alongside the `Brand` ones. `Density`
+variables carry a brand prefix (`movistar/desktop/spacing/iconButtonDefaultPadding`); the `Brand` variable to
+bind has none (`spacing/desktop/iconButtonDefaultPadding`).
+
+### Density
+
+Mistica supports two content densities, set through the `Density` collection's modes: `Cozy` (default) and
+`Compact`. Compact reduces text size, line height and some component paddings. On desktop, Compact text
+resolves to the mobile values.
+
+Which tokens have a Compact value changes over time, so treat every size, spacing and text value as
+density-dependent:
+
+- Never hardcode a size. Use component instances, text styles and `Brand` variables.
+- Do not read a size from one node and reuse it as a literal elsewhere: it is only correct for the active
+  mode.
+- When hand-composing an element, bind its spacing to the matching `Brand` variable
+  (`spacing/{mobile|desktop}/<token>`), discovered live with `search_design_system`.
 
 Screen-level frames (the outermost frame representing a full screen or page) must always have an explicit
 background fill bound to a Skins background variable — never transparent or unfilled. When a screen contains
@@ -484,9 +504,30 @@ Load alongside the Figma build skills before any `use_figma` call.
 
 ## Multi-brand skins
 
-Brand is driven by Figma variable modes in Skins. Inherit whatever skin/mode the file is set to — do not
-switch brands or set an explicit mode. Because text and colour are bound to variables, the same build renders
-correctly under any brand the file selects.
+Brand, colour mode and density are driven by Figma variable modes in Skins. Inherit whatever skin, mode and
+density the file is set to — do not switch brands or set an explicit mode. Because text, colour and spacing
+are bound to variables, the same build renders correctly under any brand and density the file selects.
+
+### Setting Compact density
+
+Inherit the file's current density (Cozy by default). Only set `Compact` explicitly when the user asks for it.
+When they do, set the `Density` mode once on the screen frame — never per node — and let every descendant
+inherit it:
+
+```js
+const libCols = await figma.teamLibrary.getAvailableLibraryVariableCollectionsAsync();
+const densityLib = libCols.find((c) => c.name === 'Density' && c.libraryName === 'Mística Skins');
+const [first] = await figma.teamLibrary.getVariablesInLibraryCollectionAsync(densityLib.key);
+const imported = await figma.variables.importVariableByKeyAsync(first.key);
+const density = await figma.variables.getVariableCollectionByIdAsync(imported.variableCollectionId);
+
+const compact = density.modes.find((m) => m.name === 'Compact');
+await screenFrame.setExplicitVariableModeForCollection(density, compact.modeId);
+```
+
+Importing one `Density` variable is only how the Plugin API reaches the remote collection; do not bind it.
+Load the frame's fonts before the call (see Typography): changing the mode re-resolves the text. Afterwards,
+check that `screenFrame.explicitVariableModes` contains the `Density` collection id.
 
 ## Conventions
 
@@ -494,6 +535,7 @@ correctly under any brand the file selects.
 - Discover live, per run — components, text styles, and tokens via `get_libraries` + `search_design_system`
   scoped to the Mistica library keys. Never hardcode keys; there is no static catalog. (Mobile/tablet
   components: discover per run too.)
-- Bind colours/radii to Skins variables; apply published text styles or the font-family variable. Never
-  hardcode hex / px / font.
-- Inherit the file's active skin/mode; don't switch brands.
+- Bind colours/radii/spacing to Skins `Brand` variables; apply published text styles or the font-family
+  variable. Never hardcode hex / px / font, and never bind `Mode` or `Density` variables directly.
+- Inherit the file's active skin, mode and density; don't switch brands. Set `Compact` density only when the
+  user asks for it.

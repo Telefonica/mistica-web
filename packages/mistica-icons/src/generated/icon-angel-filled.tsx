@@ -6,7 +6,7 @@
  */
 
 import * as React from 'react';
-import {useThemeVariant, skinVars as vars, useIconGradient} from '@telefonica/mistica/icon-runtime';
+import {useTheme, useThemeVariant, skinVars as vars, useIconGradient} from '@telefonica/mistica/icon-runtime';
 
 import type {IconProps} from '@telefonica/mistica/icon-runtime';
 
@@ -21,7 +21,20 @@ const IconAngelFilled = ({color, size = 24, ...rest}: IconProps): JSX.Element =>
 
     const {fillValue: fillColor, gradientDef} = useIconGradient(color ?? defaultColor);
 
+    const {skinName} = useTheme();
+
     const getSvgContent = () => {
+        if (skinName.match(/^vivo-evolution/i)) {
+            return (
+                <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>
+                    <path
+                        fill={fillColor}
+                        d="M11.924 1.999c-1.107 0-2.14.146-2.923.404-.387.127-.755.295-1.04.518-.278.216-.589.574-.589 1.08 0 .504.311.863.588 1.078.286.223.654.391 1.041.519.782.257 1.816.404 2.923.404s2.14-.147 2.923-.404c.387-.128.754-.296 1.04-.519.277-.215.589-.574.589-1.079s-.312-.863-.588-1.079c-.287-.223-.654-.39-1.041-.518-.783-.258-1.816-.404-2.923-.404M9.47 3.828c.594-.196 1.461-.33 2.454-.33.992 0 1.86.134 2.454.33a3 3 0 0 1 .42.172 3 3 0 0 1-.42.173c-.594.195-1.462.329-2.454.329s-1.86-.134-2.454-.33A3 3 0 0 1 9.05 4a3 3 0 0 1 .42-.172m-1.4 6.716c0-1.85 1.5-3.35 3.35-3.35h1.16c1.85 0 3.35 1.5 3.35 3.35v1.16c0 1.85-1.5 3.35-3.35 3.35h-1.16a3.35 3.35 0 0 1-3.35-3.35zm.463 5.707h6.934c2.261 0 3.492 1.962 3.492 3.899v1.101a.75.75 0 0 1-.75.75H5.792a.75.75 0 0 1-.75-.75V20.15c0-1.937 1.23-3.9 3.491-3.899"
+                    />
+                </svg>
+            );
+        }
+
         return (
             <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>
                 <path

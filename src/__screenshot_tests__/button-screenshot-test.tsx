@@ -60,6 +60,24 @@ for (const testCase of BUTTONS) {
     });
 }
 
+for (const skin of ['Vivo', 'Vivo-evolution'] as const) {
+    test(`Buttons - Danger button - media on hover in ${skin}`, async () => {
+        await openStoryPage({
+            id: 'components-buttons--danger-button',
+            device: 'DESKTOP',
+            skin,
+            args: {variantOutside: 'media', icon: 'left', action: 'onPress'},
+        });
+
+        const button = await screen.findByRole('button', {name: 'Example'});
+        await button.hover();
+
+        const story = await screen.findByTestId('content');
+
+        await expectScreenshot(story);
+    });
+}
+
 for (const testCase of BUTTONS) {
     const button = testCase;
     test(`Buttons - ${testCase} - disabled`, async () => {

@@ -6,7 +6,7 @@
  */
 
 import * as React from 'react';
-import {useThemeVariant, skinVars as vars, useIconGradient} from '@telefonica/mistica/icon-runtime';
+import {useTheme, useThemeVariant, skinVars as vars, useIconGradient} from '@telefonica/mistica/icon-runtime';
 
 import type {IconProps} from '@telefonica/mistica/icon-runtime';
 
@@ -21,7 +21,24 @@ const IconIndoorSecurityCameraRegular = ({color, size = 24, ...rest}: IconProps)
 
     const {fillValue: fillColor, gradientDef} = useIconGradient(color ?? defaultColor);
 
+    const {skinName} = useTheme();
+
     const getSvgContent = () => {
+        if (skinName.match(/^vivo-evolution/i)) {
+            return (
+                <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>
+                    <path
+                        fill={fillColor}
+                        d="M11.865 4.697a.7.7 0 0 0-.7.7v.252a.7.7 0 0 0 .7.7h.27a.7.7 0 0 0 .7-.7v-.252a.7.7 0 0 0-.7-.7zm-2.787 5.608a2.55 2.55 0 0 1 2.55-2.55h.743a2.55 2.55 0 0 1 2.55 2.55v.744a2.55 2.55 0 0 1-2.55 2.55h-.743a2.55 2.55 0 0 1-2.55-2.55zm2.55-1.05c-.58 0-1.05.47-1.05 1.05v.744c0 .58.47 1.05 1.05 1.05h.743c.58 0 1.05-.47 1.05-1.05v-.744c0-.58-.47-1.05-1.05-1.05z"
+                    />
+                    <path
+                        fill={fillColor}
+                        d="M10.985 2.001a6.25 6.25 0 0 0-6.25 6.25v2.03a6.25 6.25 0 0 0 5.506 6.206c-.054.997-.323 1.695-.775 2.262-.526.661-1.359 1.22-2.623 1.814a.75.75 0 0 0 .302 1.436h9.782a.75.75 0 0 0 .302-1.437c-1.264-.593-2.096-1.152-2.623-1.813-.453-.569-.722-1.27-.775-2.27a6.25 6.25 0 0 0 5.434-6.198v-2.03a6.25 6.25 0 0 0-6.25-6.25zm3.253 18.498H9.834q.451-.374.805-.815c.69-.867 1.039-1.892 1.102-3.153h.59c.064 1.261.412 2.286 1.102 3.153q.353.441.805.815M6.235 8.251a4.75 4.75 0 0 1 4.75-4.75h2.03a4.75 4.75 0 0 1 4.75 4.75v2.03a4.75 4.75 0 0 1-4.75 4.75h-2.03a4.75 4.75 0 0 1-4.75-4.75z"
+                    />
+                </svg>
+            );
+        }
+
         return (
             <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>
                 <path fill={fillColor} d="M12 10a1 1 0 1 1 0-2 1 1 0 0 1 0 2" />

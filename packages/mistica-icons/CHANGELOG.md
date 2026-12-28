@@ -1,3 +1,10 @@
+# [18.6.0](https://github.com/Telefonica/mistica-web/compare/v18.5.0...v18.6.0) (2026-12-18)
+
+
+### Features
+
+* **Icons:** import Vivo Evolution pack 09 and correct default arrow ([#1882](https://github.com/Telefonica/mistica-web/issues/1882)) ([96f2282](https://github.com/Telefonica/mistica-web/commit/96f22820a21267f5ff478d803c2b35b6ee4c230d)), closes [Telefonica/mistica-icons#377](https://github.com/Telefonica/mistica-icons/issues/377) [Telefonica/mistica-design#2918](https://github.com/Telefonica/mistica-design/issues/2918)
+
 # [18.5.0](https://github.com/Telefonica/mistica-web/compare/v18.4.0...v18.5.0) (2026-12-11)
 
 # [18.3.0](https://github.com/Telefonica/mistica-web/compare/v18.2.0...v18.3.0) (2026-11-27)

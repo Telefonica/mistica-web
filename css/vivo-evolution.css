@@ -22,6 +22,7 @@
     --mistica-vivo-evolution-vivoPepper600: #cc1f59;
     --mistica-vivo-evolution-vivoPepper700: #b71d63;
     --mistica-vivo-evolution-vivoPurple100: #dcc3ea;
+    --mistica-vivo-evolution-vivoPepper800: #8f2052;
     --mistica-vivo-evolution-vivoNeutral975: #0e0c14;
     --mistica-vivo-evolution-vivoNeutral500: #9187a8;
     --mistica-vivo-evolution-vivoPurple300: #b77ddb;
@@ -32,13 +33,12 @@
     --mistica-vivo-evolution-vivoOrange50: #ffefe1;
     --mistica-vivo-evolution-vivoGreen900: #225c3d;
     --mistica-vivo-evolution-vivoOrange900: #972a1d;
-    --mistica-vivo-evolution-vivoPepper800: #8f2052;
     --mistica-vivo-evolution-vivoNeutral950: #16131e;
     --mistica-vivo-evolution-vivoNeutral900: #252233;
     --mistica-vivo-evolution-vivoNeutral800: #2d2a3d;
+    --mistica-vivo-evolution-vivoPepper400: #db628b;
     --mistica-vivo-evolution-vivoGreen700: #7fb029;
     --mistica-vivo-evolution-vivoOrange200: #ffc266;
-    --mistica-vivo-evolution-vivoPepper400: #db628b;
 
     /* Raw palette colors, for use with rgba() */
     --mistica-vivo-evolution-raw-vivoPurple700: 102, 0, 153;
@@ -146,6 +146,7 @@
     --mistica-color-buttonDangerBackground: var(--mistica-vivo-evolution-vivoPepper600);
     --mistica-color-buttonDangerBackgroundPressed: var(--mistica-vivo-evolution-vivoPepper700);
     --mistica-color-buttonDangerBackgroundHover: var(--mistica-vivo-evolution-vivoPepper700);
+    --mistica-color-buttonDangerBackgroundMedia: var(--mistica-vivo-evolution-vivoPepper25);
     --mistica-color-buttonLinkDangerBackgroundInverse: var(--mistica-vivo-evolution-vivoNeutral0);
     --mistica-color-buttonLinkDangerBackgroundNegative: var(--mistica-vivo-evolution-vivoNeutral0);
     --mistica-color-buttonLinkDangerBackgroundBrand: var(--mistica-vivo-evolution-vivoNeutral0);
@@ -270,6 +271,7 @@
     --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-vivo-evolution-vivoNeutral0);
     --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-vivo-evolution-vivoNeutral0);
     --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-vivo-evolution-vivoNeutral0);
+    --mistica-color-textButtonDangerMedia: var(--mistica-vivo-evolution-vivoPepper800);
     --mistica-color-textLink: var(--mistica-vivo-evolution-vivoPurple700);
     --mistica-color-textLinkInverse: var(--mistica-vivo-evolution-vivoNeutral0);
     --mistica-color-textLinkNegative: var(--mistica-vivo-evolution-vivoNeutral0);
@@ -657,6 +659,7 @@
     --mistica-color-buttonDangerBackground: var(--mistica-vivo-evolution-vivoPepper600);
     --mistica-color-buttonDangerBackgroundPressed: var(--mistica-vivo-evolution-vivoPepper700);
     --mistica-color-buttonDangerBackgroundHover: var(--mistica-vivo-evolution-vivoPepper700);
+    --mistica-color-buttonDangerBackgroundMedia: var(--mistica-vivo-evolution-vivoNeutral900);
     --mistica-color-buttonLinkDangerBackgroundInverse: rgba(
         var(--mistica-vivo-evolution-raw-vivoNeutral0),
         0
@@ -808,6 +811,7 @@
     --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-vivo-evolution-vivoNeutral100);
     --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-vivo-evolution-vivoNeutral100);
     --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-vivo-evolution-vivoNeutral0);
+    --mistica-color-textButtonDangerMedia: var(--mistica-vivo-evolution-vivoPepper400);
     --mistica-color-textLink: var(--mistica-vivo-evolution-vivoPurple300);
     --mistica-color-textLinkInverse: var(--mistica-vivo-evolution-vivoPurple300);
     --mistica-color-textLinkNegative: var(--mistica-vivo-evolution-vivoPurple300);
@@ -1114,6 +1118,7 @@
         --mistica-color-buttonDangerBackground: var(--mistica-vivo-evolution-vivoPepper600);
         --mistica-color-buttonDangerBackgroundPressed: var(--mistica-vivo-evolution-vivoPepper700);
         --mistica-color-buttonDangerBackgroundHover: var(--mistica-vivo-evolution-vivoPepper700);
+        --mistica-color-buttonDangerBackgroundMedia: var(--mistica-vivo-evolution-vivoNeutral900);
         --mistica-color-buttonLinkDangerBackgroundInverse: rgba(
             var(--mistica-vivo-evolution-raw-vivoNeutral0),
             0
@@ -1280,6 +1285,7 @@
         --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-vivo-evolution-vivoNeutral100);
         --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-vivo-evolution-vivoNeutral100);
         --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-vivo-evolution-vivoNeutral0);
+        --mistica-color-textButtonDangerMedia: var(--mistica-vivo-evolution-vivoPepper400);
         --mistica-color-textLink: var(--mistica-vivo-evolution-vivoPurple300);
         --mistica-color-textLinkInverse: var(--mistica-vivo-evolution-vivoPurple300);
         --mistica-color-textLinkNegative: var(--mistica-vivo-evolution-vivoPurple300);
@@ -1588,6 +1594,7 @@
         --mistica-color-buttonDangerBackground: var(--mistica-vivo-evolution-vivoPepper600);
         --mistica-color-buttonDangerBackgroundPressed: var(--mistica-vivo-evolution-vivoPepper700);
         --mistica-color-buttonDangerBackgroundHover: var(--mistica-vivo-evolution-vivoPepper700);
+        --mistica-color-buttonDangerBackgroundMedia: var(--mistica-vivo-evolution-vivoPepper25);
         --mistica-color-buttonLinkDangerBackgroundInverse: var(--mistica-vivo-evolution-vivoNeutral0);
         --mistica-color-buttonLinkDangerBackgroundNegative: var(--mistica-vivo-evolution-vivoNeutral0);
         --mistica-color-buttonLinkDangerBackgroundBrand: var(--mistica-vivo-evolution-vivoNeutral0);
@@ -1721,6 +1728,7 @@
         --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-vivo-evolution-vivoNeutral0);
         --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-vivo-evolution-vivoNeutral0);
         --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-vivo-evolution-vivoNeutral0);
+        --mistica-color-textButtonDangerMedia: var(--mistica-vivo-evolution-vivoPepper800);
         --mistica-color-textLink: var(--mistica-vivo-evolution-vivoPurple700);
         --mistica-color-textLinkInverse: var(--mistica-vivo-evolution-vivoNeutral0);
         --mistica-color-textLinkNegative: var(--mistica-vivo-evolution-vivoNeutral0);

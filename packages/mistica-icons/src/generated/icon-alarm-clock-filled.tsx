@@ -24,6 +24,17 @@ const IconAlarmClockFilled = ({color, size = 24, ...rest}: IconProps): JSX.Eleme
     const {skinName} = useTheme();
 
     const getSvgContent = () => {
+        if (skinName.match(/^vivo-evolution/i)) {
+            return (
+                <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>
+                    <path
+                        fill={fillColor}
+                        d="M16.947 2.048a.75.75 0 1 0-.527 1.405 7.3 7.3 0 0 1 4.14 3.964.75.75 0 1 0 1.38-.587 8.8 8.8 0 0 0-4.993-4.782M7.58 3.453a.75.75 0 1 0-.527-1.405A8.8 8.8 0 0 0 2.06 6.83a.75.75 0 1 0 1.38.587 7.3 7.3 0 0 1 4.14-3.964m2.713 1.21a6.25 6.25 0 0 0-6.25 6.25v3.414c0 1.548.563 2.965 1.495 4.056L4.1 20.875a.75.75 0 1 0 1.299.75L6.67 19.42a6.22 6.22 0 0 0 3.622 1.156h3.414c1.35 0 2.6-.428 3.62-1.155l1.272 2.203a.75.75 0 1 0 1.3-.75l-1.438-2.49a6.23 6.23 0 0 0 1.496-4.058v-3.414a6.25 6.25 0 0 0-6.25-6.25zM12.75 9.37v2.5h2.501a.75.75 0 1 1 0 1.5H12a.75.75 0 0 1-.75-.75V9.37a.75.75 0 0 1 1.5 0"
+                    />
+                </svg>
+            );
+        }
+
         if (skinName.match(/^o2/i)) {
             return (
                 <svg width={size} height={size} viewBox="0 0 24 24" role="presentation" {...rest}>

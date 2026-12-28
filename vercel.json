@@ -4,5 +4,25 @@
     "outputDirectory": "public",
     "git": {
         "deploymentEnabled": false
-    }
+    },
+    "headers": [
+        {
+            "source": "/(playroom|playroom-mobile|playroom-desktop)/(.*[a-f0-9]{20}\\.(?:js|css|woff2))",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=31536000, immutable"
+                }
+            ]
+        },
+        {
+            "source": "/assets/(.*)",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=31536000, immutable"
+                }
+            ]
+        }
+    ]
 }

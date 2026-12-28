@@ -122,6 +122,7 @@
     --mistica-color-buttonDangerBackground: var(--mistica-movistar-red);
     --mistica-color-buttonDangerBackgroundPressed: var(--mistica-movistar-redHigh);
     --mistica-color-buttonDangerBackgroundHover: var(--mistica-movistar-redHigh);
+    --mistica-color-buttonDangerBackgroundMedia: var(--mistica-movistar-red);
     --mistica-color-buttonLinkDangerBackgroundInverse: var(--mistica-movistar-white);
     --mistica-color-buttonLinkDangerBackgroundNegative: var(--mistica-movistar-white);
     --mistica-color-buttonLinkDangerBackgroundBrand: var(--mistica-movistar-white);
@@ -198,6 +199,7 @@
     --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-movistar-white);
     --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-movistar-white);
     --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-movistar-white);
+    --mistica-color-textButtonDangerMedia: var(--mistica-movistar-white);
     --mistica-color-textLink: var(--mistica-movistar-movistarBlue);
     --mistica-color-textLinkInverse: var(--mistica-movistar-white);
     --mistica-color-textLinkNegative: var(--mistica-movistar-white);
@@ -571,6 +573,7 @@
     --mistica-color-buttonDangerBackground: var(--mistica-movistar-red);
     --mistica-color-buttonDangerBackgroundPressed: var(--mistica-movistar-redHigh);
     --mistica-color-buttonDangerBackgroundHover: var(--mistica-movistar-redHigh);
+    --mistica-color-buttonDangerBackgroundMedia: var(--mistica-movistar-red);
     --mistica-color-buttonLinkDangerBackgroundInverse: rgba(var(--mistica-movistar-raw-white), 0);
     --mistica-color-buttonLinkDangerBackgroundNegative: rgba(var(--mistica-movistar-raw-white), 0);
     --mistica-color-buttonLinkDangerBackgroundBrand: rgba(var(--mistica-movistar-raw-white), 0);
@@ -647,6 +650,7 @@
     --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-movistar-grey200);
     --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-movistar-grey200);
     --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-movistar-white);
+    --mistica-color-textButtonDangerMedia: var(--mistica-movistar-white);
     --mistica-color-textLink: var(--mistica-movistar-darkModeMovistarBlue);
     --mistica-color-textLinkInverse: var(--mistica-movistar-darkModeMovistarBlue);
     --mistica-color-textLinkNegative: var(--mistica-movistar-darkModeMovistarBlue);
@@ -917,6 +921,7 @@
         --mistica-color-buttonDangerBackground: var(--mistica-movistar-red);
         --mistica-color-buttonDangerBackgroundPressed: var(--mistica-movistar-redHigh);
         --mistica-color-buttonDangerBackgroundHover: var(--mistica-movistar-redHigh);
+        --mistica-color-buttonDangerBackgroundMedia: var(--mistica-movistar-red);
         --mistica-color-buttonLinkDangerBackgroundInverse: rgba(var(--mistica-movistar-raw-white), 0);
         --mistica-color-buttonLinkDangerBackgroundNegative: rgba(var(--mistica-movistar-raw-white), 0);
         --mistica-color-buttonLinkDangerBackgroundBrand: rgba(var(--mistica-movistar-raw-white), 0);
@@ -1014,6 +1019,7 @@
         --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-movistar-grey200);
         --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-movistar-grey200);
         --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-movistar-white);
+        --mistica-color-textButtonDangerMedia: var(--mistica-movistar-white);
         --mistica-color-textLink: var(--mistica-movistar-darkModeMovistarBlue);
         --mistica-color-textLinkInverse: var(--mistica-movistar-darkModeMovistarBlue);
         --mistica-color-textLinkNegative: var(--mistica-movistar-darkModeMovistarBlue);
@@ -1265,6 +1271,7 @@
         --mistica-color-buttonDangerBackground: var(--mistica-movistar-red);
         --mistica-color-buttonDangerBackgroundPressed: var(--mistica-movistar-redHigh);
         --mistica-color-buttonDangerBackgroundHover: var(--mistica-movistar-redHigh);
+        --mistica-color-buttonDangerBackgroundMedia: var(--mistica-movistar-red);
         --mistica-color-buttonLinkDangerBackgroundInverse: var(--mistica-movistar-white);
         --mistica-color-buttonLinkDangerBackgroundNegative: var(--mistica-movistar-white);
         --mistica-color-buttonLinkDangerBackgroundBrand: var(--mistica-movistar-white);
@@ -1347,6 +1354,7 @@
         --mistica-color-textButtonSecondaryNegativePressed: var(--mistica-movistar-white);
         --mistica-color-textButtonSecondaryBrandPressed: var(--mistica-movistar-white);
         --mistica-color-textButtonSecondaryMediaPressed: var(--mistica-movistar-white);
+        --mistica-color-textButtonDangerMedia: var(--mistica-movistar-white);
         --mistica-color-textLink: var(--mistica-movistar-movistarBlue);
         --mistica-color-textLinkInverse: var(--mistica-movistar-white);
         --mistica-color-textLinkNegative: var(--mistica-movistar-white);
