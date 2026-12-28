@@ -977,8 +977,29 @@ const tooltipSnippets = [
         name: 'Tooltip',
         code: `
         <Tooltip
-          target={<Text3>some target, this can be any component</Text3>}
-          description="Settings"
+          target={<ButtonPrimary onPress={() => {}}>Save</ButtonPrimary>}
+          description="Saves the changes"
+        />
+        `,
+    },
+    {
+        group: 'Tooltip',
+        name: 'Tooltip with a custom target',
+        code: `
+        <Tooltip
+          description="Enter your full name"
+          target={(targetProps) => <TextField name="name" label="Name" inputProps={targetProps} />}
+        />
+        `,
+    },
+    {
+        group: 'Tooltip',
+        name: 'Visual-only tooltip',
+        code: `
+        <Tooltip
+          description="Home"
+          disableAccessibleDescription
+          target={<IconButton aria-label="Home" Icon={IconHomeRegular} onPress={() => {}} />}
         />
         `,
     },
