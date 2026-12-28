@@ -6,6 +6,7 @@ https://github.com/storybookjs/storybook/issues/11980
 
 'use client';
 import * as React from 'react';
+import {useTooltipDescription} from './tooltip-target-context';
 import classnames from 'classnames';
 import {debounce} from './utils/helpers';
 import {SPACE} from './utils/keys';
@@ -57,6 +58,7 @@ type PropsChildren = {
 const Switch = (props: PropsRender | PropsChildren): JSX.Element => {
     const {isIos, isDarkMode} = useTheme();
     const themeVariant = useThemeVariant();
+    const describedBy = useTooltipDescription();
     const reactId = React.useId();
     const labelId = props['aria-labelledby'] || reactId;
     const {defaultValue, value, onChange, focusableRef, disabled} = useControlProps({
@@ -148,6 +150,7 @@ const Switch = (props: PropsRender | PropsChildren): JSX.Element => {
         // eslint-disable-next-line jsx-a11y/interactive-supports-focus
         <span
             role="switch"
+            aria-describedby={describedBy}
             aria-checked={value ?? checkedState}
             onClick={(e) => {
                 e.stopPropagation();

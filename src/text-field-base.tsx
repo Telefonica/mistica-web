@@ -1,6 +1,7 @@
 'use client';
 import classNames from 'classnames';
 import * as React from 'react';
+import {TooltipTargetContext, mergeDescriptionIds, useTooltipDescription} from './tooltip-target-context';
 import {useIsomorphicLayoutEffect, useScreenSize, useTheme} from './hooks';
 import {InternalIconButton, InternalToggleIconButton} from './icon-button';
 import {iconSize} from './icon-button.css';
@@ -310,6 +311,14 @@ export const TextFieldBase = React.forwardRef<any, TextFieldBaseProps>(
             ...inputProps,
         };
 
+        const describedBy = useTooltipDescription(
+            mergeDescriptionIds(
+                inputProps?.['aria-describedby']?.toString(),
+                helperText ? leftHelperTextid : undefined,
+                multiline && maxLength ? rightHelperTextid : undefined
+            )
+        );
+
         const startIconWidth = `calc(${iconSize.small} + ${styles.fieldElementsGap}px)`;
         const endIconWidth = `calc(${styles.iconButtonSize} + ${styles.fieldEndIconGap}px)`;
         const hasEndIcon = !!endIcon;
@@ -336,7 +345,7 @@ export const TextFieldBase = React.forwardRef<any, TextFieldBaseProps>(
         const fontFamily =
             rest.type === 'password' && characterCount > 0 ? 'Lucida Grande, Arial, sans-serif' : 'inherit';
 
-        return (
+        const field = (
             <FieldContainer
                 disabled={rest.disabled}
                 helperText={
@@ -473,9 +482,7 @@ export const TextFieldBase = React.forwardRef<any, TextFieldBaseProps>(
                                 defaultValue,
                                 value,
                                 ...(error && {'aria-invalid': true}),
-                                ...((helperText || (multiline && maxLength)) && {
-                                    'aria-describedby': `${leftHelperTextid} ${rightHelperTextid}`,
-                                }),
+                                'aria-describedby': describedBy,
                                 ...(preventCopy && {
                                     onCopy: preventCopyHandler,
                                     onCut: preventCopyHandler,
@@ -496,6 +503,8 @@ export const TextFieldBase = React.forwardRef<any, TextFieldBaseProps>(
                 </ThemeVariant>
             </FieldContainer>
         );
+
+        return <TooltipTargetContext.Provider value={undefined}>{field}</TooltipTargetContext.Provider>;
     }
 );
 
