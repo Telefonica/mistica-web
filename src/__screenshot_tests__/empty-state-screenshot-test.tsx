@@ -44,6 +44,18 @@ test('EmptyState in alternative context on Vivo Evolution desktop', async () => 
     await expectScreenshot(emptyState);
 });
 
+test('EmptyState in Vivo Evolution mobile with image', async () => {
+    await openStoryPage({
+        id: 'patterns-empty-states-emptystate--with-image',
+        device: 'MOBILE_IOS',
+        skin: VIVO_EVOLUTION_SKIN,
+        args: {variantOutside: 'default'},
+    });
+
+    const emptyState = await screen.findByTestId('empty-state-with-image');
+    await expectScreenshot(emptyState);
+});
+
 for (const testCase of createCases()) {
     const [device, asset, actions] = testCase;
     test(`EmptyState in ${testCase[0]} with ${testCase[1]} asset and actions = ${testCase[2]}`, async () => {
