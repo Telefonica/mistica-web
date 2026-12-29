@@ -1,5 +1,6 @@
 'use client';
 import * as React from 'react';
+import {useTooltipDescription} from './tooltip-target-context';
 import classnames from 'classnames';
 import {useForm} from './form-context';
 import {useTheme} from './hooks';
@@ -87,6 +88,7 @@ const Select = ({
     const lastElementSelectionScrollTop = React.useRef<number>(null);
     const reactId = React.useId();
     const inputId = id || reactId;
+    const describedBy = useTooltipDescription();
     const {
         rawValues,
         setRawValue,
@@ -362,6 +364,7 @@ const Select = ({
                             label ? textStyles.inputWithLabel : textStyles.inputWithoutLabel
                         )}
                         id={inputId}
+                        aria-describedby={describedBy}
                         aria-invalid={!!error}
                         value={selectedValue}
                         required={!optional}
@@ -417,6 +420,7 @@ const Select = ({
                     <div
                         className={styles.selectContainerVariants[fullWidth ? 'fullWidth' : 'default']}
                         role="button"
+                        aria-describedby={describedBy}
                         aria-haspopup="listbox"
                         ref={focusableRef as React.Ref<HTMLDivElement>}
                         {...(!disabled && containerActiveProps)}

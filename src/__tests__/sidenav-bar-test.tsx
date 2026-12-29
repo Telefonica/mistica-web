@@ -350,7 +350,10 @@ test('SidenavBar paints the heading of a section that declares a plain string ti
 test('SidenavBar keeps the label of an item in the document when collapsed', async () => {
     await renderSidenav({defaultCollapsed: true});
 
-    const label = screen.getByText('Home');
+    const home = screen.getByRole('link', {name: 'Home'});
+    const label = within(home).getByText('Home');
+
+    expect(home).not.toHaveAttribute('aria-describedby');
 
     expect(label).toBeInTheDocument();
     expect(hasStyle(queryItemRow('home'), styles.itemLabelCollapsed)).toBe(true);
@@ -1243,10 +1246,10 @@ test('SidenavBar double panel moves to the parent of a child selected outside of
     expect(panel).toContainElement(screen.getByRole('button', {name: 'Shared'}));
 });
 
-// The tooltip of the collapsed rail wraps the row of the item, and the wrapper carries `aria-describedby`.
+// The collapsed rail uses visual tooltips because each row already has an accessible name.
 const hasTooltip = (itemId: string): boolean =>
     // eslint-disable-next-line testing-library/no-node-access
-    Boolean(document.querySelector(`[data-sidenav-item-id="${itemId}"] [aria-describedby]`));
+    Boolean(document.querySelector(`[data-sidenav-item-id="${itemId}"] [data-tooltip-target]`));
 
 // The second column sits beside the collapsed rail, so it hides no item: the other items of the rail keep
 // their tooltip, which gives the label of an item that shows only its icon.

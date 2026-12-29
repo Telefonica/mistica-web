@@ -1,5 +1,6 @@
 'use client';
 import * as React from 'react';
+import {useTooltipDescription} from './tooltip-target-context';
 import {SPACE, LEFT, UP, DOWN, RIGHT} from './utils/keys';
 import {useControlProps} from './form-context';
 import {combineRefs} from './utils/common';
@@ -78,6 +79,7 @@ const RadioButton = ({
         selectNext,
         selectPrev,
     } = useRadioContext();
+    const describedBy = useTooltipDescription();
     const [isFirstRadio, setIsFirstRadio] = React.useState(false);
     const reactId = React.useId();
     const labelId = ariaLabelledby || reactId;
@@ -162,6 +164,7 @@ const RadioButton = ({
             id={id}
             tabIndex={tabIndex}
             role="radio"
+            aria-describedby={describedBy}
             data-value={value}
             aria-checked={checked}
             aria-disabled={disabled}
