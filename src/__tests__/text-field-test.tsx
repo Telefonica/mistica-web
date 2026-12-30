@@ -2,11 +2,11 @@ import * as React from 'react';
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import TextField from '../text-field';
-import {TextFieldBase} from '../text-field-base';
 import ThemeContextProvider from '../theme-context-provider';
 import {makeTheme} from './test-utils';
 import {ButtonPrimary} from '../button';
 import Form from '../form';
+import {TextFieldBase} from '../text-field-base';
 
 test('TextField uncontrolled', async () => {
     render(
@@ -93,6 +93,28 @@ test('TextField maxLength', async () => {
 
     expect(onsubmitSpy).toHaveBeenCalledWith({sortstr: '12345'}, {sortstr: '12345'});
 });
+
+test.each([
+    {helperText: undefined, expectedDescription: 'External description'},
+    {helperText: 'Helper text', expectedDescription: 'External description Helper text'},
+])(
+    'preserves the input description without a tooltip and helperText=$helperText',
+    ({helperText, expectedDescription}) => {
+        render(
+            <ThemeContextProvider theme={makeTheme()}>
+                <p id="external-description">External description</p>
+                <TextFieldBase
+                    required
+                    label="Name"
+                    helperText={helperText}
+                    inputProps={{'aria-describedby': 'external-description'}}
+                />
+            </ThemeContextProvider>
+        );
+
+        expect(screen.getByRole('textbox', {name: 'Name'})).toHaveAccessibleDescription(expectedDescription);
+    }
+);
 
 test('TextFieldBase focuses the input when a custom end icon prevents the default click action', async () => {
     render(
