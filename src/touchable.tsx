@@ -10,7 +10,7 @@ import {getAriaLabelledByText, getPrefixedDataAttributes} from './utils/dom';
 import {redirect} from './utils/browser';
 import * as tokens from './text-tokens';
 import {useDefaultTracking} from './utils/analytics';
-import {useTooltipDescription} from './tooltip-target-context';
+import {PopoverTriggerContext, useTooltipDescription} from './tooltip-target-context';
 
 import type {ExclusifyUnion} from './utils/utility-types';
 import type {DataAttributes, TrackingEvent} from './utils/types';
@@ -126,6 +126,7 @@ const RawTouchable = React.forwardRef<TouchableElement, RawTouchableProps>((prop
     const {texts, analytics, platformOverrides, Link, useHrefDecorator, t} = useTheme();
     const hrefDecorator = useHrefDecorator();
     const describedBy = useTooltipDescription(props['aria-describedby']);
+    const popoverTriggerProps = React.useContext(PopoverTriggerContext);
     const isClicked = React.useRef(false);
     const getTrackingEvents = (element: HTMLElement): ReadonlyArray<TrackingEvent> => {
         const trackingEvent =
@@ -165,6 +166,7 @@ const RawTouchable = React.forwardRef<TouchableElement, RawTouchableProps>((prop
         'aria-labelledby': props['aria-labelledby'],
         'aria-description': props['aria-description'],
         'aria-describedby': describedBy,
+        ...popoverTriggerProps,
     };
 
     const type = props.type ? props.type : 'button';

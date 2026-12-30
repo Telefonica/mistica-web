@@ -14,10 +14,14 @@ type Position = 'top' | 'bottom' | 'left' | 'right';
 
 type Props = {
     description?: string;
+    /** Use a single focusable control, such as a Mística button, Touchable or a native button. */
     target: React.ReactNode;
     targetStyle?: React.CSSProperties;
     title?: string;
+    /** Accessible name of the dialog when it has no visible title. */
+    'aria-label'?: string;
     asset?: React.ReactNode;
+    /** Handle dismissal requests when controlling the open state. */
     onClose?: () => void;
     closeButtonLabel?: string;
     position?: Position;
@@ -31,11 +35,17 @@ type Props = {
     dataAttributes?: DataAttributes;
 };
 
+const FocusableTitle = ({children, ...props}: React.ComponentPropsWithoutRef<'h2'>) => (
+    <h2 {...props} tabIndex={-1}>
+        {children}
+    </h2>
+);
+
 const Popover = ({
     open,
     slot,
     children,
-    onClose = () => {},
+    onClose,
     closeButtonLabel,
     dataAttributes,
     trackingEvent,
@@ -43,8 +53,12 @@ const Popover = ({
     title,
     description,
     asset,
+    'aria-label': ariaLabel,
     ...props
 }: Props): JSX.Element => {
+    const titleId = React.useId();
+    const hasTitle = !!title?.trim();
+
     return (
         <BaseTooltip
             content={
@@ -58,7 +72,11 @@ const Popover = ({
                             <Inline space={16}>
                                 {asset}
                                 <Stack space={4}>
-                                    {title && <Text3 regular>{title}</Text3>}
+                                    {title && (
+                                        <Text3 id={titleId} regular as={FocusableTitle}>
+                                            {title}
+                                        </Text3>
+                                    )}
                                     {description && (
                                         <Text2 regular color={skinVars.colors.textSecondary}>
                                             {description}
@@ -74,7 +92,10 @@ const Popover = ({
             }
             centerContent={false}
             open={open}
-            hasPointerInteractionOnly
+            popover={{
+                labelledBy: hasTitle ? titleId : undefined,
+                label: hasTitle ? undefined : ariaLabel?.trim() || description?.trim(),
+            }}
             delay={false}
             onClose={onClose}
             closeButtonLabel={closeButtonLabel}

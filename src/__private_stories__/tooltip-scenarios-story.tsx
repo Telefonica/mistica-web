@@ -14,6 +14,7 @@ import {
     GridItem,
     DataCard,
     Circle,
+    useDialog,
 } from '..';
 import {vars} from '../skins/skin-contract.css';
 import IconShopRegular from '@telefonica/mistica-icons/icon-shop-regular';
@@ -285,3 +286,28 @@ export const PlainTouchFocus: StoryComponent = () => (
         </Stack>
     </Box>
 );
+
+export const PopoverInDialog: StoryComponent = () => {
+    const {dialog} = useDialog();
+
+    return (
+        <ButtonPrimary
+            onPress={() =>
+                dialog({
+                    title: 'Outer dialog',
+                    message: 'Open the popover to see the contact details.',
+                    slot: (
+                        <Popover
+                            title="Contact details"
+                            closeButtonLabel="Close contact details"
+                            target={<ButtonSecondary onPress={() => {}}>Show contact</ButtonSecondary>}
+                            slot={<ButtonSecondary onPress={() => {}}>Copy email</ButtonSecondary>}
+                        />
+                    ),
+                })
+            }
+        >
+            Open dialog
+        </ButtonPrimary>
+    );
+};

@@ -11,6 +11,14 @@ const ARROW_SIZE = 20;
 const BORDER_RADIUS = 8;
 const LONG_DESCRIPTION = 'A long description that wraps onto several lines '.repeat(100);
 
+const findFloatingContent = async (component: string) => {
+    const isPopover = component === 'Popover';
+    const overlay = await screen.findByRole(isPopover ? 'dialog' : 'tooltip');
+    const panel = overlay.locator(isPopover ? ':scope > div' : ':scope > div > div').first();
+
+    return {overlay, panel};
+};
+
 const openTooltip = async (component: string, args: StoryArgs = {}, testViewport = viewport) => {
     await openStoryPage({
         id: `components-${component.toLowerCase()}--default`,
@@ -20,14 +28,12 @@ const openTooltip = async (component: string, args: StoryArgs = {}, testViewport
     });
     const target = await screen.findByRole('button', {name: `${component} target`});
     await target.click();
-    const tooltip = await screen.findByRole('tooltip');
+    const {panel} = await findFloatingContent(component);
     const getBounds = async () => ({
         target: await target.evaluate((element) => element.getBoundingClientRect().toJSON()),
-        tooltip: await tooltip.evaluate((element) =>
-            element.firstElementChild?.firstElementChild?.getBoundingClientRect().toJSON()
-        ),
+        tooltip: await panel.evaluate((element) => element.getBoundingClientRect().toJSON()),
     });
-    return {tooltip, getBounds};
+    return {panel, getBounds};
 };
 
 const expectPosition = (position: string, target: DOMRect, tooltip: DOMRect) => {
@@ -53,7 +59,7 @@ for (const component of ['Tooltip', 'Popover']) {
         )) {
             const {position, alignment} = testCase;
             test(`position=${testCase.position} alignment=${testCase.alignment}`, async () => {
-                const {tooltip, getBounds} = await openTooltip(component, {position, alignment});
+                const {panel, getBounds} = await openTooltip(component, {position, alignment});
                 await waitFor(async () => {
                     const bounds = await getBounds();
                     expectPosition(position, bounds.target, bounds.tooltip);
@@ -69,8 +75,8 @@ for (const component of ['Tooltip', 'Popover']) {
                         const edge = alignment === 'start' ? start : end;
                         expect(bounds.tooltip[edge]).toBeCloseTo(bounds.target[edge], 1);
                     }
-                    const arrowOffset = await tooltip.evaluate((element, vertical) => {
-                        const arrow = element.firstElementChild?.firstElementChild?.lastElementChild;
+                    const arrowOffset = await panel.evaluate((element, vertical) => {
+                        const arrow = element.lastElementChild;
                         return arrow instanceof HTMLElement
                             ? vertical
                                 ? arrow.offsetLeft
@@ -175,7 +181,7 @@ for (const component of ['Tooltip', 'Popover']) {
 
         for (const position of positions) {
             test(`scrolls tall content in ${position}`, async () => {
-                const {tooltip, getBounds} = await openTooltip(
+                const {panel, getBounds} = await openTooltip(
                     component,
                     {position, description: LONG_DESCRIPTION},
                     {...viewport, width: 1400}
@@ -187,8 +193,8 @@ for (const component of ['Tooltip', 'Popover']) {
                     expect(bounds.tooltip.bottom).toBeLessThanOrEqual(viewport.height);
                 });
                 expect(
-                    await tooltip.evaluate((element) => {
-                        const content = element.firstElementChild?.firstElementChild?.firstElementChild;
+                    await panel.evaluate((element) => {
+                        const content = element.firstElementChild;
                         if (!(content instanceof HTMLElement)) {
                             return false;
                         }
@@ -210,26 +216,42 @@ for (const component of ['Tooltip', 'Popover']) {
             args: {component, open: true},
         });
         const target = await screen.findByRole('button', {name: 'Expand content'});
-        const tooltip = await screen.findByRole('tooltip');
+        const {panel} = await findFloatingContent(component);
         const targetBounds = await target.evaluate((element) => element.getBoundingClientRect().toJSON());
-        const getTooltipBounds = () =>
-            tooltip.evaluate((element) =>
-                element.firstElementChild?.firstElementChild?.getBoundingClientRect().toJSON()
-            );
+        const getTooltipBounds = () => panel.evaluate((element) => element.getBoundingClientRect().toJSON());
 
         await waitFor(async () => expectPosition('top', targetBounds, await getTooltipBounds()));
         await target.click();
         await waitFor(async () => {
             expectPosition('bottom', targetBounds, await getTooltipBounds());
             expect(
-                await tooltip.evaluate((element) => {
-                    const content = element.firstElementChild?.firstElementChild?.firstElementChild;
+                await panel.evaluate((element) => {
+                    const content = element.firstElementChild;
                     return content?.scrollHeight === content?.clientHeight;
                 })
             ).toBe(true);
         });
     });
 }
+
+test('a pointer can open and focus a Popover inside a Dialog', async () => {
+    const page = await openStoryPage({
+        id: 'private-tooltip--popover-in-dialog',
+        device: 'DESKTOP',
+        viewport,
+    });
+    await (await screen.findByRole('button', {name: 'Open dialog'})).click();
+    const trigger = await screen.findByRole('button', {name: 'Show contact'});
+    await trigger.click();
+
+    const popover = await screen.findByRole('dialog', {name: 'Contact details'});
+    await expect(await within(popover).findByRole('heading', {name: 'Contact details'})).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(await within(popover).findByRole('button', {name: 'Copy email'})).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(popover).toBeHidden();
+    await expect(trigger).toBeFocused();
+});
 
 for (const position of ['top', 'left']) {
     test(`small Tooltip keeps its arrow clear of Vivo corners in ${position}`, async () => {
@@ -285,18 +307,17 @@ for (const testCase of ['Tooltip', 'Popover'].flatMap((component) =>
                     args: {variantOutside},
                 });
                 await (await screen.findByRole('button', {name: `${component} target`})).click();
-                const tooltip = await screen.findByRole('tooltip');
+                const {overlay, panel} = await findFloatingContent(component);
                 await page.evaluate(() => document.fonts.ready.then(() => undefined));
                 await page.waitForLoadState('networkidle');
 
-                const positions = await tooltip.evaluate(
+                const positions = await panel.evaluate(
                     (element) =>
                         new Promise<Array<string>>((resolve) => {
-                            const panel = element.firstElementChild?.firstElementChild as HTMLElement;
                             const samples: Array<string> = [];
                             const STABILITY_FRAMES = 60;
                             const sample = () => {
-                                samples.push(JSON.stringify(panel.getBoundingClientRect().toJSON()));
+                                samples.push(JSON.stringify(element.getBoundingClientRect().toJSON()));
                                 if (samples.length === STABILITY_FRAMES) {
                                     resolve(samples);
                                 } else {
@@ -307,7 +328,7 @@ for (const testCase of ['Tooltip', 'Popover'].flatMap((component) =>
                         })
                 );
                 expect([...new Set(positions)]).toEqual([positions[0]]);
-                expect(await tooltip.evaluate((element) => getComputedStyle(element).visibility)).toBe(
+                expect(await overlay.evaluate((element) => getComputedStyle(element).visibility)).toBe(
                     'visible'
                 );
             });
