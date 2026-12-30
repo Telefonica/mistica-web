@@ -479,6 +479,12 @@
     --mistica-font-size-feedbackScreenDescription: 1rem;
     --mistica-line-height-feedbackScreenDescription: 1.5rem;
     --mistica-font-weight-feedbackScreenDescription: 400;
+    --mistica-font-size-emptyStateTitle: 1.5rem;
+    --mistica-line-height-emptyStateTitle: 2rem;
+    --mistica-font-weight-emptyStateTitle: 700;
+    --mistica-font-size-emptyStateDescription: 1rem;
+    --mistica-line-height-emptyStateDescription: 1.5rem;
+    --mistica-font-weight-emptyStateDescription: 400;
     --mistica-font-size-cardPretitleSnap: 0.875rem;
     --mistica-line-height-cardPretitleSnap: 1.25rem;
     --mistica-font-size-cardTitleSnap: 0.875rem;
@@ -1589,6 +1595,10 @@
         --mistica-line-height-feedbackScreenTitle: 2.5rem;
         --mistica-font-size-feedbackScreenDescription: 1.125rem;
         --mistica-line-height-feedbackScreenDescription: 1.5rem;
+        --mistica-font-size-emptyStateTitle: 2rem;
+        --mistica-line-height-emptyStateTitle: 2.5rem;
+        --mistica-font-size-emptyStateDescription: 1.125rem;
+        --mistica-line-height-emptyStateDescription: 1.5rem;
         --mistica-font-size-cardPretitleSnap: 1rem;
         --mistica-line-height-cardPretitleSnap: 1.5rem;
         --mistica-font-size-cardTitleSnap: 1rem;
@@ -1653,6 +1663,9 @@
     --mistica-font-size-feedbackScreenTitle: 1.5rem;
     --mistica-line-height-feedbackScreenTitle: 2rem;
     --mistica-font-size-feedbackScreenDescription: 1rem;
+    --mistica-font-size-emptyStateTitle: 1.5rem;
+    --mistica-line-height-emptyStateTitle: 2rem;
+    --mistica-font-size-emptyStateDescription: 1rem;
     --mistica-font-size-cardPretitleSnap: 0.875rem;
     --mistica-line-height-cardPretitleSnap: 1.25rem;
     --mistica-font-size-cardTitleSnap: 0.875rem;
@@ -1716,6 +1729,9 @@
         --mistica-font-size-feedbackScreenTitle: 2rem;
         --mistica-line-height-feedbackScreenTitle: 2.5rem;
         --mistica-font-size-feedbackScreenDescription: 1.125rem;
+        --mistica-font-size-emptyStateTitle: 2rem;
+        --mistica-line-height-emptyStateTitle: 2.5rem;
+        --mistica-font-size-emptyStateDescription: 1.125rem;
         --mistica-font-size-cardPretitleSnap: 1rem;
         --mistica-line-height-cardPretitleSnap: 1.5rem;
         --mistica-font-size-cardTitleSnap: 1rem;
@@ -1779,6 +1795,9 @@
     --mistica-font-size-feedbackScreenTitle: 1.5rem;
     --mistica-line-height-feedbackScreenTitle: 2rem;
     --mistica-font-size-feedbackScreenDescription: 1rem;
+    --mistica-font-size-emptyStateTitle: 1.5rem;
+    --mistica-line-height-emptyStateTitle: 2rem;
+    --mistica-font-size-emptyStateDescription: 1rem;
     --mistica-font-size-cardPretitleSnap: 0.875rem;
     --mistica-line-height-cardPretitleSnap: 1.25rem;
     --mistica-font-size-cardTitleSnap: 0.875rem;
