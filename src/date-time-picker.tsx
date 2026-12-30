@@ -13,6 +13,7 @@ import Datetime from 'react-datetime';
 import Overlay from './overlay';
 import {DEFAULT_WIDTH} from './text-field-components.css';
 import {cancelEvent, createChangeEvent, listenResize} from './utils/dom';
+import {ESC} from './utils/keys';
 import {isServerSide} from './utils/environment';
 import {useIsomorphicLayoutEffect, useTheme} from './hooks';
 import IconCloseRegular from '@telefonica/mistica-icons/icon-close-regular';
@@ -100,6 +101,26 @@ const DateTimePicker = ({
         }
     };
 
+    React.useEffect(() => {
+        if (!showPicker) {
+            return;
+        }
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === ESC) {
+                cancelEvent(event);
+                realSetShowPicker(false);
+                fieldRef.current?.focus();
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyDown, true);
+
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown, true);
+        };
+    }, [showPicker]);
+
     const getPickerContainerStyles = (): React.CSSProperties => {
         const {top = 0, bottom = 0, left = 0} = fieldRef.current?.getBoundingClientRect() || {};
         const {height: pickerHeight, viewportWidth, viewportHeight} = pickerDimensions;
@@ -184,8 +205,10 @@ const DateTimePicker = ({
                     fieldRef.current = e;
                 }}
                 readOnly
-                onKeyDown={() => {
-                    // todo https://github.com/Telefonica/mistica-web/issues/1870 Close on Escape and restore focus to the field.
+                onKeyDown={(e) => {
+                    if (e.key === ESC) {
+                        return;
+                    }
                     setShowPicker(true);
                 }}
                 onClick={() => {
