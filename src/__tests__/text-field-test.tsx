@@ -2,6 +2,7 @@ import * as React from 'react';
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import TextField from '../text-field';
+import {TextFieldBase} from '../text-field-base';
 import ThemeContextProvider from '../theme-context-provider';
 import {makeTheme} from './test-utils';
 import {ButtonPrimary} from '../button';
@@ -91,4 +92,23 @@ test('TextField maxLength', async () => {
     await userEvent.click(submitButton);
 
     expect(onsubmitSpy).toHaveBeenCalledWith({sortstr: '12345'}, {sortstr: '12345'});
+});
+
+test('TextFieldBase focuses the input when a custom end icon prevents the default click action', async () => {
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <TextFieldBase
+                label="Username"
+                endIcon={
+                    <button type="button" onClick={(event) => event.preventDefault()}>
+                        Help
+                    </button>
+                }
+            />
+        </ThemeContextProvider>
+    );
+
+    await userEvent.click(screen.getByRole('button', {name: 'Help'}));
+
+    expect(screen.getByRole('textbox')).toHaveFocus();
 });

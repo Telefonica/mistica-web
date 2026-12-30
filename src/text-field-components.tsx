@@ -210,7 +210,7 @@ export const FieldContainer = ({
                 [styles.disabled]: disabled,
             })}
             onClick={(e) => {
-                if (e.defaultPrevented) {
+                if (e.target instanceof Element && e.target.closest('[data-skip-field-focus]')) {
                     return;
                 }
 

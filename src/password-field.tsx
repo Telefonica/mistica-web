@@ -17,11 +17,11 @@ export interface PasswordFieldProps extends CommonFormFieldProps {
 const PasswordAdornment = ({
     isVisible,
     onVisibilityChange,
-    onMouseDown,
+    onPointerDown,
 }: {
     isVisible: boolean;
     onVisibilityChange: (visible: boolean) => void;
-    onMouseDown: React.MouseEventHandler;
+    onPointerDown: React.PointerEventHandler;
 }) => {
     const {texts, t} = useTheme();
     const [hasToggled, setHasToggled] = React.useState(false);
@@ -31,8 +31,7 @@ const PasswordAdornment = ({
         : texts.passwordHidden || t(tokens.passwordHidden);
 
     return (
-        // Prevent FieldContainer from focusing the input when the button is activated.
-        <div role="presentation" onMouseDown={onMouseDown} onClick={(event) => event.preventDefault()}>
+        <div role="presentation" onPointerDown={onPointerDown} data-skip-field-focus>
             <FieldEndIcon
                 checkedProps={{
                     Icon: IconEyeOffRegular,
@@ -79,8 +78,8 @@ const PasswordField = ({
 
     const processValue = (value: string) => value;
 
-    const handleVisibilityMouseDown = (event: React.MouseEvent) => {
-        // Keep typing uninterrupted when clicking the eye while editing the password.
+    const handleVisibilityPointerDown = (event: React.PointerEvent) => {
+        // Keep typing uninterrupted when pressing the eye while editing the password.
         if (document.activeElement === inputRef.current) {
             event.preventDefault();
         }
@@ -140,7 +139,7 @@ const PasswordField = ({
             endIcon={
                 <PasswordAdornment
                     isVisible={isVisible}
-                    onMouseDown={handleVisibilityMouseDown}
+                    onPointerDown={handleVisibilityPointerDown}
                     onVisibilityChange={handleVisibilityChange}
                 />
             }

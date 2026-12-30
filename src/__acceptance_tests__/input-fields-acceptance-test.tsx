@@ -149,6 +149,14 @@ for (const storyType of STORY_TYPES) {
     });
 }
 
+const waitForCaretRestoration = (field: Locator) =>
+    field.evaluate(
+        () =>
+            new Promise<void>((resolve) =>
+                requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+            )
+    );
+
 for (const storyType of STORY_TYPES) {
     test(`PasswordField (${storyType})`, async () => {
         const page = await openStoryPage(getStoryOfType('passwordfield', storyType));
@@ -156,20 +164,12 @@ for (const storyType of STORY_TYPES) {
         const field = await screen.findByLabelText('Label');
 
         const showPassword = await screen.findByRole('button', {name: 'Mostrar contraseña'});
-        const waitForCaretRestoration = () =>
-            field.evaluate(
-                () =>
-                    new Promise<void>((resolve) =>
-                        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-                    )
-            );
-
         await clearAndType(page, field, 'patata123');
         expect(await getValue(field)).toBe('patata123');
 
         await field.evaluate((input) => (input as HTMLInputElement).setSelectionRange(6, 6));
         await showPassword.click();
-        await waitForCaretRestoration();
+        await waitForCaretRestoration(field);
 
         await expect(field).toBeFocused();
         await expect(field).toHaveJSProperty('selectionStart', 6);
@@ -177,18 +177,48 @@ for (const storyType of STORY_TYPES) {
         const hidePassword = await screen.findByRole('button', {name: 'Ocultar contraseña'});
         await field.evaluate((input) => (input as HTMLInputElement).setSelectionRange(0, 0));
         await hidePassword.click();
-        await waitForCaretRestoration();
+        await waitForCaretRestoration(field);
 
         await expect(field).toBeFocused();
         await expect(field).toHaveJSProperty('selectionStart', 0);
 
         await showPassword.focus();
         await page.keyboard.press('Space');
-        await waitForCaretRestoration();
+        await waitForCaretRestoration(field);
 
         await expect(hidePassword).toBeFocused();
     });
 }
+
+test('PasswordField keeps focus and caret position when tapping the visibility button', async () => {
+    const page = await openStoryPage({
+        ...getStoryOfType('passwordfield', 'uncontrolled'),
+        device: 'MOBILE_IOS',
+        args: {defaultValue: 'demo1234'},
+    });
+
+    const field = await screen.findByLabelText('Label');
+    await field.tap();
+    await field.evaluate((input) => (input as HTMLInputElement).setSelectionRange(4, 4));
+
+    const showPassword = await screen.findByRole('button', {name: 'Mostrar contraseña'});
+    await showPassword.tap();
+    await waitForCaretRestoration(field);
+
+    await expect(field).toHaveAttribute('type', 'text');
+    await expect(field).toBeFocused();
+    await page.keyboard.type('X');
+    await expect(field).toHaveValue('demoX1234');
+
+    const hidePassword = await screen.findByRole('button', {name: 'Ocultar contraseña'});
+    await hidePassword.tap();
+    await waitForCaretRestoration(field);
+
+    await expect(field).toHaveAttribute('type', 'password');
+    await expect(field).toBeFocused();
+    await page.keyboard.type('Y');
+    await expect(field).toHaveValue('demoXY1234');
+});
 
 for (const storyType of STORY_TYPES) {
     test(`DateField (${storyType})`, async () => {
