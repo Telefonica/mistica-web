@@ -773,6 +773,16 @@ export const getTelefonicaSkin: GetKnownSkin = () => {
                 size: {desktop: {density: {compact: 20, cozy: 28}}, mobile: 20},
                 weight: 'regular',
             },
+            emptyStateDescription: {
+                lineHeight: {desktop: 24, mobile: 24},
+                size: {desktop: {density: {compact: 16, cozy: 18}}, mobile: 16},
+                weight: 'regular',
+            },
+            emptyStateTitle: {
+                lineHeight: {desktop: {density: {compact: 32, cozy: 40}}, mobile: 32},
+                size: {desktop: {density: {compact: 24, cozy: 32}}, mobile: 24},
+                weight: 'regular',
+            },
             feedbackScreenDescription: {
                 lineHeight: {desktop: 24, mobile: 24},
                 size: {desktop: {density: {compact: 16, cozy: 18}}, mobile: 16},

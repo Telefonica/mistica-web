@@ -755,6 +755,16 @@ export const getMovistarSkin: GetKnownSkin = () => {
                 size: {desktop: 20, mobile: 20},
                 weight: 'bold',
             },
+            emptyStateDescription: {
+                lineHeight: {desktop: {density: {compact: 22, cozy: 24}}, mobile: 22},
+                size: {desktop: {density: {compact: 16, cozy: 18}}, mobile: 16},
+                weight: 'regular',
+            },
+            emptyStateTitle: {
+                lineHeight: {desktop: {density: {compact: 28, cozy: 32}}, mobile: 28},
+                size: {desktop: {density: {compact: 24, cozy: 28}}, mobile: 24},
+                weight: 'bold',
+            },
             feedbackScreenDescription: {
                 lineHeight: {desktop: {density: {compact: 22, cozy: 24}}, mobile: 22},
                 size: {desktop: {density: {compact: 16, cozy: 18}}, mobile: 16},

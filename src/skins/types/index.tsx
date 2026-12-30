@@ -84,6 +84,8 @@ export type TextPresetsConfig = {
     cardTitleDefault: TextSizeTokenConfig;
     cardTitleSnap: TextSizeTokenConfig;
     drawerTitle: TextTokenConfig;
+    emptyStateDescription: TextTokenConfig;
+    emptyStateTitle: TextTokenConfig;
     feedbackScreenDescription: TextTokenConfig;
     feedbackScreenTitle: TextTokenConfig;
     chipLabel: TextTokenConfig;

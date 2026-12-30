@@ -390,6 +390,8 @@ const textPresets: ToThemeTokens<TextPresetsConfig> = {
         size: '',
         weight: '',
     },
+    emptyStateDescription: {lineHeight: '', size: '', weight: ''},
+    emptyStateTitle: {lineHeight: '', size: '', weight: ''},
     feedbackScreenDescription: {lineHeight: '', size: '', weight: ''},
     feedbackScreenTitle: {lineHeight: '', size: '', weight: ''},
     headerPretitle: {lineHeight: '', size: '', weight: ''},

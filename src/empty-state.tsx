@@ -1,11 +1,12 @@
 'use client';
 import * as React from 'react';
 import classnames from 'classnames';
+import {shouldShowBoxedBorder} from './boxed';
 import {useThemeVariant} from './theme-variant-context';
 import {ButtonPrimary} from './button';
 import {useTheme} from './hooks';
 import Stack from './stack';
-import {Text3, Text6} from './text';
+import {getTextSizesWithWeight, Text} from './text';
 import ButtonGroup from './button-group';
 import * as styles from './empty-state.css';
 import {vars} from './skins/skin-contract.css';
@@ -64,10 +65,13 @@ const EmptyState = ({
     'aria-label': ariaLabel,
     dataAttributes,
 }: Props): JSX.Element => {
-    const {isDarkMode} = useTheme();
+    const {isDarkMode, textPresets, componentProperties} = useTheme();
+    const titleTextPreset = getTextSizesWithWeight({textPreset: textPresets.emptyStateTitle});
+    const descriptionTextPreset = getTextSizesWithWeight({textPreset: textPresets.emptyStateDescription});
     const externalVariant = useThemeVariant();
     const isOverBrand =
         externalVariant === 'brand' || externalVariant === 'media' || externalVariant === 'negative';
+    const showBorder = shouldShowBoxedBorder('default', externalVariant, componentProperties.showBoxedBorder);
 
     const image = imageUrl ? (
         <img data-testid="image" className={styles.smallImage} alt="" src={imageUrl} />
@@ -80,7 +84,10 @@ const EmptyState = ({
 
     return (
         <div
-            className={classnames(styles.container, isOverBrand ? styles.borderOverBrand : styles.border)}
+            className={classnames(
+                styles.container,
+                isOverBrand ? styles.borderOverBrand : showBorder && styles.border
+            )}
             style={applyCssVars({
                 [styles.vars.backgroundColor]:
                     isOverBrand && !isDarkMode ? 'transparent' : vars.colors.backgroundContainer,
@@ -103,17 +110,17 @@ const EmptyState = ({
                             </div>
                         ))}
                     <Stack space={16}>
-                        <Text6 as={titleAs} dataAttributes={{testid: 'title'}}>
+                        <Text {...titleTextPreset} as={titleAs} dataAttributes={{testid: 'title'}}>
                             {title}
-                        </Text6>
-                        <Text3
-                            regular
+                        </Text>
+                        <Text
+                            {...descriptionTextPreset}
                             as="p"
                             color={vars.colors.textSecondary}
                             dataAttributes={{testid: 'description'}}
                         >
                             {description}
-                        </Text3>
+                        </Text>
                     </Stack>
                     <ButtonGroup {...buttons} />
                 </Stack>
