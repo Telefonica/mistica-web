@@ -68,3 +68,14 @@ test('renders a small Callout', () => {
     expect(screen.getByTestId('title')).toHaveTextContent('some title');
     expect(screen.getByTestId('description')).toHaveTextContent('some description');
 });
+
+test('uses the title as accessible name when no aria-label is provided', () => {
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Callout title="some title" description="some description" />
+        </ThemeContextProvider>
+    );
+
+    const callout = screen.getByRole('region', {name: 'some title'});
+    expect(callout).toBeInTheDocument();
+});

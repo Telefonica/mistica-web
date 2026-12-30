@@ -55,7 +55,7 @@ export const Default: StoryComponent<Args> = ({
     ) : undefined;
 
     const buttonLink = actions.includes('link') ? (
-        <ButtonLink small onPress={() => {}}>
+        <ButtonLink small href="#">
             Link
         </ButtonLink>
     ) : undefined;
