@@ -6,6 +6,8 @@ export type Dictionary = {
     expirationDatePlaceholder: string;
     enablePasswordVisibility: string;
     disablePasswordVisibility: string;
+    passwordVisible: string;
+    passwordHidden: string;
     loading: string;
     linkOpensInNewTab: string;
     linkOpensInCurrentPage: string;
@@ -133,6 +135,20 @@ export const disablePasswordVisibility: TextToken = {
     en: 'Hide password',
     de: 'Passwort verbergen',
     pt: 'esconder a senha',
+};
+
+export const passwordVisible: TextToken = {
+    es: 'Contraseña visible',
+    en: 'Password visible',
+    de: 'Passwort sichtbar',
+    pt: 'Senha visível',
+};
+
+export const passwordHidden: TextToken = {
+    es: 'Contraseña oculta',
+    en: 'Password hidden',
+    de: 'Passwort verborgen',
+    pt: 'Senha oculta',
 };
 
 export const loading: TextToken = {

@@ -115,3 +115,22 @@ test.each([
         expect(screen.getByRole('textbox', {name: 'Name'})).toHaveAccessibleDescription(expectedDescription);
     }
 );
+
+test('TextFieldBase focuses the input when a custom end icon prevents the default click action', async () => {
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <TextFieldBase
+                label="Username"
+                endIcon={
+                    <button type="button" onClick={(event) => event.preventDefault()}>
+                        Help
+                    </button>
+                }
+            />
+        </ThemeContextProvider>
+    );
+
+    await userEvent.click(screen.getByRole('button', {name: 'Help'}));
+
+    expect(screen.getByRole('textbox')).toHaveFocus();
+});
