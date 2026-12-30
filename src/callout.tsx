@@ -60,7 +60,8 @@ const Callout = ({
     role,
 }: Props): JSX.Element => {
     const outsideVariant = useThemeVariant();
-    const {texts, t} = useTheme();
+    const {t} = useTheme();
+    const titleId = React.useId();
 
     const isTitleObject = typeof title === 'object';
 
@@ -83,6 +84,7 @@ const Callout = ({
                 [mediaStyles.vars.mediaBorderRadius]: vars.borderRadii.mediaSmall,
             })}
             aria-label={ariaLabel}
+            aria-labelledby={!ariaLabel && titleText ? titleId : undefined}
             role={role}
             {...getPrefixedDataAttributes({testid: 'Callout', ...dataAttributes})}
         >
@@ -96,14 +98,17 @@ const Callout = ({
                     <Stack space={16}>
                         <Inline fullWidth alignItems="flex-start" space="between">
                             <Stack space={4}>
-                                <TitleComponent
-                                    as={titleElementType}
-                                    regular
-                                    dataAttributes={{testid: 'title'}}
-                                    aria-label={titleAriaLabel}
-                                >
-                                    {titleText}
-                                </TitleComponent>
+                                {titleText && (
+                                    <TitleComponent
+                                        as={titleElementType}
+                                        id={titleId}
+                                        regular
+                                        dataAttributes={{testid: 'title'}}
+                                        aria-label={titleAriaLabel}
+                                    >
+                                        {titleText}
+                                    </TitleComponent>
+                                )}
                                 <DescriptionComponent
                                     as="p"
                                     regular
@@ -137,9 +142,7 @@ const Callout = ({
                                 bleedRight
                                 Icon={IconCloseRegular}
                                 onPress={onClose}
-                                aria-label={
-                                    closeButtonLabel || texts.closeButtonLabel || t(tokens.closeButtonLabel)
-                                }
+                                aria-label={closeButtonLabel || t(tokens.calloutCloseButtonLabel)}
                             />
                         </div>
                     )}

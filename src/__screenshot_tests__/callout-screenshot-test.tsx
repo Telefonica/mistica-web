@@ -10,6 +10,7 @@ for (const testCase of [
         variantOutside: 'default',
         closable: true,
         asset: true,
+        ariaLabel: '',
         case: '',
     },
     {
@@ -19,6 +20,7 @@ for (const testCase of [
         variantOutside: 'inverse',
         closable: true,
         asset: true,
+        ariaLabel: '',
         case: 'over inverse',
     },
     {
@@ -28,6 +30,7 @@ for (const testCase of [
         variantOutside: 'alternative',
         closable: true,
         asset: true,
+        ariaLabel: '',
         case: 'over alternative',
     },
     {
@@ -37,6 +40,7 @@ for (const testCase of [
         variantOutside: 'default',
         closable: true,
         asset: true,
+        ariaLabel: '',
         case: 'inverse',
     },
     {
@@ -46,6 +50,7 @@ for (const testCase of [
         variantOutside: 'inverse',
         closable: true,
         asset: true,
+        ariaLabel: '',
         case: 'inverse over inverse',
     },
     {
@@ -55,6 +60,7 @@ for (const testCase of [
         variantOutside: 'alternative',
         closable: true,
         asset: true,
+        ariaLabel: '',
         case: 'inverse over alternative',
     },
     {
@@ -64,6 +70,7 @@ for (const testCase of [
         variantOutside: 'default',
         closable: false,
         asset: true,
+        ariaLabel: '',
         case: 'not closable',
     },
     {
@@ -73,6 +80,7 @@ for (const testCase of [
         variantOutside: 'default',
         closable: true,
         asset: true,
+        ariaLabel: '',
         case: 'with button link',
     },
     {
@@ -82,6 +90,7 @@ for (const testCase of [
         variantOutside: 'default',
         closable: true,
         asset: true,
+        ariaLabel: '',
         case: 'without actions',
     },
     {
@@ -91,6 +100,7 @@ for (const testCase of [
         variantOutside: 'default',
         closable: false,
         asset: false,
+        ariaLabel: 'Payment alert',
         case: 'only description',
     },
     {
@@ -100,10 +110,11 @@ for (const testCase of [
         variantOutside: 'default',
         closable: true,
         asset: false,
+        ariaLabel: 'Payment alert',
         case: 'only description and closable',
     },
 ] as const) {
-    const {actions, title, variant, variantOutside, closable, asset} = testCase;
+    const {actions, title, variant, variantOutside, closable, asset, ariaLabel} = testCase;
     test(`Callout ${testCase.case}`, async () => {
         await openStoryPage({
             id: 'components-callout--default',
@@ -114,6 +125,7 @@ for (const testCase of [
                 variantOutside: normalizeVariant(variantOutside),
                 closable,
                 asset,
+                ariaLabel,
             },
         });
 
@@ -123,10 +135,24 @@ for (const testCase of [
 }
 
 for (const testCase of [
-    {actions: 'button and link', title: 'Some title', closable: true, asset: true, case: 'small'},
-    {actions: 'none', title: '', closable: false, asset: false, case: 'small only description'},
+    {
+        actions: 'button and link',
+        title: 'Some title',
+        closable: true,
+        asset: true,
+        ariaLabel: '',
+        case: 'small',
+    },
+    {
+        actions: 'none',
+        title: '',
+        closable: false,
+        asset: false,
+        ariaLabel: 'Payment alert',
+        case: 'small only description',
+    },
 ] as const) {
-    const {actions, title, closable, asset} = testCase;
+    const {actions, title, closable, asset, ariaLabel} = testCase;
     test(`Callout ${testCase.case}`, async () => {
         await openStoryPage({
             id: 'components-callout--default',
@@ -138,6 +164,7 @@ for (const testCase of [
                 closable,
                 asset,
                 small: true,
+                ariaLabel,
             },
         });
 

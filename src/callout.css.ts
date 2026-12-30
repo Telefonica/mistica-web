@@ -12,10 +12,20 @@ export const container = style([
     }),
     {
         minHeight: 56,
+        flexWrap: 'wrap',
+        rowGap: 16,
     },
 ]);
 
-export const content = style([sprinkles({flex: 1, position: 'relative'}), {alignSelf: 'center'}]);
+export const content = style([
+    sprinkles({position: 'relative'}),
+    {
+        alignSelf: 'center',
+        flex: '1 1 10rem',
+        minWidth: 0,
+        overflowWrap: 'anywhere',
+    },
+]);
 
 export const closeButtonContainer = style([
     sprinkles({
@@ -33,6 +43,7 @@ export const closeButtonContainerSize = style({
     width: `calc((${iconContainerSize.small} + ${iconSize.small}) / 2)`,
     // IconButton's height + extra space required to align the X with the text content
     height: `calc(${iconSize.small} + 0.125rem)`,
+    flexShrink: 0,
 });
 
 export const background = styleVariants({

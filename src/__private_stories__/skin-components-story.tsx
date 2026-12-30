@@ -166,6 +166,7 @@ export const Default: StoryComponent<Args> = ({variantOutside}) => {
 
                         {/** Callout */}
                         <Callout
+                            aria-label="Default callout"
                             asset={<IconBoxLight />}
                             onClose={() => {}}
                             title="Title"
@@ -182,6 +183,7 @@ export const Default: StoryComponent<Args> = ({variantOutside}) => {
                             }
                         />
                         <Callout
+                            aria-label="Inverse callout"
                             variant="inverse"
                             asset={<IconBoxLight />}
                             onClose={() => {}}

@@ -23,7 +23,7 @@ test('renders an accesible and closable Callout', async () => {
     const title = within(callout).getByRole('heading', {name: 'some title aria label'});
     expect(title).toBeInTheDocument();
 
-    const closeButton = within(callout).getByRole('button', {name: 'Cerrar'});
+    const closeButton = within(callout).getByRole('button', {name: 'Cerrar información'});
     expect(closeButton).toBeInTheDocument();
 
     await userEvent.click(closeButton);
@@ -67,4 +67,15 @@ test('renders a small Callout', () => {
     expect(callout).toBeInTheDocument();
     expect(screen.getByTestId('title')).toHaveTextContent('some title');
     expect(screen.getByTestId('description')).toHaveTextContent('some description');
+});
+
+test('uses the title as accessible name when no aria-label is provided', () => {
+    render(
+        <ThemeContextProvider theme={makeTheme()}>
+            <Callout title="some title" description="some description" />
+        </ThemeContextProvider>
+    );
+
+    const callout = screen.getByRole('region', {name: 'some title'});
+    expect(callout).toBeInTheDocument();
 });

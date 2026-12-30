@@ -303,6 +303,13 @@ export const closeButtonLabel: TextToken = {
     pt: 'Fechar',
 };
 
+export const calloutCloseButtonLabel: TextToken = {
+    es: 'Cerrar información',
+    en: 'Close information',
+    de: 'Information schließen',
+    pt: 'Fechar informação',
+};
+
 export const formSearchClear: TextToken = {
     es: 'Borrar búsqueda',
     en: 'Clear search',
