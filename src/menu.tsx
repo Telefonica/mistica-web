@@ -4,6 +4,7 @@ import classnames from 'classnames';
 import {ESC, LEFT, RIGHT, UP, DOWN, ENTER, SPACE, TAB} from './utils/keys';
 import {cancelEvent, getPrefixedDataAttributes} from './utils/dom';
 import Overlay from './overlay';
+import FocusTrap from './focus-trap';
 import * as styles from './menu.css';
 import {useWindowSize} from './hooks';
 import {Portal} from './portal';
@@ -26,23 +27,30 @@ import type {DataAttributes, IconProps} from './utils/types';
 const MENU_TRANSITION_DURATION_IN_MS = 120;
 
 type MenuContextType = {
-    focusedItem: number | null;
     isMenuOpen: boolean;
-    setFocusedItem: (item: number | null) => void;
     closeMenu: () => void;
 };
 
 const MenuContext = React.createContext<MenuContextType>({
-    focusedItem: null,
     isMenuOpen: false,
-    setFocusedItem: () => {},
     closeMenu: () => {},
 });
 
 const useMenuContext = (): MenuContextType => React.useContext(MenuContext);
 
+const MENU_ITEM_SELECTOR = '[role=menuitem],[role=menuitemcheckbox]';
+const OTHER_CONTROL_SELECTOR = ['a[href]', 'button', 'input', 'select', 'textarea', '[tabindex="0"]']
+    .map((selector) => `${selector}:not([role=menuitem]):not([role=menuitemcheckbox])`)
+    .join();
+
 const getMenuItems = (menu: HTMLElement | null): Array<HTMLElement> =>
-    menu ? Array.from(menu.querySelectorAll('[role=menuitem],[role=menuitemcheckbox]')) : [];
+    menu ? Array.from(menu.querySelectorAll(MENU_ITEM_SELECTOR)) : [];
+
+const TEXT_ENTRY_SELECTOR = 'input,textarea,select,[contenteditable]';
+
+const focusMenu = (menu: HTMLElement | null) => {
+    menu?.closest<HTMLElement>('[role=menu]')?.focus({preventScroll: true});
+};
 
 const getItemIndexInMenu = (menu: HTMLElement | null, item: HTMLElement | null): number | null => {
     if (!item) {
@@ -112,7 +120,7 @@ export const MenuItem = ({
     description,
     dataAttributes,
 }: MenuItemProps): JSX.Element => {
-    const {focusedItem, setFocusedItem, closeMenu, isMenuOpen} = useMenuContext();
+    const {closeMenu, isMenuOpen} = useMenuContext();
     const itemRef = React.useRef<HTMLDivElement | null>(null);
 
     const contentColor = destructive ? vars.colors.textLinkDanger : vars.colors.neutralHigh;
@@ -120,6 +128,25 @@ export const MenuItem = ({
     const item = itemRef?.current;
     const menu: HTMLElement | null = item?.closest('[role=menu]') || null;
     const itemIndex = getItemIndexInMenu(menu, item);
+
+    // The pointer moves the focus, so the highlighted item is always the one that the keyboard activates
+    const handleMouseMove = () => {
+        const activeElement = document.activeElement;
+        if (!isMenuOpen || activeElement === itemRef.current || activeElement?.matches(TEXT_ENTRY_SELECTOR)) {
+            return;
+        }
+        if (disabled) {
+            focusMenu(menu);
+        } else {
+            itemRef.current?.focus({preventScroll: true});
+        }
+    };
+
+    const handleMouseLeave = () => {
+        if (isMenuOpen && document.activeElement === itemRef.current) {
+            focusMenu(menu);
+        }
+    };
 
     const menuItemDataAttributes = {testid: 'MenuItem', ...dataAttributes};
 
@@ -240,13 +267,11 @@ export const MenuItem = ({
             className={classnames(styles.menuItem, {
                 [styles.menuItemEnabled]: !disabled,
                 [styles.menuItemDisabled]: disabled,
-                [styles.menuItemHovered]:
-                    !disabled && !destructive && itemIndex !== null && focusedItem === itemIndex,
-                [styles.menuItemHoveredDestructive]:
-                    !disabled && destructive && itemIndex !== null && focusedItem === itemIndex,
+                [styles.menuItemFocused]: !disabled && !destructive,
+                [styles.menuItemFocusedDestructive]: !disabled && destructive,
             })}
-            onMouseMove={() => setFocusedItem(disabled ? null : itemIndex)}
-            onMouseLeave={() => setFocusedItem(null)}
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
         >
             {renderContent()}
         </div>
@@ -327,8 +352,7 @@ export const Menu = ({
     const [isMenuOpen, setIsMenuOpen] = React.useState(false);
     const [target, setTarget] = React.useState<HTMLElement | null>(null);
     const [menu, setMenu] = React.useState<HTMLElement | null>(null);
-    const [focusedItem, setFocusedItem] = React.useState<number | null>(null);
-    const [isOpenedwithKeyboard, setIsOpenedwithKeyboard] = React.useState(false);
+    const isUsingPointerRef = React.useRef(false);
     const menuRef = React.useRef<HTMLDivElement | null>(null);
 
     const [itemsComputedProps, setItemsComputedProps] = React.useState<{
@@ -411,20 +435,15 @@ export const Menu = ({
         close: () => setIsMenuOpen(false),
     };
 
-    const setFirstFocusableItem = React.useCallback(() => {
-        const items = getMenuItems(menu);
-        const nextItem = items.findIndex((item) => !item.getAttribute('aria-disabled'));
-        setFocusedItem(nextItem < 0 ? null : nextItem);
-    }, [menu]);
-
     const setNextFocusableItem = React.useCallback(
         (reverse?: boolean) => {
             const items = getMenuItems(menu);
             if (reverse) {
                 items.reverse();
             }
+            const activeItem = getItemIndexInMenu(menu, document.activeElement as HTMLElement | null);
             const currentItem =
-                focusedItem === null ? -1 : reverse ? items.length - 1 - focusedItem : focusedItem;
+                activeItem === null ? -1 : reverse ? items.length - 1 - activeItem : activeItem;
 
             let nextItem = items.findIndex(
                 (item, index) => !item.getAttribute('aria-disabled') && index > currentItem
@@ -433,74 +452,76 @@ export const Menu = ({
                 nextItem = items.findIndex((item) => !item.getAttribute('aria-disabled'));
             }
 
-            const nextFocusedItem = reverse && nextItem !== -1 ? items.length - 1 - nextItem : nextItem;
-            setFocusedItem(nextFocusedItem < 0 ? null : nextFocusedItem);
             items[nextItem]?.focus();
         },
-        [focusedItem, menu]
+        [menu]
     );
 
     React.useEffect(() => {
-        if (!isMenuOpen) {
-            setFocusedItem(null);
-        } else if (isOpenedwithKeyboard && menu) {
-            setFirstFocusableItem();
-            setIsOpenedwithKeyboard(false);
+        // FocusTrap focuses the first item or control. After a pointer, that focus would not be visible
+        if (isMenuOpen && isUsingPointerRef.current) {
+            focusMenu(menu);
         }
-    }, [isMenuOpen, setFirstFocusableItem, isOpenedwithKeyboard, menu]);
+    }, [isMenuOpen, menu]);
 
     React.useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (isMenuOpen) {
-                switch (e.key) {
-                    case RIGHT:
-                    case DOWN:
-                        cancelEvent(e);
-                        setNextFocusableItem();
-                        break;
-                    case LEFT:
-                    case UP:
-                        cancelEvent(e);
-                        setNextFocusableItem(true);
-                        break;
-                    case ESC:
-                        setIsMenuOpen(false);
-                        break;
-                    case SPACE:
-                    case ENTER:
-                        cancelEvent(e);
-                        if (focusedItem !== null) {
-                            getMenuItems(menu)[focusedItem].click();
-                        }
-                        break;
-                    case TAB:
-                        cancelEvent(e);
-                        break;
+        const handleItemKeyDown = (e: KeyboardEvent) => {
+            isUsingPointerRef.current = false;
+            const items = getMenuItems(menu);
+            const element = e.target as HTMLElement;
+            const isOtherControl = menu?.contains(element) && !element.closest(MENU_ITEM_SELECTOR);
 
-                    default:
-                    // do nothing
-                }
-            } else {
-                switch (e.key) {
-                    case ENTER:
-                    case SPACE:
-                        setIsOpenedwithKeyboard(true);
-                        break;
-                    case DOWN:
-                        if (target === document.activeElement) {
-                            setIsOpenedwithKeyboard(true);
-                            setIsMenuOpen(true);
-                        }
-                        break;
-                    default:
-                    // do nothing
-                }
+            // Other controls, like radios or buttons, keep their own keys
+            if (!isMenuOpen || !items.length || isOtherControl) {
+                return;
+            }
+
+            switch (e.key) {
+                case RIGHT:
+                case DOWN:
+                    cancelEvent(e);
+                    setNextFocusableItem();
+                    break;
+                case LEFT:
+                case UP:
+                    cancelEvent(e);
+                    setNextFocusableItem(true);
+                    break;
+                case SPACE:
+                case ENTER:
+                    cancelEvent(e);
+                    items.find((item) => item === document.activeElement)?.click();
+                    break;
+                case TAB:
+                    if (!menu?.querySelector(OTHER_CONTROL_SELECTOR)) {
+                        cancelEvent(e);
+                    }
+                    break;
+                default:
+                // do nothing
             }
         };
 
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (isMenuOpen && e.key === ESC) {
+                setIsMenuOpen(false);
+            } else if (!isMenuOpen && e.key === DOWN && target === document.activeElement) {
+                setIsMenuOpen(true);
+            }
+        };
+
+        const handlePointerDown = () => {
+            isUsingPointerRef.current = true;
+        };
+
+        // Capture the keys of the items, because some items also press themselves with Enter or Space
+        document.addEventListener('keydown', handleItemKeyDown, true);
         document.addEventListener('keydown', handleKeyDown, false);
+        document.addEventListener('pointerdown', handlePointerDown, true);
         return () => {
+            document.removeEventListener('keydown', handleItemKeyDown, true);
             document.removeEventListener('keydown', handleKeyDown, false);
+            document.removeEventListener('pointerdown', handlePointerDown, true);
         };
     });
 
@@ -529,39 +550,43 @@ export const Menu = ({
                             setIsMenuOpen(false);
                         }}
                         disableScroll
+                        role="presentation"
                     >
-                        <div
-                            style={{
-                                ...applyCssVars({
-                                    [styles.vars.maxWidth]:
-                                        `${Math.min(styles.MENU_MAX_WIDTH, Math.max(0, windowSize.width))}px`,
-                                    ...(width && {
-                                        [styles.vars.width]: `${width}px`,
+                        <FocusTrap disabled={!isMenuOpen} returnFocus={false}>
+                            <div
+                                style={{
+                                    outline: 'none',
+                                    ...applyCssVars({
+                                        [styles.vars.maxWidth]:
+                                            `${Math.min(styles.MENU_MAX_WIDTH, Math.max(0, windowSize.width))}px`,
+                                        ...(width && {
+                                            [styles.vars.width]: `${width}px`,
+                                        }),
+                                        ...(itemsComputedProps
+                                            ? {
+                                                  [styles.vars.top]: `${itemsComputedProps.top}px`,
+                                                  [styles.vars.left]: `${itemsComputedProps.left}px`,
+                                                  [styles.vars.maxHeight]:
+                                                      `${itemsComputedProps.maxHeight}px`,
+                                                  [styles.vars.transformOrigin]:
+                                                      itemsComputedProps.transformOrigin,
+                                              }
+                                            : {}),
                                     }),
-                                    ...(itemsComputedProps
-                                        ? {
-                                              [styles.vars.top]: `${itemsComputedProps.top}px`,
-                                              [styles.vars.left]: `${itemsComputedProps.left}px`,
-                                              [styles.vars.maxHeight]: `${itemsComputedProps.maxHeight}px`,
-                                              [styles.vars.transformOrigin]:
-                                                  itemsComputedProps.transformOrigin,
-                                          }
-                                        : {}),
-                                }),
-                            }}
-                            role="menu"
-                        >
-                            <MenuContext.Provider
-                                value={{
-                                    isMenuOpen,
-                                    focusedItem,
-                                    setFocusedItem,
-                                    closeMenu: () => setIsMenuOpen(false),
                                 }}
+                                role="menu"
+                                tabIndex={-1}
                             >
-                                {renderMenu(menuProps)}
-                            </MenuContext.Provider>
-                        </div>
+                                <MenuContext.Provider
+                                    value={{
+                                        isMenuOpen,
+                                        closeMenu: () => setIsMenuOpen(false),
+                                    }}
+                                >
+                                    {renderMenu(menuProps)}
+                                </MenuContext.Provider>
+                            </div>
+                        </FocusTrap>
                     </Overlay>
                 </CSSTransition>
             </Portal>
