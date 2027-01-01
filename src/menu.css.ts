@@ -77,30 +77,42 @@ export const menuItem = style({
     },
 });
 
-export const menuItemHovered = style({
-    transition: 'background-color 0.1s ease-in-out',
-    backgroundColor: skinVars.colors.backgroundContainerHover,
-    ':active': {
-        backgroundColor: skinVars.colors.backgroundContainerPressed,
+export const menuItemFocused = style({
+    ':focus-within': {
+        backgroundColor: skinVars.colors.backgroundContainerHover,
+    },
+    selectors: {
+        '&:focus-within:active': {
+            backgroundColor: skinVars.colors.backgroundContainerPressed,
+        },
     },
     '@media': {
         [mq.touchableOnly]: {
-            backgroundColor: 'transparent',
-            transition: 'none',
+            selectors: {
+                '&:focus-within': {
+                    backgroundColor: 'transparent',
+                },
+            },
         },
     },
 });
 
-export const menuItemHoveredDestructive = style({
-    transition: 'background-color 0.1s ease-in-out',
-    backgroundColor: skinVars.colors.buttonLinkDangerBackgroundPressed,
-    ':active': {
+export const menuItemFocusedDestructive = style({
+    ':focus-within': {
         backgroundColor: skinVars.colors.buttonLinkDangerBackgroundPressed,
+    },
+    selectors: {
+        '&:focus-within:active': {
+            backgroundColor: skinVars.colors.buttonLinkDangerBackgroundPressed,
+        },
     },
     '@media': {
         [mq.touchableOnly]: {
-            backgroundColor: 'transparent',
-            transition: 'none',
+            selectors: {
+                '&:focus-within': {
+                    backgroundColor: 'transparent',
+                },
+            },
         },
     },
 });

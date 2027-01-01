@@ -22,6 +22,8 @@ type Props = {
     style?: React.CSSProperties;
     className?: string;
     disableScroll?: boolean;
+    /** Use "presentation" when the children are interactive: screen readers may read a button as a single element. */
+    role?: 'button' | 'presentation';
     dataAttributes?: DataAttributes;
 };
 
@@ -31,6 +33,7 @@ const Overlay = ({
     className,
     style,
     disableScroll = false,
+    role = 'button',
     dataAttributes,
 }: Props): JSX.Element => {
     useDisableBodyScroll(disableScroll);
@@ -44,6 +47,7 @@ const Overlay = ({
     };
 
     return (
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions
         <div
             data-overlay="true"
             {...getPrefixedDataAttributes({testid: 'Overlay', ...dataAttributes})}
@@ -75,8 +79,8 @@ const Overlay = ({
             // eslint-disable-next-line react/no-unknown-property
             touch-action="auto" // Prop needed for Pointer Events Polyfill to work properly
             onContextMenu={handleContextMenu}
-            role="button"
-            tabIndex={0}
+            role={role}
+            tabIndex={role === 'button' ? 0 : undefined}
         >
             {children}
         </div>
